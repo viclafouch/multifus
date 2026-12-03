@@ -5,6 +5,7 @@
 ### Fixed
 
 - Since the Dofus Retro 1.50 update, AutoFocus no longer brought any Dofus window in front of you. Your turn in a fight, a trade or a private message brings the right character back again.
+- On Windows, Setup and Common questions sent you looking for “Dofus 1” in Settings. The game is listed there as “DOFUS Retro” since 1.50, and Multifus now calls it that.
 
 ## 0.4.0 - 2026-10-25
 
