@@ -2728,8 +2728,8 @@ mod tests {
 
     fn invite(nickname: &str) -> NotificationReport {
         NotificationReport::Heard(GameNotification::new(
-            format!("{nickname} - Dofus Retro v1.48.21"),
-            "Untel te propose de faire un échange",
+            nickname,
+            "Untel te propose de faire un échange.\nAcceptes-tu ?",
         ))
     }
 
@@ -2784,7 +2784,7 @@ mod tests {
     fn the_same_notification_is_heard_again_once_the_echo_has_died() {
         let (banners, _told) = watching();
         let first = Instant::now();
-        let notification = GameNotification::new("Alpha - Dofus Retro v1.48.21", "de jouer");
+        let notification = GameNotification::new("Alpha", "C'est à Alpha de jouer");
 
         assert!(!banners.swallows(&notification, first));
         assert!(banners.swallows(&notification, first + BANNER_ECHO / 2));
@@ -2795,7 +2795,7 @@ mod tests {
     fn an_echo_does_not_push_back_the_end_of_its_own_window() {
         let (banners, _told) = watching();
         let first = Instant::now();
-        let notification = GameNotification::new("Alpha - Dofus Retro v1.48.21", "de jouer");
+        let notification = GameNotification::new("Alpha", "C'est à Alpha de jouer");
 
         assert!(!banners.swallows(&notification, first));
 

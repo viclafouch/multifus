@@ -1,5 +1,11 @@
 # Patch notes
 
+## Unreleased
+
+### Fixed
+
+- Since the Dofus Retro 1.50 update, AutoFocus no longer brought any Dofus window in front of you. Your turn in a fight, a trade or a private message brings the right character back again.
+
 ## 0.4.0 - 2026-10-25
 
 ### New

@@ -1,5 +1,11 @@
 # Notas del parche
 
+## Unreleased
+
+### Correcciones
+
+- Desde la actualización 1.50 de Dofus Retro, el AutoFocus ya no traía ninguna ventana de Dofus al frente. Tu turno en combate, un intercambio o un mensaje privado vuelven a traer al personaje correcto.
+
 ## 0.4.0 - 2026-10-25
 
 ### Novedades

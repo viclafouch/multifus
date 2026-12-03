@@ -1,4 +1,5 @@
 use crate::domain::extract_nickname;
+use crate::domain::matches_short_title;
 use crate::platform::Authorization;
 use crate::platform::error::Result;
 
@@ -63,23 +64,6 @@ pub fn matches_game_in_front(windows: &dyn WindowManager) -> bool {
         .foreground_game_window()
         .is_ok_and(|found| found.is_some())
 }
-
-#[must_use]
-pub fn matches_short_title(title: &str) -> Option<&str> {
-    let nickname = title.trim();
-
-    if nickname.is_empty() || nickname.contains(char::is_whitespace) {
-        return None;
-    }
-
-    if nickname.eq_ignore_ascii_case(THE_GAME) {
-        return None;
-    }
-
-    Some(nickname)
-}
-
-const THE_GAME: &str = "Dofus";
 
 #[must_use]
 pub fn title_suffix(title: &str) -> Option<&str> {
@@ -471,16 +455,6 @@ mod tests {
             GameWindow::from_client_title(WindowId::from_raw(42), "Alpha", false),
             None
         );
-    }
-
-    #[test]
-    fn a_short_title_is_told_from_one_a_client_wrote() {
-        assert_eq!(matches_short_title("Alpha"), Some("Alpha"));
-        assert_eq!(matches_short_title("  Alpha  "), Some("Alpha"));
-        assert_eq!(matches_short_title("Alpha - Dofus Retro v1.48.21"), None);
-        assert_eq!(matches_short_title("Dofus Retro"), None);
-        assert_eq!(matches_short_title("dofus"), None);
-        assert_eq!(matches_short_title(""), None);
     }
 
     #[test]
