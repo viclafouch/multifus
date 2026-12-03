@@ -505,7 +505,7 @@ describe('the words of Windows', () => {
 
     goTo('Les notifications')
 
-    expect(screen.getByText(/Trouvez « Dofus 1 »/u)).not.toBeNull()
+    expect(screen.getByText(/Trouvez « DOFUS Retro »/u)).not.toBeNull()
   })
 
   it('names the notification screen the way Windows 10 writes it', async () => {

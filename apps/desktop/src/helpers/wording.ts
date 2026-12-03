@@ -88,7 +88,7 @@ export const systemWords = () => {
     general: t`Général`,
     miscellaneous: t`Divers`,
     backgroundNotifications: t`Notifications en arrière-plan`,
-    game: IS_APPLE ? 'Dofus Retro' : 'Dofus 1'
+    game: IS_APPLE ? 'Dofus Retro' : 'DOFUS Retro'
   }
 }
 
