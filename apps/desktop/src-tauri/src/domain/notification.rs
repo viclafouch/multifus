@@ -89,7 +89,12 @@ pub fn matches_short_title(title: &str) -> Option<&str> {
     Some(nickname)
 }
 
-const THE_GAME: &str = "Dofus";
+#[must_use]
+pub fn matches_the_game(name: &str) -> bool {
+    name.to_lowercase().contains(THE_GAME)
+}
+
+const THE_GAME: &str = "dofus";
 
 #[rustfmt::skip]
 const NOTIF_TYPES: [(NotificationKind, &[&str]); 7] = [
@@ -205,6 +210,29 @@ mod tests {
         assert_eq!(matches_short_title("Dofus Retro"), None);
         assert_eq!(matches_short_title("dofus"), None);
         assert_eq!(matches_short_title(""), None);
+    }
+
+    #[test]
+    fn the_game_is_found_however_the_system_wrote_its_case() {
+        for name in [
+            r"{6D809377-6AF0-444B-8957-A3773F02200E}\Ankama\Dofus Retro\Dofus.exe",
+            "Ankama.DofusRetro",
+            "com.ankama.DOFUS",
+            "com.dofus.d1elauncher",
+            "Dofus Retro",
+        ] {
+            assert!(matches_the_game(name), "{name} is the game");
+        }
+
+        for name in [
+            "Microsoft.Windows.Explorer",
+            "Chrome",
+            "Ankama Launcher",
+            "Discord",
+            "Messages",
+        ] {
+            assert!(!matches_the_game(name), "{name} is not the game");
+        }
     }
 
     #[test]

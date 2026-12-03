@@ -62,6 +62,7 @@ use objc2_application_services::AXValue;
 use objc2_application_services::AXValueType;
 use objc2_application_services::kAXTrustedCheckOptionPrompt;
 use objc2_core_foundation::CFArray;
+use objc2_core_foundation::CFAttributedString;
 use objc2_core_foundation::CFBoolean;
 use objc2_core_foundation::CFDictionary;
 use objc2_core_foundation::CFMachPort;
@@ -107,7 +108,7 @@ use objc2_foundation::NSNotificationName;
 use objc2_foundation::NSString;
 
 use crate::domain::GameNotification;
-use crate::domain::extract_nickname;
+use crate::domain::matches_the_game;
 use crate::platform::Authorization;
 use crate::platform::click::ClickGate;
 use crate::platform::click::ClickJudge;
@@ -152,6 +153,10 @@ const AX_CHILDREN: &str = "AXChildren";
 const AX_ROLE: &str = "AXRole";
 const AX_VALUE: &str = "AXValue";
 const AX_PARENT: &str = "AXParent";
+const AX_SUBROLE: &str = "AXSubrole";
+const AX_DESCRIPTION: &str = "AXDescription";
+const AX_ATTRIBUTED_DESCRIPTION: &str = "AXAttributedDescription";
+const AX_BANNER_SUBROLE: &str = "AXNotificationCenterBanner";
 const AX_IDENTIFIER: &str = "AXIdentifier";
 const AX_NOTIFICATION_LIST_IDENTIFIER: &str = "AXNotificationListItems";
 const AX_FRONTMOST: &str = "AXFrontmost";
@@ -165,7 +170,9 @@ const MAX_BANNER_DEPTH: usize = 8;
 
 const MAX_BANNER_ASCENT: usize = 8;
 
-const MAX_BANNER_TEXTS: usize = 4;
+const MAX_BANNER_TEXTS: usize = 2;
+
+const BANNER_SENDER_SEPARATOR: &str = ", ";
 
 const BANNER_ECHO: Duration = Duration::from_secs(5);
 
@@ -2246,27 +2253,104 @@ fn read_banner(element: &AXUIElement) -> Option<NotificationReport> {
         return None;
     }
 
+    if matches_banner(element) {
+        return hear_banner(element);
+    }
+
     let mut walk = Walk::default();
 
-    collect_static_texts(element, 0, &mut walk);
+    match find_banner(element, 0, &mut walk) {
+        Some(banner) => hear_banner(&banner),
+        None => walk
+            .refusal
+            .map(|detail| NotificationReport::Unreadable { detail }),
+    }
+}
 
-    let found = walk
-        .texts
-        .iter()
-        .position(|text| extract_nickname(text).is_some());
+fn hear_banner(banner: &AXUIElement) -> Option<NotificationReport> {
+    let description = match banner_description(banner) {
+        Ok(description) => description?,
+        Err(error) => {
+            return Some(NotificationReport::Unreadable {
+                detail: error.to_string(),
+            });
+        }
+    };
 
-    let Some(title) = found else {
+    if !matches_dofus_banner(&description) {
+        return None;
+    }
+
+    let mut walk = Walk::default();
+
+    collect_static_texts(banner, 0, &mut walk);
+
+    let mut texts = walk.texts.into_iter();
+
+    let Some(title) = texts.next() else {
         return walk
             .refusal
             .map(|detail| NotificationReport::Unreadable { detail });
     };
 
-    let body = walk.texts.get(title + 1).cloned().unwrap_or_default();
+    let body = texts.next().unwrap_or_default();
 
     Some(NotificationReport::Heard(GameNotification::new(
-        walk.texts.swap_remove(title),
-        body,
+        title, body,
     )))
+}
+
+fn matches_dofus_banner(description: &str) -> bool {
+    description
+        .split(BANNER_SENDER_SEPARATOR)
+        .next()
+        .is_some_and(matches_the_game)
+}
+
+fn banner_description(banner: &AXUIElement) -> Result<Option<String>> {
+    if let Some(description) = string_attribute(banner, AX_DESCRIPTION)? {
+        return Ok(Some(description));
+    }
+
+    Ok(attribute(banner, AX_ATTRIBUTED_DESCRIPTION)?
+        .and_then(|value| value.downcast::<CFAttributedString>().ok())
+        .and_then(|description| description.string())
+        .map(|text| text.to_string()))
+}
+
+fn find_banner(
+    element: &AXUIElement,
+    depth: usize,
+    walk: &mut Walk,
+) -> Option<CFRetained<AXUIElement>> {
+    if depth > MAX_BANNER_DEPTH {
+        return None;
+    }
+
+    let children = match element_array_attribute(element, AX_CHILDREN) {
+        Ok(children) => children,
+        Err(error) => {
+            walk.note(&error);
+
+            return None;
+        }
+    };
+
+    for child in children {
+        if matches_list_identifier(&child) {
+            continue;
+        }
+
+        if matches_banner(&child) {
+            return Some(child);
+        }
+
+        if let Some(banner) = find_banner(&child, depth + 1, walk) {
+            return Some(banner);
+        }
+    }
+
+    None
 }
 
 fn matches_notification_list(element: &AXUIElement) -> bool {
@@ -2296,6 +2380,13 @@ fn matches_list_identifier(element: &AXUIElement) -> bool {
         .ok()
         .flatten()
         .is_some_and(|identifier| identifier == AX_NOTIFICATION_LIST_IDENTIFIER)
+}
+
+fn matches_banner(element: &AXUIElement) -> bool {
+    string_attribute(element, AX_SUBROLE)
+        .ok()
+        .flatten()
+        .is_some_and(|subrole| subrole == AX_BANNER_SUBROLE)
 }
 
 fn collect_static_texts(element: &AXUIElement, depth: usize, walk: &mut Walk) {
@@ -2778,6 +2869,21 @@ mod tests {
             3,
             "macOS refills the banner it already shows, and creates nothing"
         );
+    }
+
+    #[test]
+    fn a_banner_is_heard_only_when_the_game_sent_it() {
+        assert!(matches_dofus_banner(
+            "Dofus Retro, Dj-blop-[ART], C'est à Dj-blop-[ART] de jouer"
+        ));
+        assert!(matches_dofus_banner(
+            "DOFUS Retro, Citron-lf-[ART], de Dj-blop-[ART] : test"
+        ));
+        assert!(!matches_dofus_banner(
+            "Discord, Victor, de Dofus : on joue ?"
+        ));
+        assert!(!matches_dofus_banner("Messages, Dofus, salut"));
+        assert!(!matches_dofus_banner(""));
     }
 
     #[test]
