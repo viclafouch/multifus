@@ -6,6 +6,7 @@
 
 - Desde la actualización 1.50 de Dofus Retro, el AutoFocus ya no traía ninguna ventana de Dofus al frente. Tu turno en combate, un intercambio o un mensaje privado vuelven a traer al personaje correcto.
 - En Windows, la Puesta en marcha y las Preguntas frecuentes te mandaban a buscar «Dofus 1» en Configuración. Desde la 1.50, el juego aparece ahí como «DOFUS Retro», y Multifus lo llama así.
+- Un mensaje privado que hablaba de jugar pasaba por tu turno en combate, y no llegaba al teléfono. Ahora se trata como un mensaje privado.
 
 ## 0.4.0 - 2026-10-25
 

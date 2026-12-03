@@ -93,6 +93,11 @@ const THE_GAME: &str = "Dofus";
 
 #[rustfmt::skip]
 const NOTIF_TYPES: [(NotificationKind, &[&str]); 7] = [
+    (NotificationKind::PrivateMessage, &[
+        r"^de ",
+        r"^from ",
+        r"^desde ",
+    ]),
     (NotificationKind::Combat, &[
         r"de jouer",
         r"turn to play",
@@ -110,11 +115,6 @@ const NOTIF_TYPES: [(NotificationKind, &[&str]); 7] = [
         r"invites you to join the .+guild",
         r"te invita a unirte a su grupo",
         r"te invita a unirte a su gremio",
-    ]),
-    (NotificationKind::PrivateMessage, &[
-        r"^de ",
-        r"^from ",
-        r"^desde ",
     ]),
     (NotificationKind::Challenge, &[
         r"te défie",
@@ -214,7 +214,7 @@ mod tests {
             Some(NotificationKind::Combat)
         );
         assert_eq!(
-            classify("from Someone: it's your turn to play"),
+            classify("It's Someone's turn to play"),
             Some(NotificationKind::Combat)
         );
         assert_eq!(
@@ -357,21 +357,31 @@ mod tests {
 
     #[test]
     fn every_kind_is_reachable() {
-        let mut reached: Vec<NotificationKind> = Vec::new();
-
         for (kind, patterns) in NOTIF_TYPES {
             assert!(!patterns.is_empty(), "{kind:?} has no pattern");
-            reached.push(kind);
         }
 
-        assert_eq!(reached, NotificationKind::ALL);
+        for kind in NotificationKind::ALL {
+            assert!(
+                NOTIF_TYPES.iter().any(|(listed, _)| *listed == kind),
+                "{kind:?} has no entry"
+            );
+        }
     }
 
     #[test]
-    fn combat_wins_over_the_private_message_it_also_looks_like() {
+    fn a_private_message_that_talks_of_playing_stays_a_private_message() {
         assert_eq!(
-            classify("de Untel : a ton tour de jouer"),
-            Some(NotificationKind::Combat)
+            classify("de Citron-lf-[ART] : on arrête de jouer ?"),
+            Some(NotificationKind::PrivateMessage)
+        );
+        assert_eq!(
+            classify("from Someone: your turn to play"),
+            Some(NotificationKind::PrivateMessage)
+        );
+        assert_eq!(
+            classify("desde Alguien: te toca jugar"),
+            Some(NotificationKind::PrivateMessage)
         );
     }
 
