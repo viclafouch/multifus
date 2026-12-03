@@ -180,6 +180,7 @@ use windows::core::w;
 use crate::domain::GameNotification;
 use crate::domain::extract_nickname;
 use crate::domain::matches_short_title;
+use crate::domain::matches_the_game;
 use crate::platform::Authorization;
 use crate::platform::click::ClickGate;
 use crate::platform::click::ClickJudge;
@@ -254,8 +255,6 @@ const NOTIFICATION_SETTINGS_KEY: &str =
     r"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings";
 
 const NOTIFICATION_ENABLED: PCWSTR = w!("Enabled");
-
-const DOFUS_IN_APPLICATION_ID: &str = "dofus";
 
 const APPLICATION_ID_UNITS: usize = 256;
 
@@ -793,14 +792,10 @@ fn dofus_application_id() -> Option<String> {
     if kept.is_none() {
         *kept = registry_subkeys(NOTIFICATION_SETTINGS_KEY)
             .into_iter()
-            .find(|name| matches_dofus_application_id(name));
+            .find(|name| matches_the_game(name));
     }
 
     kept.clone()
-}
-
-fn matches_dofus_application_id(name: &str) -> bool {
-    name.to_lowercase().contains(DOFUS_IN_APPLICATION_ID)
 }
 
 fn registry_flag(key: &str, value: PCWSTR) -> Option<bool> {
@@ -2153,12 +2148,12 @@ fn dismiss_queued(listener: &UserNotificationListener, toasts: &Mutex<ToastTable
 }
 
 fn read(toast: &UserNotification) -> Option<GameNotification> {
-    let sender = toast
+    let application_id = toast
         .AppInfo()
         .and_then(|application| application.AppUserModelId())
         .ok()?;
 
-    if !matches_dofus_application_id(&sender.to_string()) {
+    if !matches_the_game(&application_id.to_string()) {
         return None;
     }
 
@@ -2521,28 +2516,6 @@ mod tests {
             waking.clients.is_empty(),
             "a browser renaming a tab teaches the watcher nothing"
         );
-    }
-
-    #[test]
-    fn the_application_id_of_dofus_is_found_however_the_installer_wrote_its_case() {
-        for name in [
-            r"{6D809377-6AF0-444B-8957-A3773F02200E}\Ankama\Dofus Retro\Dofus.exe",
-            "Ankama.DofusRetro",
-            "com.ankama.DOFUS",
-            "com.dofus.d1elauncher",
-        ] {
-            assert!(
-                matches_dofus_application_id(name),
-                "{name} is the game, whatever case the system wrote it in"
-            );
-        }
-
-        for name in ["Microsoft.Windows.Explorer", "Chrome", "Ankama Launcher"] {
-            assert!(
-                !matches_dofus_application_id(name),
-                "{name} is not a client of the game"
-            );
-        }
     }
 
     #[test]
