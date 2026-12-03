@@ -46,7 +46,7 @@ impl GameNotification {
 
     #[must_use]
     pub fn nickname(&self) -> Option<&str> {
-        extract_nickname(&self.title)
+        matches_short_title(&self.title)
     }
 
     #[must_use]
@@ -73,6 +73,23 @@ pub fn extract_nickname(title: &str) -> Option<&str> {
         Some(nickname)
     }
 }
+
+#[must_use]
+pub fn matches_short_title(title: &str) -> Option<&str> {
+    let nickname = title.trim();
+
+    if nickname.is_empty() || nickname.contains(char::is_whitespace) {
+        return None;
+    }
+
+    if nickname.eq_ignore_ascii_case(THE_GAME) {
+        return None;
+    }
+
+    Some(nickname)
+}
+
+const THE_GAME: &str = "Dofus";
 
 #[rustfmt::skip]
 const NOTIF_TYPES: [(NotificationKind, &[&str]); 7] = [
@@ -181,9 +198,19 @@ mod tests {
     }
 
     #[test]
+    fn a_short_title_is_told_from_one_a_client_wrote() {
+        assert_eq!(matches_short_title("Alpha"), Some("Alpha"));
+        assert_eq!(matches_short_title("  Alpha  "), Some("Alpha"));
+        assert_eq!(matches_short_title("Alpha - Dofus Retro v1.48.21"), None);
+        assert_eq!(matches_short_title("Dofus Retro"), None);
+        assert_eq!(matches_short_title("dofus"), None);
+        assert_eq!(matches_short_title(""), None);
+    }
+
+    #[test]
     fn combat_is_recognised_in_the_three_languages() {
         assert_eq!(
-            classify("de Untel : c'est à ton tour de jouer"),
+            classify("C'est à Untel de jouer"),
             Some(NotificationKind::Combat)
         );
         assert_eq!(
@@ -199,7 +226,7 @@ mod tests {
     #[test]
     fn a_trade_is_recognised_in_the_three_languages() {
         assert_eq!(
-            classify("Untel te propose de faire un échange"),
+            classify("Untel te propose de faire un échange.\nAcceptes-tu ?"),
             Some(NotificationKind::Trade)
         );
         assert_eq!(
@@ -215,7 +242,7 @@ mod tests {
     #[test]
     fn a_group_invitation_is_recognised_in_the_three_languages() {
         assert_eq!(
-            classify("Untel t'invite à rejoindre son groupe"),
+            classify("Untel t'invite à rejoindre son groupe.\nAcceptes-tu ?"),
             Some(NotificationKind::Group)
         );
         assert_eq!(
@@ -259,7 +286,7 @@ mod tests {
     #[test]
     fn a_challenge_is_recognised_in_the_three_languages() {
         assert_eq!(
-            classify("Untel te défie en duel"),
+            classify("Untel te défie.\nAcceptes-tu ?"),
             Some(NotificationKind::Challenge)
         );
         assert_eq!(
@@ -355,11 +382,10 @@ mod tests {
     }
 
     #[test]
-    fn a_notification_carries_a_nickname_and_a_kind() {
-        let notification =
-            GameNotification::new("Alpha - Dofus Retro v1.48.21", "de Untel : à toi de jouer");
+    fn a_notification_is_titled_with_the_nickname_alone() {
+        let notification = GameNotification::new("Dj-blop-[ART]", "C'est à Dj-blop-[ART] de jouer");
 
-        assert_eq!(notification.nickname(), Some("Alpha"));
+        assert_eq!(notification.nickname(), Some("Dj-blop-[ART]"));
         assert_eq!(notification.kind(), Some(NotificationKind::Combat));
     }
 }

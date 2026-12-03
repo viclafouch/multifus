@@ -1,5 +1,11 @@
 # Notes de mise à jour
 
+## Unreleased
+
+### Corrections
+
+- Depuis la mise à jour 1.50 de Dofus Retro, l’AutoFocus ne ramenait plus aucune fenêtre de Dofus devant vous. Votre tour de combat, un échange ou un message privé ramènent de nouveau le bon personnage.
+
 ## 0.4.0 - 2026-10-25
 
 ### Nouveautés
