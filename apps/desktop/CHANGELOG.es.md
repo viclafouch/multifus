@@ -1,6 +1,6 @@
 # Notas del parche
 
-## Unreleased
+## 0.4.1 - 2026-12-03
 
 ### Correcciones
 

@@ -1,6 +1,6 @@
 # Notes de mise à jour
 
-## Unreleased
+## 0.4.1 - 2026-12-03
 
 ### Corrections
 
