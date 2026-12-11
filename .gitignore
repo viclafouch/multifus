@@ -19,8 +19,7 @@ apps/desktop/src/locales/*/messages.js
 target/
 
 # Editor directories and files
-.vscode/*
-!.vscode/settings.json
+.vscode
 .idea
 .DS_Store
 *.suo

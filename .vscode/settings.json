@@ -1,6 +1,0 @@
-{
-  "rust-analyzer.linkedProjects": ["apps/desktop/src-tauri/Cargo.toml"],
-  "files.associations": {
-    "*.css": "tailwindcss"
-  }
-}
