@@ -58,7 +58,7 @@ packages/
 ## Requirements
 
 - [Node](https://nodejs.org) 26
-- [pnpm](https://pnpm.io/installation) 12, or `corepack enable`
+- [pnpm](https://pnpm.io/installation) 12
 - [Rust](https://www.rust-lang.org/tools/install) stable, for `apps/desktop`
 - The [Tauri prerequisites](https://tauri.app/start/prerequisites/) of your system
 
