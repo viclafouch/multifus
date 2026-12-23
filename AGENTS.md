@@ -12,7 +12,7 @@ developer.
 ## The repository
 
 A pnpm workspace driven by Turborepo: `apps/desktop` the software, `apps/website`
-the site, `packages/` what they both carry. Each has its own `CLAUDE.md` or
+the site, `packages/` what they both carry. Each has its own `AGENTS.md` or
 README.
 
 [docs/plan.md](./docs/plan.md) is what is left to do, and the only list. In a
