@@ -61,9 +61,6 @@ build the smallest thing that makes the correct behaviour unsurprising.
 Complexity that is already there has to earn its place again, and machinery that
 looks serious is still machinery.
 
-Fight scope creep, including your own. Asked for the rune table, I want the rune
-table. Tell me about the four adjacent improvements, let me pick.
-
 I read code better than paragraphs. Short answers. A reply that needs a table of
 contents is too long.
 
