@@ -158,8 +158,11 @@ export const QUESTIONS = {
     ask: msg`Qu’est-ce que Multifus demande à macOS ?`,
     answer: [
       {
-        said: msg`<0>L’accès à l’Accessibilité, et rien d’autre.</0> C’est ce qui lui permet de voir et de ranger les fenêtres du jeu.`,
+        said: msg`<0>Voir les fenêtres du jeu, entendre ses notifications et suivre vos clics pour le déplacement rapide et la roue.</0> Depuis macOS 27.3, ce réglage s’appelle « Ignorer les protections du système et des apps ». Avant, c’était « Accessibilité ».`,
         marks: [{ kind: 'stress' }]
+      },
+      {
+        said: msg`Votre Mac affiche alors une liste en rouge : vos données, vos photos, votre historique, tout ce que vous tapez. C’est ce que l’accès permet, pas ce que Multifus fait. Il ne lit ni vos fichiers, ni vos photos, ni ce que vous tapez, et il ignore les notifications des autres apps. macOS ne propose pas d’accès plus réduit qui suffise à entendre le jeu.`
       },
       {
         said: msg`Sans cet accès, Multifus ne voit rien et ne peut rien faire.`

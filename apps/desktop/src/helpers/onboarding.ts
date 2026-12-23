@@ -10,7 +10,7 @@ import type {
 import { IS_APPLE } from '@/constants/keyboard'
 import type { Shot } from '@/constants/onboarding'
 import { PAGE_SHOTS, SYSTEM_PAGES, WELCOME_PAGE } from '@/constants/onboarding'
-import { IS_WINDOWS_ELEVEN } from '@/constants/system'
+import { HAS_PROTECTION_OVERRIDE, IS_WINDOWS_ELEVEN } from '@/constants/system'
 import { quoted, systemWords } from '@/helpers/wording'
 
 export const pagesOf = (onboarding: Onboarding): readonly Page[] => {
@@ -84,15 +84,27 @@ const stepTitle = (page: Exclude<Page, 'welcome'>) => {
   }
 }
 
+const authorizationBody = () => {
+  if (!IS_APPLE) {
+    return t`Cliquez sur le bouton. Si Windows refuse, allumez l’accès des applications à vos notifications : Multifus n’a pas de ligne à lui dans la liste. Sans cet accès, il n’entend pas Dofus et ne ramènera personne devant vous.`
+  }
+
+  if (HAS_PROTECTION_OVERRIDE) {
+    const fullAccess = quoted(systemWords().fullAccess)
+
+    return t`Cliquez sur le bouton, puis sur + et choisissez Multifus. Prenez ensuite ${fullAccess}, le bouton de gauche. Votre Mac liste en rouge tout ce que cet accès permet, jusqu’à vos messages et vos mots de passe. Multifus ne s’en sert que pour vos fenêtres Dofus, leurs notifications et vos clics en jeu. Cliquez sur OK à chaque ligne, puis validez en bas.`
+  }
+
+  return t`Cliquez sur le bouton, puis cochez Multifus dans la liste. Sans cette autorisation, il ne voit aucune fenêtre et ne ramènera personne devant vous.`
+}
+
 const pageBody = (page: Page) => {
   switch (page) {
     case 'welcome': {
       return t`2 minutes, pas plus : quelques cases à cocher pour que le système et le jeu autorisent Multifus. Sans elles, il ne peut rien faire.`
     }
     case 'authorization': {
-      return IS_APPLE
-        ? t`Cliquez sur le bouton, puis cochez Multifus dans la liste. Sans cette autorisation, il ne voit aucune fenêtre et ne ramènera personne devant vous.`
-        : t`Cliquez sur le bouton. Si Windows refuse, allumez l’accès des applications à vos notifications : Multifus n’a pas de ligne à lui dans la liste. Sans cet accès, il n’entend pas Dofus et ne ramènera personne devant vous.`
+      return authorizationBody()
     }
     case 'notifications': {
       const game = quoted(systemWords().game)

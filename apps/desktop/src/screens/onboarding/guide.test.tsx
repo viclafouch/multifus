@@ -10,6 +10,7 @@ import {
   characterOf,
   onboardingOf,
   pending,
+  runOnOverrideMacos,
   runOnWindowsTen
 } from '@/test-doubles'
 
@@ -54,6 +55,7 @@ type ShowParams = {
   readonly onboarding?: Onboarding
   readonly language?: Language
   readonly isWindowsTen?: boolean
+  readonly isOverrideMacos?: boolean
   readonly speaks?: Language
 }
 
@@ -66,6 +68,7 @@ const show = async ({
   }),
   language = 'fr',
   isWindowsTen = false,
+  isOverrideMacos = false,
   speaks = 'fr'
 }: ShowParams = {}) => {
   vi.resetModules()
@@ -73,6 +76,10 @@ const show = async ({
 
   if (isWindowsTen) {
     runOnWindowsTen()
+  }
+
+  if (isOverrideMacos) {
+    runOnOverrideMacos()
   }
 
   const { speak } = await import('@/lib/i18n')
@@ -171,6 +178,18 @@ describe('the setup', () => {
     ).not.toBeNull()
     expect(screen.getByText('Réglages Système')).not.toBeNull()
     expect(screen.getByText('Accessibilité')).not.toBeNull()
+  })
+
+  it('names the setting macOS uses since 27.3, and the button to take there', async () => {
+    await show({ isOverrideMacos: true })
+
+    fireEvent.click(buttonNamed(/C’est parti/u))
+
+    expect(
+      screen.getByText('Ignorer les protections du système et des apps')
+    ).not.toBeNull()
+    expect(screen.queryByText('Accessibilité')).toBeNull()
+    expect(screen.getByText(/bouton de gauche/u)).not.toBeNull()
   })
 
   it('puts the reader on the title of the step you reach', async () => {

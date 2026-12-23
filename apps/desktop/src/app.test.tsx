@@ -120,7 +120,7 @@ describe('the snapshot taken before the first scan', () => {
     bridge.snapshot.mockResolvedValue(
       snapshotOf({
         scanned: false,
-        authorization: { granted: false, listening: false }
+        authorization: { granted: false, listening: false, limited: false }
       })
     )
     bridge.bannerScreens.mockResolvedValue([])
@@ -149,7 +149,7 @@ describe('the snapshot taken before the first scan', () => {
 
 describe('the authorization no scan has read yet', () => {
   const unread = snapshotOf({
-    authorization: { granted: null, listening: false }
+    authorization: { granted: null, listening: false, limited: false }
   })
 
   it('raises no banner on the home screen', async () => {
@@ -301,7 +301,7 @@ describe('the Multifus window', () => {
     it('says it is listening to the game', async () => {
       await open(
         snapshotOf({
-          authorization: { granted: true, listening: true }
+          authorization: { granted: true, listening: true, limited: false }
         })
       )
 
@@ -311,7 +311,7 @@ describe('the Multifus window', () => {
     it('says when the listening has stopped', async () => {
       await open(
         snapshotOf({
-          authorization: { granted: true, listening: false }
+          authorization: { granted: true, listening: false, limited: false }
         })
       )
 
@@ -321,7 +321,7 @@ describe('the Multifus window', () => {
     it('says nothing about the listening when the authorization is missing', async () => {
       await open(
         snapshotOf({
-          authorization: { granted: false, listening: false }
+          authorization: { granted: false, listening: false, limited: false }
         })
       )
 
@@ -329,9 +329,22 @@ describe('the Multifus window', () => {
     })
   })
 
+  describe('with an authorization limited to the game', () => {
+    const limited = snapshotOf({
+      authorization: { granted: true, listening: false, limited: true }
+    })
+
+    it('says on the home screen that Multifus does not hear the game', async () => {
+      await open(limited)
+
+      expect(screen.getByText('Multifus n’entend pas le jeu')).not.toBeNull()
+      expect(screen.queryByText('Autorisation manquante')).toBeNull()
+    })
+  })
+
   describe('without the system authorization', () => {
     const denied = snapshotOf({
-      authorization: { granted: false, listening: false }
+      authorization: { granted: false, listening: false, limited: false }
     })
 
     it('raises a banner on the home screen', async () => {
@@ -352,7 +365,7 @@ describe('the Multifus window', () => {
     it('leaves the banner out once the authorization is granted', async () => {
       await open(
         snapshotOf({
-          authorization: { granted: true, listening: true }
+          authorization: { granted: true, listening: true, limited: false }
         })
       )
 

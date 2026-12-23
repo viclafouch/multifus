@@ -179,6 +179,7 @@ pub struct Multifus {
     checks: SystemChecks,
     notice_dismissed: bool,
     listening: bool,
+    listening_refused: bool,
     listening_recovery: Option<ListeningRecovery>,
     listening_since: Option<Instant>,
     heard: bool,
@@ -278,6 +279,7 @@ impl Multifus {
             checks: SystemChecks::default(),
             notice_dismissed: false,
             listening: false,
+            listening_refused: false,
             listening_recovery: None,
             listening_since: None,
             heard: false,
@@ -350,6 +352,7 @@ impl Multifus {
             authorization: AuthorizationView {
                 granted: self.granted,
                 listening: self.listening,
+                limited: self.listening_refused,
             },
             onboarding: self.onboarding(),
             config: ConfigView {
@@ -1629,6 +1632,7 @@ impl Multifus {
         }
 
         self.granted = Some(granted);
+        self.listening_refused = false;
         self.log(JournalEvent::Authorization { granted });
 
         true
@@ -1650,11 +1654,23 @@ impl Multifus {
         }
 
         self.listening = listening;
+        self.listening_refused = false;
         self.listening_since = listening.then(Instant::now);
 
         if listening && self.listening_recovery.is_none() {
             self.log(JournalEvent::Listening);
         }
+
+        true
+    }
+
+    pub fn note_listening_refused(&mut self, detail: String) -> bool {
+        if self.listening_refused {
+            return false;
+        }
+
+        self.listening_refused = true;
+        self.log(JournalEvent::ListeningFailed { detail });
 
         true
     }
@@ -4761,6 +4777,46 @@ mod tests {
             .iter()
             .filter(|event| *event == wanted)
             .count()
+    }
+
+    #[test]
+    fn a_mac_that_only_lends_the_game_windows_is_said_once_and_stays_granted() {
+        let directory = TempDir::new().expect("a temporary directory");
+        let mut state = multifus(&directory);
+        let detail = "the system authorization was not granted".to_owned();
+
+        state.set_granted(true);
+
+        assert!(state.note_listening_refused(detail.clone()));
+        assert!(!state.note_listening_refused(detail.clone()));
+
+        let authorization = state.snapshot().authorization;
+
+        assert_eq!(authorization.granted, Some(true));
+        assert!(authorization.limited);
+        assert_eq!(
+            counted(&state, &JournalEvent::ListeningFailed { detail }),
+            1,
+            "the scan tries again at every turn, and the journal is not told each time"
+        );
+    }
+
+    #[test]
+    fn a_limited_authorization_ends_when_multifus_listens_or_loses_it_all() {
+        let directory = TempDir::new().expect("a temporary directory");
+        let mut state = multifus(&directory);
+
+        state.set_granted(true);
+        state.note_listening_refused("refused".to_owned());
+        state.set_listening(true);
+
+        assert!(!state.snapshot().authorization.limited);
+
+        state.set_listening(false);
+        state.note_listening_refused("refused".to_owned());
+        state.set_granted(false);
+
+        assert!(!state.snapshot().authorization.limited);
     }
 
     #[test]

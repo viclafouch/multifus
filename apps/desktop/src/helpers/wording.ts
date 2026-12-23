@@ -14,7 +14,7 @@ import type { LampState } from '@/components/lamp'
 import { IS_APPLE } from '@/constants/keyboard'
 import { CLASS_LABELS, COLOR_LABELS } from '@/constants/roster'
 import { SHORTCUT_ACTIONS } from '@/constants/shortcuts'
-import { IS_WINDOWS_ELEVEN } from '@/constants/system'
+import { HAS_PROTECTION_OVERRIDE, IS_WINDOWS_ELEVEN } from '@/constants/system'
 import type { Phrase } from '@/lib/i18n'
 
 export type TonedLine = {
@@ -76,7 +76,10 @@ export const systemWords = () => {
     privacy: IS_WINDOWS_ELEVEN
       ? t`Confidentialité et sécurité`
       : t`Confidentialité`,
-    accessibility: t`Accessibilité`,
+    accessibility: HAS_PROTECTION_OVERRIDE
+      ? t`Ignorer les protections du système et des apps`
+      : t`Accessibilité`,
+    fullAccess: t`Ignorer les protections système`,
     notifications: t`Notifications`,
     systemNotifications:
       IS_APPLE || IS_WINDOWS_ELEVEN
@@ -259,6 +262,17 @@ export const authorizationNoticeLines = () => {
     body: IS_APPLE
       ? t`Sans l’autorisation ${accessibility}, Multifus ne voit aucune fenêtre Dofus Retro et ne ramènera personne devant vous.`
       : t`Sans l’accès aux ${notifications}, Multifus n’entend pas le jeu vous appeler et ne ramènera personne devant vous.`
+  }
+}
+
+export const limitedNoticeLines = () => {
+  const words = systemWords()
+  const accessibility = quoted(words.accessibility)
+  const fullAccess = quoted(words.fullAccess)
+
+  return {
+    title: t`Multifus n’entend pas le jeu`,
+    body: t`Votre Mac lui montre vos fenêtres Dofus, mais pas les notifications : il ne ramènera personne à votre tour. Dans ${accessibility}, retirez Multifus avec −, rajoutez-le avec +, puis choisissez ${fullAccess}.`
   }
 }
 

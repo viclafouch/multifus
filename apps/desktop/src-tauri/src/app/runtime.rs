@@ -17,6 +17,8 @@ use crate::app::journal::MaximizeAllOutcome;
 use crate::app::journal::Outcome;
 use crate::app::journal::Surface;
 use crate::app::journal::Work;
+use crate::app::links;
+use crate::app::links::SystemPage;
 use crate::app::main_window;
 use crate::app::notes;
 use crate::app::panics;
@@ -44,6 +46,7 @@ use crate::app::wheel;
 use crate::config::Language;
 use crate::domain::Color;
 use crate::domain::GameNotification;
+use crate::platform::Authorization;
 use crate::platform::NotificationReport;
 use crate::platform::NotificationSink;
 use crate::platform::NotificationWatcher;
@@ -647,17 +650,23 @@ pub fn read_health(app: &AppHandle) {
 }
 
 fn start_listening(app: &AppHandle) -> bool {
-    let outcome = {
+    let (outcome, authorization) = {
         let sink_app = app.clone();
         let sink: NotificationSink = Box::new(move |report| on_report(&sink_app, report));
+        let mut watcher = watcher(app);
 
-        watcher(app).start(sink)
+        (watcher.start(sink), watcher.authorization())
     };
 
     let mut state = lock(app);
 
     match outcome {
         Ok(()) => state.set_listening(true),
+        Err(error @ PlatformError::AuthorizationDenied)
+            if authorization == Ok(Authorization::Granted) =>
+        {
+            state.note_listening_refused(error.to_string())
+        }
         Err(PlatformError::AuthorizationDenied) => state.set_granted(false),
         Err(error) => {
             state.log_unless_repeated(JournalEvent::ListeningFailed {
@@ -812,6 +821,10 @@ pub fn request_authorization(app: &AppHandle) {
 
         state.log(JournalEvent::AuthorizationRequested { granted, failure });
         state.set_granted(granted);
+    }
+
+    if !granted && links::matches_silent_request() {
+        links::open_system_page(app, SystemPage::Authorization);
     }
 
     follow_authorization(app);

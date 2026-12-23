@@ -1,5 +1,12 @@
 # Notas del parche
 
+## Unreleased
+
+### Correcciones
+
+- Desde macOS 27.3, el botón «Pedir la autorización» no hacía nada. Ahora abre la página correcta de los ajustes, y Multifus te dice qué elegir.
+- Un Mac que solo autorizaba Dofus hacía parpadear Multifus entre «autorizado» y «denegado». Ahora un aviso te dice qué falta.
+
 ## 0.4.1 - 2026-12-03
 
 ### Correcciones

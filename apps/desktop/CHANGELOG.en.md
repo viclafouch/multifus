@@ -1,5 +1,12 @@
 # Patch notes
 
+## Unreleased
+
+### Fixed
+
+- Since macOS 27.3, the “Ask for the permission” button did nothing. It now opens the right settings page, and Multifus tells you what to pick.
+- A Mac that only allowed Dofus made Multifus flicker between “allowed” and “refused”. A banner now tells you what is missing.
+
 ## 0.4.1 - 2026-12-03
 
 ### Fixed

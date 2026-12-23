@@ -7,6 +7,7 @@ import { EmptyState, EmptyStateMark } from '@/components/layout/empty-state'
 import { Screen } from '@/components/layout/screen'
 import { SystemPageButton } from '@/components/system-page-button'
 import { IS_APPLE } from '@/constants/keyboard'
+import { HAS_PROTECTION_OVERRIDE } from '@/constants/system'
 import { MAP_NAMES } from '@/constants/world'
 import { quoted, systemWords } from '@/helpers/wording'
 import { requestAuthorization } from '@/lib/multifus'
@@ -15,9 +16,23 @@ type AuthorizationScreenProps = Readonly<{
   run: (action: Promise<Snapshot>) => void
 }>
 
-export const AuthorizationScreen = ({ run }: AuthorizationScreenProps) => {
+const hintLine = () => {
   const words = systemWords()
   const settings = quoted(words.settings)
+
+  if (HAS_PROTECTION_OVERRIDE) {
+    const fullAccess = quoted(words.fullAccess)
+
+    return t`Dans ${settings}, cliquez sur +, choisissez Multifus, puis ${fullAccess}. Revenez ensuite : cet écran disparaîtra tout seul.`
+  }
+
+  return IS_APPLE
+    ? t`Votre Mac n’accorde jamais cette autorisation dans la seconde. Cochez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
+    : t`Autorisez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
+}
+
+export const AuthorizationScreen = ({ run }: AuthorizationScreenProps) => {
+  const words = systemWords()
   const accessibility = quoted(words.accessibility)
 
   return (
@@ -29,11 +44,7 @@ export const AuthorizationScreen = ({ run }: AuthorizationScreenProps) => {
             ? t`Sans l’autorisation ${accessibility}, Multifus ne peut pas lire le pseudo dans le titre de vos fenêtres Dofus Retro, les mettre devant vous, ni entendre le jeu vous appeler.`
             : t`Sans l’accès aux notifications, Multifus ne peut pas entendre le jeu vous appeler, ni mettre la bonne fenêtre Dofus Retro devant vous.`
         }
-        hint={
-          IS_APPLE
-            ? t`Votre Mac n’accorde jamais cette autorisation dans la seconde. Cochez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
-            : t`Autorisez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
-        }
+        hint={hintLine()}
         mark={
           <EmptyStateMark tone="primary">
             <Lock className="size-mark" strokeWidth={1.75} aria-hidden />

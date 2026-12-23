@@ -48,10 +48,6 @@ msgid "<0>Français, anglais, espagnol.</0> Il prend celle de votre ordinateur, 
 msgstr "<0>Francés, inglés, español.</0> Toma la de tu ordenador, y la cambias en los ajustes."
 
 #: src/constants/questions.ts
-msgid "<0>L’accès à l’Accessibilité, et rien d’autre.</0> C’est ce qui lui permet de voir et de ranger les fenêtres du jeu."
-msgstr "<0>El acceso a Accesibilidad, y nada más.</0> Es lo que le permite ver y ordenar las ventanas del juego."
-
-#: src/constants/questions.ts
 msgid "<0>Moi.</0> Pas de publicité, pas de compte, pas de version payante. Je paie l’hébergement et le certificat d’Apple."
 msgstr "<0>Yo.</0> Sin publicidad, sin cuenta, sin versión de pago. Pago el alojamiento y el certificado de Apple."
 
@@ -62,6 +58,10 @@ msgstr "<0>Sí, y en Windows 10 también.</0> La instalación son 3 gestos."
 #: src/constants/questions.ts
 msgid "<0>Oui. Cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ».</0>"
 msgstr "<0>Sí. Haz clic en «Más información» y luego en «Ejecutar de todas formas».</0>"
+
+#: src/constants/questions.ts
+msgid "<0>Voir les fenêtres du jeu, entendre ses notifications et suivre vos clics pour le déplacement rapide et la roue.</0> Depuis macOS 27.3, ce réglage s’appelle « Ignorer les protections du système et des apps ». Avant, c’était « Accessibilité »."
+msgstr "<0>Ver las ventanas del juego, oír sus notificaciones y seguir tus clics para el movimiento rápido y la rueda.</0> Desde macOS 27.3, este ajuste se llama «Anulación de las protecciones del sistema y las apps». Antes era «Accesibilidad»."
 
 #: src/constants/rivals.ts
 msgid "à moitié"
@@ -1392,6 +1392,10 @@ msgstr "Tus atajos hablan Mac"
 #: src/screens/windows-screen.tsx
 msgid "Votre barre des tâches devient votre team"
 msgstr "Tu barra de tareas se convierte en tu equipo"
+
+#: src/constants/questions.ts
+msgid "Votre Mac affiche alors une liste en rouge : vos données, vos photos, votre historique, tout ce que vous tapez. C’est ce que l’accès permet, pas ce que Multifus fait. Il ne lit ni vos fichiers, ni vos photos, ni ce que vous tapez, et il ignore les notifications des autres apps. macOS ne propose pas d’accès plus réduit qui suffise à entendre le jeu."
+msgstr "Tu Mac muestra entonces una lista en rojo: tus datos, tus fotos, tu historial, todo lo que escribes. Es lo que el acceso permite, no lo que Multifus hace. No lee tus archivos, ni tus fotos, ni lo que escribes, e ignora las notificaciones de las demás apps. macOS no ofrece un acceso más limitado que baste para oír el juego."
 
 #: src/screens/legal-screen.tsx
 msgid "Votre navigateur ne garde qu’une chose : que la proposition de lire le site dans votre langue vous a déjà été montrée. Elle ne quitte pas votre machine, et vider les données du site l’efface."

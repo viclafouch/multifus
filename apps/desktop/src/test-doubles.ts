@@ -15,11 +15,24 @@ const WINDOWS_TEN = {
   version: '10.0.19045'
 } as const satisfies SystemInternals
 
-export const runOnWindowsTen = () => {
+const OVERRIDE_MACOS = {
+  platform: 'macos',
+  version: '27.3.1'
+} as const satisfies SystemInternals
+
+const runOn = (system: SystemInternals) => {
   Object.defineProperty(globalThis, '__TAURI_OS_PLUGIN_INTERNALS__', {
     configurable: true,
-    value: WINDOWS_TEN
+    value: system
   })
+}
+
+export const runOnWindowsTen = () => {
+  runOn(WINDOWS_TEN)
+}
+
+export const runOnOverrideMacos = () => {
+  runOn(OVERRIDE_MACOS)
 }
 
 export const NO_BREAK_SPACE = '\u00A0'
@@ -149,7 +162,7 @@ const BLANK_SNAPSHOT: Snapshot = {
   ungroupTaskbar: true,
   taskbarCombines: true,
   shareStats: true,
-  authorization: { granted: true, listening: true },
+  authorization: { granted: true, listening: true, limited: false },
   onboarding: BLANK_ONBOARDING,
   config: { path: '/tmp/multifus.json', problem: null },
   update: { kind: 'upToDate' },

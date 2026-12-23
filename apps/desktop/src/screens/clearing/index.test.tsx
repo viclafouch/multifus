@@ -23,7 +23,7 @@ const show = (characters: readonly Character[]) => {
   return render(
     <ClearingScreen
       characters={characters}
-      authorization={{ granted: true, listening: true }}
+      authorization={{ granted: true, listening: true, limited: false }}
       paintPortraits
       onGo={() => {}}
       run={() => {}}

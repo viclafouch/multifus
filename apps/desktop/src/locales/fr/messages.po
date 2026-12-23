@@ -773,6 +773,10 @@ msgid "Cliquez sur le bouton, puis cochez Multifus dans la liste. Sans cette aut
 msgstr "Cliquez sur le bouton, puis cochez Multifus dans la liste. Sans cette autorisation, il ne voit aucune fenêtre et ne ramènera personne devant vous."
 
 #: src/helpers/onboarding.ts
+msgid "Cliquez sur le bouton, puis sur + et choisissez Multifus. Prenez ensuite {fullAccess}, le bouton de gauche. Votre Mac liste en rouge tout ce que cet accès permet, jusqu’à vos messages et vos mots de passe. Multifus ne s’en sert que pour vos fenêtres Dofus, leurs notifications et vos clics en jeu. Cliquez sur OK à chaque ligne, puis validez en bas."
+msgstr "Cliquez sur le bouton, puis sur + et choisissez Multifus. Prenez ensuite {fullAccess}, le bouton de gauche. Votre Mac liste en rouge tout ce que cet accès permet, jusqu’à vos messages et vos mots de passe. Multifus ne s’en sert que pour vos fenêtres Dofus, leurs notifications et vos clics en jeu. Cliquez sur OK à chaque ligne, puis validez en bas."
+
+#: src/helpers/onboarding.ts
 msgid "Cliquez sur le bouton. Si Windows refuse, allumez l’accès des applications à vos notifications : Multifus n’a pas de ligne à lui dans la liste. Sans cet accès, il n’entend pas Dofus et ne ramènera personne devant vous."
 msgstr "Cliquez sur le bouton. Si Windows refuse, allumez l’accès des applications à vos notifications : Multifus n’a pas de ligne à lui dans la liste. Sans cet accès, il n’entend pas Dofus et ne ramènera personne devant vous."
 
@@ -927,6 +931,10 @@ msgstr "Critique"
 #: src/screens/shortcuts/characters-panel.tsx
 msgid "Ctrl+Maj+1 sur l’Eniripsa, Ctrl+Maj+2 sur le Sacrieur : il passe devant, d’où que vous veniez dans le jeu."
 msgstr "Ctrl+Maj+1 sur l’Eniripsa, Ctrl+Maj+2 sur le Sacrieur : il passe devant, d’où que vous veniez dans le jeu."
+
+#: src/screens/authorization-screen.tsx
+msgid "Dans {settings}, cliquez sur +, choisissez Multifus, puis {fullAccess}. Revenez ensuite : cet écran disparaîtra tout seul."
+msgstr "Dans {settings}, cliquez sur +, choisissez Multifus, puis {fullAccess}. Revenez ensuite : cet écran disparaîtra tout seul."
 
 #: src/helpers/onboarding.ts
 msgid "Dans le jeu"
@@ -1323,6 +1331,14 @@ msgstr "Hommes dans le défilement et l’AutoFocus"
 #: src/constants/journal.ts
 msgid "Icône d’une fenêtre impossible à poser"
 msgstr "Icône d’une fenêtre impossible à poser"
+
+#: src/helpers/wording.ts
+msgid "Ignorer les protections du système et des apps"
+msgstr "Ignorer les protections du système et des apps"
+
+#: src/helpers/wording.ts
+msgid "Ignorer les protections système"
+msgstr "Ignorer les protections système"
 
 #: src/components/empty-roster.tsx
 msgid "Il arrive ici"
@@ -1973,6 +1989,10 @@ msgstr "Multifus n’a pas réussi à mettre le fichier de côté. Le prochain e
 #: src/screens/relay/state-panel.tsx
 msgid "Multifus n’a personne à écouter. Cochez un personnage plus bas, ou connectez-en un dans Dofus Retro."
 msgstr "Multifus n’a personne à écouter. Cochez un personnage plus bas, ou connectez-en un dans Dofus Retro."
+
+#: src/helpers/wording.ts
+msgid "Multifus n’entend pas le jeu"
+msgstr "Multifus n’entend pas le jeu"
 
 #: src/helpers/onboarding.ts
 msgid "Multifus n’entend rien, et ne peut rien faire."
@@ -3005,6 +3025,10 @@ msgstr "Vos touches ouvrent le tableau par-dessus le jeu, et les mêmes le refer
 #: src/screens/relay/screen-saver-warning.tsx
 msgid "Votre écran de veille peut tout arrêter"
 msgstr "Votre écran de veille peut tout arrêter"
+
+#: src/helpers/wording.ts
+msgid "Votre Mac lui montre vos fenêtres Dofus, mais pas les notifications : il ne ramènera personne à votre tour. Dans {accessibility}, retirez Multifus avec −, rajoutez-le avec +, puis choisissez {fullAccess}."
+msgstr "Votre Mac lui montre vos fenêtres Dofus, mais pas les notifications : il ne ramènera personne à votre tour. Dans {accessibility}, retirez Multifus avec −, rajoutez-le avec +, puis choisissez {fullAccess}."
 
 #: src/screens/authorization-screen.tsx
 msgid "Votre Mac n’accorde jamais cette autorisation dans la seconde. Cochez Multifus dans {settings}, puis revenez : cet écran disparaîtra tout seul."

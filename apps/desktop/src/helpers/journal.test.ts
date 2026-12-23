@@ -1418,7 +1418,7 @@ const SNAPSHOT = {
   ungroupTaskbar: false,
   taskbarCombines: true,
   shareStats: true,
-  authorization: { granted: true, listening: true },
+  authorization: { granted: true, listening: true, limited: false },
   onboarding: { done: true, steps: [], hasNotice: false },
   config: { path: '/tmp/multifus/config.json', problem: null },
   update: { kind: 'upToDate' },
@@ -1666,7 +1666,7 @@ describe('journalTranscript', () => {
   })
 
   it('says the authorization refused and the listening stopped', () => {
-    const authorization = { granted: false, listening: false }
+    const authorization = { granted: false, listening: false, limited: false }
 
     const transcript = journalTranscript({ ...SNAPSHOT, authorization })
 
@@ -1674,7 +1674,7 @@ describe('journalTranscript', () => {
   })
 
   it('says the authorization unknown while no scan has read it', () => {
-    const authorization = { granted: null, listening: false }
+    const authorization = { granted: null, listening: false, limited: false }
 
     const transcript = journalTranscript({ ...SNAPSHOT, authorization })
 

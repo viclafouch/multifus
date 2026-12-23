@@ -420,6 +420,7 @@ pub struct AutoFocusView {
 pub struct AuthorizationView {
     pub granted: Option<bool>,
     pub listening: bool,
+    pub limited: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -585,6 +586,7 @@ mod tests {
             authorization: AuthorizationView {
                 granted: Some(true),
                 listening: true,
+                limited: false,
             },
             onboarding: OnboardingView {
                 done: true,
@@ -1163,15 +1165,17 @@ mod tests {
             json_of(&AuthorizationView {
                 granted: Some(false),
                 listening: false,
+                limited: false,
             }),
-            json!({ "granted": false, "listening": false })
+            json!({ "granted": false, "listening": false, "limited": false })
         );
         assert_eq!(
             json_of(&AuthorizationView {
                 granted: None,
                 listening: false,
+                limited: false,
             }),
-            json!({ "granted": null, "listening": false }),
+            json!({ "granted": null, "listening": false, "limited": false }),
             "an authorization no scan has read yet is neither granted nor refused"
         );
     }

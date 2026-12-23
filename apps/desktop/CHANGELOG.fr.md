@@ -1,5 +1,12 @@
 # Notes de mise à jour
 
+## Unreleased
+
+### Corrections
+
+- Depuis macOS 27.3, le bouton « Demander l’autorisation » ne faisait plus rien. Il ouvre maintenant la bonne page des réglages, et Multifus vous dit quoi choisir.
+- Un Mac qui n’autorisait que Dofus faisait clignoter Multifus entre « autorisé » et « refusé ». Un bandeau vous dit désormais ce qui manque.
+
 ## 0.4.1 - 2026-12-03
 
 ### Corrections

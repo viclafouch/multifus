@@ -66,6 +66,19 @@ impl AboutLink {
 const AUTHORIZATION_PAGE_URL: &str =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
 
+const FIRST_MACOS_SILENT_ON_REQUEST: (u32, u32) = (27, 3);
+
+fn ignores_requests(macos: &str) -> bool {
+    let mut numbers = macos.split('.').map_while(|number| number.parse().ok());
+
+    (numbers.next().unwrap_or(0), numbers.next().unwrap_or(0)) >= FIRST_MACOS_SILENT_ON_REQUEST
+}
+
+#[must_use]
+pub fn matches_silent_request() -> bool {
+    cfg!(target_os = "macos") && ignores_requests(&tauri_plugin_os::version().to_string())
+}
+
 #[cfg(target_os = "macos")]
 const NOTIFICATIONS_PAGE_URL: &str =
     "x-apple.systempreferences:com.apple.Notifications-Settings.extension";
@@ -162,6 +175,17 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
+
+    #[test]
+    fn a_mac_answers_a_request_with_nothing_since_27_3() {
+        for silent in ["27.3", "27.3.1", "27.10", "28.0"] {
+            assert!(ignores_requests(silent), "{silent} shows no window");
+        }
+
+        for talking in ["27.2.1", "26.7.5", "15.6", "27", ""] {
+            assert!(!ignores_requests(talking), "{talking} shows its own window");
+        }
+    }
 
     #[test]
     fn the_project_links_go_to_the_repository() {

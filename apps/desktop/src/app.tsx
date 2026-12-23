@@ -7,6 +7,7 @@ import { ConfigNotice } from '@/components/config-notice'
 import { HelpProvider } from '@/components/help-provider'
 import { JournalPanel } from '@/components/journal-panel'
 import { KeyLabelsProvider } from '@/components/key-labels-provider'
+import { LimitedBanner } from '@/components/limited-banner'
 import { MapNavigationProvider } from '@/components/map-navigation-provider'
 import { ReleaseNoticeBar } from '@/components/release-notice-bar'
 import { SceneCredit } from '@/components/retro/scene-credit'
@@ -16,7 +17,7 @@ import { MapFrame } from '@/components/world/map-frame'
 import { WorldScene } from '@/components/world/world-scene'
 import { ONBOARDING_ANCHOR } from '@/constants/onboarding'
 import { CLEARING } from '@/constants/world'
-import { matchIsDenied } from '@/helpers/authorization'
+import { matchIsDenied, matchIsLimited } from '@/helpers/authorization'
 import { useCurrentMap } from '@/hooks/use-current-map'
 import { useEscape } from '@/hooks/use-escape'
 import { useMultifus } from '@/hooks/use-multifus'
@@ -71,6 +72,9 @@ export const App = () => {
   const shouldWarnAboutAuthorization =
     matchIsDenied(snapshot.authorization) && map === CLEARING
 
+  const shouldWarnAboutLimits =
+    matchIsLimited(snapshot.authorization) && map === CLEARING
+
   return (
     <KeyLabelsProvider labels={snapshot.keyboard}>
       <MapNavigationProvider onGo={setMap}>
@@ -111,6 +115,7 @@ export const App = () => {
                 {shouldWarnAboutAuthorization ? (
                   <AuthorizationBanner run={run} />
                 ) : null}
+                {shouldWarnAboutLimits ? <LimitedBanner /> : null}
                 {snapshot.releaseNotice === null ? null : (
                   <ReleaseNoticeBar notice={snapshot.releaseNotice} run={run} />
                 )}

@@ -10,6 +10,7 @@ export type SystemInternals = Readonly<{
 export type Authorization = {
   readonly granted: boolean | null
   readonly listening: boolean
+  readonly limited: boolean
 }
 
 export type ConfigProblem =

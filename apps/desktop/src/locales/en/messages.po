@@ -773,6 +773,10 @@ msgid "Cliquez sur le bouton, puis cochez Multifus dans la liste. Sans cette aut
 msgstr "Click the button, then tick Multifus in the list. Without this permission, it sees no window and will bring no one in front of you."
 
 #: src/helpers/onboarding.ts
+msgid "Cliquez sur le bouton, puis sur + et choisissez Multifus. Prenez ensuite {fullAccess}, le bouton de gauche. Votre Mac liste en rouge tout ce que cet accès permet, jusqu’à vos messages et vos mots de passe. Multifus ne s’en sert que pour vos fenêtres Dofus, leurs notifications et vos clics en jeu. Cliquez sur OK à chaque ligne, puis validez en bas."
+msgstr "Click the button, then + and pick Multifus. Next, take {fullAccess}, the button on the left. Your Mac lists in red everything this access allows, right down to your messages and passwords. Multifus only uses it for your Dofus windows, their notifications and your in-game clicks. Click OK on every line, then confirm at the bottom."
+
+#: src/helpers/onboarding.ts
 msgid "Cliquez sur le bouton. Si Windows refuse, allumez l’accès des applications à vos notifications : Multifus n’a pas de ligne à lui dans la liste. Sans cet accès, il n’entend pas Dofus et ne ramènera personne devant vous."
 msgstr "Click the button. If Windows refuses, turn on app access to your notifications: Multifus has no line of its own in the list. Without this access, it cannot hear Dofus and will bring no one in front of you."
 
@@ -927,6 +931,10 @@ msgstr "Critical"
 #: src/screens/shortcuts/characters-panel.tsx
 msgid "Ctrl+Maj+1 sur l’Eniripsa, Ctrl+Maj+2 sur le Sacrieur : il passe devant, d’où que vous veniez dans le jeu."
 msgstr "Ctrl+Shift+1 on the Eniripsa, Ctrl+Shift+2 on the Sacrier: it comes to the front, from anywhere in the game."
+
+#: src/screens/authorization-screen.tsx
+msgid "Dans {settings}, cliquez sur +, choisissez Multifus, puis {fullAccess}. Revenez ensuite : cet écran disparaîtra tout seul."
+msgstr "In {settings}, click +, pick Multifus, then {fullAccess}. Then come back: this screen will go away on its own."
 
 #: src/helpers/onboarding.ts
 msgid "Dans le jeu"
@@ -1323,6 +1331,14 @@ msgstr "Males in the cycle and in AutoFocus"
 #: src/constants/journal.ts
 msgid "Icône d’une fenêtre impossible à poser"
 msgstr "A window icon could not be set"
+
+#: src/helpers/wording.ts
+msgid "Ignorer les protections du système et des apps"
+msgstr "System & App Protection Override"
+
+#: src/helpers/wording.ts
+msgid "Ignorer les protections système"
+msgstr "Override System Protections"
 
 #: src/components/empty-roster.tsx
 msgid "Il arrive ici"
@@ -1973,6 +1989,10 @@ msgstr "Multifus could not set the file aside. The next save will overwrite it. 
 #: src/screens/relay/state-panel.tsx
 msgid "Multifus n’a personne à écouter. Cochez un personnage plus bas, ou connectez-en un dans Dofus Retro."
 msgstr "Multifus has nobody to listen to. Tick a character below, or log one in inside Dofus Retro."
+
+#: src/helpers/wording.ts
+msgid "Multifus n’entend pas le jeu"
+msgstr "Multifus cannot hear the game"
 
 #: src/helpers/onboarding.ts
 msgid "Multifus n’entend rien, et ne peut rien faire."
@@ -3005,6 +3025,10 @@ msgstr "Your keys open the table over the game, and the same keys close it."
 #: src/screens/relay/screen-saver-warning.tsx
 msgid "Votre écran de veille peut tout arrêter"
 msgstr "Your screen saver can stop everything"
+
+#: src/helpers/wording.ts
+msgid "Votre Mac lui montre vos fenêtres Dofus, mais pas les notifications : il ne ramènera personne à votre tour. Dans {accessibility}, retirez Multifus avec −, rajoutez-le avec +, puis choisissez {fullAccess}."
+msgstr "Your Mac shows it your Dofus windows, but not the notifications: it will bring no one forward on your turn. In {accessibility}, remove Multifus with −, add it back with +, then pick {fullAccess}."
 
 #: src/screens/authorization-screen.tsx
 msgid "Votre Mac n’accorde jamais cette autorisation dans la seconde. Cochez Multifus dans {settings}, puis revenez : cet écran disparaîtra tout seul."

@@ -508,7 +508,7 @@ describe('the questions of a page', () => {
     })
 
     expect(answer?.acceptedAnswer.text).toBe(
-      'L’accès à l’Accessibilité, et rien d’autre. C’est ce qui lui permet de voir et de ranger les fenêtres du jeu. Sans cet accès, Multifus ne voit rien et ne peut rien faire. Et son ouverture au démarrage du Mac, si vous cochez la case.'
+      'Voir les fenêtres du jeu, entendre ses notifications et suivre vos clics pour le déplacement rapide et la roue. Depuis macOS 27.3, ce réglage s’appelle « Ignorer les protections du système et des apps ». Avant, c’était « Accessibilité ». Votre Mac affiche alors une liste en rouge : vos données, vos photos, votre historique, tout ce que vous tapez. C’est ce que l’accès permet, pas ce que Multifus fait. Il ne lit ni vos fichiers, ni vos photos, ni ce que vous tapez, et il ignore les notifications des autres apps. macOS ne propose pas d’accès plus réduit qui suffise à entendre le jeu. Sans cet accès, Multifus ne voit rien et ne peut rien faire. Et son ouverture au démarrage du Mac, si vous cochez la case.'
     )
   })
 
