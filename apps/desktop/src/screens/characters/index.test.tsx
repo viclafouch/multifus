@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import type { Character } from '@/@types/roster'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { characterOf, displayOf, pending, wheelSizeOf } from '@/test-doubles'
+import { characterOf, displayOf, pending, wheelSizeOf } from '@/test/doubles'
+import { askForLessMotion } from '@/test/media'
 
 const bridge = {
   wheelDisplay: vi.fn(),
@@ -11,16 +12,8 @@ const bridge = {
   previewWheel: vi.fn(pending)
 }
 
-const motion = vi.hoisted(() => {
-  return { matchIsStill: vi.fn() }
-})
-
 vi.mock(import('@/lib/multifus'), () => {
   return bridge
-})
-
-vi.mock(import('@/lib/motion'), async (importOriginal) => {
-  return { ...(await importOriginal()), ...motion }
 })
 
 const { CharactersScreen } = await import('@/screens/characters')
@@ -31,7 +24,10 @@ type ShowParams = {
 }
 
 const show = ({ characters = [], isStill = false }: ShowParams = {}) => {
-  motion.matchIsStill.mockReturnValue(isStill)
+  if (isStill) {
+    askForLessMotion()
+  }
+
   bridge.wheelDisplay.mockResolvedValue(displayOf())
 
   return render(

@@ -14,7 +14,7 @@ export type PairingStatus =
   | { readonly kind: 'idle' }
   | { readonly kind: 'working' }
 
-export type SwitchStatus =
+type SwitchStatus =
   | { readonly kind: 'failed'; readonly reason: RelayFailure }
   | { readonly kind: 'idle' }
   | { readonly kind: 'starting' }

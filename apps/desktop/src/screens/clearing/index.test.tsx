@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Character } from '@/@types/roster'
-import { characterOf } from '@/test-doubles'
+import { characterOf, removableAmong, removalOf } from '@/test/doubles'
 
 const bridge = {
   removeCharacter: vi.fn(),
@@ -57,12 +57,7 @@ describe('the home screen', () => {
       characterOf({ nickname: 'Bravo', online: false })
     ])
 
-    expect(
-      screen.queryByRole('button', { name: 'Retirer Alpha du roster' })
-    ).toBeNull()
-    expect(
-      screen.getByRole('button', { name: 'Retirer Bravo du roster' })
-    ).not.toBeNull()
+    expect(removableAmong(['Alpha', 'Bravo'])).toStrictEqual(['Bravo'])
   })
 
   it('counts, under the standing stone, only the online characters', () => {
@@ -80,9 +75,7 @@ describe('the home screen', () => {
 
     show([characterOf({ nickname: 'Bravo', online: false })])
 
-    await user.click(
-      screen.getByRole('button', { name: 'Retirer Bravo du roster' })
-    )
+    await user.click(screen.getByRole('button', removalOf('Bravo')))
 
     expect(bridge.removeCharacter).toHaveBeenCalledWith('Bravo')
     expect(screen.queryByRole('dialog')).toBeNull()

@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: pnpm/setup@ab48ae04e3ab426a6ee9c1e34c4063ddc5db3405 # v3.2.0
         with:
@@ -31,6 +32,16 @@ jobs:
       - run: pnpm audit --audit-level high --ignore-unfixable
 
       - run: pnpm run check:web
+
+      - name: Audit the change with Fallow
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch')
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        # Without a Fallow config at its base, every old finding would count as new.
+        run: |
+          if grep -qxE '\.fallowrc\.jsonc?' <<< "$(git ls-tree --name-only "$BASE")"; then
+            pnpm exec fallow audit --base "$BASE"
+          fi
 
   supply-chain:
     name: cargo-deny

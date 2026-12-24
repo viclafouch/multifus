@@ -23,7 +23,7 @@ export type BannerPlace = {
   readonly screen: string | null
 }
 
-export type BannerCharacter = {
+type BannerCharacter = {
   readonly nickname: string
   readonly class: Class | null
   readonly gender: Gender | null

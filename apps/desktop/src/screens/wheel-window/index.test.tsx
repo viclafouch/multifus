@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import type { WheelStep } from '@/@types/wheel'
-import { decorOf, pending, textsOf, wheelSliceOf } from '@/test-doubles'
+import { decorOf, pending, textsOf, wheelSliceOf } from '@/test/doubles'
 
 const bridge = {
   wheelStep: vi.fn(),

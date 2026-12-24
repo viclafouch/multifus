@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react'
 import type { BannerStep } from '@/@types/walk'
 import { CLASS_PORTRAITS } from '@/constants/classes'
 import { ignore } from '@/lib/utils'
-import { decorOf, pending } from '@/test-doubles'
+import { decorOf, pending } from '@/test/doubles'
 
 const rust = {
   stepped: null as ((step: BannerStep) => void) | null

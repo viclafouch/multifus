@@ -10,6 +10,7 @@ import { Answer } from '@/components/answer'
 import { Band } from '@/components/band'
 import { BandTitle } from '@/components/band-title'
 import { PageBody } from '@/components/page-body'
+import { PageHead } from '@/components/page-head'
 import { PageKin } from '@/components/page-kin'
 import { Question } from '@/components/question'
 import { SystemStage } from '@/components/system-stage'
@@ -27,7 +28,9 @@ export const MacScreen = ({ page }: MacScreenProps) => {
 
   return (
     <>
-      <SystemStage page={page} system="macos" />
+      <SystemStage system="macos">
+        <PageHead page={page} hasTwoLineTitle />
+      </SystemStage>
       {body === null ? null : <PageBody body={body} />}
       <Band className="reveal gap-7 pt-rest-xs pb-rest-lg">
         <BandTitle>{i18n._(QUESTIONS_TITLE)}</BandTitle>

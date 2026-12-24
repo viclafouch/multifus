@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Check } from '@/@types/onboarding'
 import type { HealthRead } from '@/hooks/use-health-check'
-import { onboardingOf, speakFrench } from '@/test-doubles'
+import { onboardingOf, speakFrench } from '@/test/doubles'
 
 const READ: HealthRead = { kind: 'read' }
 

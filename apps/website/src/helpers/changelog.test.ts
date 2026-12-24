@@ -127,10 +127,14 @@ describe('releasesOf', () => {
   })
 
   it('reads the three changelogs of the repository', () => {
-    for (const changelog of Object.values(__CHANGELOG__)) {
-      expect(() => {
-        return releasesOf(changelog)
-      }).not.toThrow()
-    }
+    const versions = Object.values(__CHANGELOG__).map((changelog) => {
+      return releasesOf(changelog).map(({ version }) => {
+        return version
+      })
+    })
+
+    expect(versions[0]?.length).toBeGreaterThan(0)
+    expect(versions[1]).toStrictEqual(versions[0])
+    expect(versions[2]).toStrictEqual(versions[0])
   })
 })

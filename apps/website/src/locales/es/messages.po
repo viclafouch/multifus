@@ -412,7 +412,7 @@ msgstr "Instala antes las actualizaciones de Windows: antes de la de marzo de 20
 msgid "Fenêtres rangées côte à côte"
 msgstr "Ventanas colocadas una al lado de otra"
 
-#: src/components/mast-menu.tsx
+#: src/constants/wording.ts
 msgid "Fermer le menu"
 msgstr "Cerrar el menú"
 
@@ -1022,7 +1022,7 @@ msgstr "Abre Multifus. Te enseña el resto, paso a paso."
 msgid "Ouvrir la source"
 msgstr "Abrir la fuente"
 
-#: src/components/mast-menu.tsx
+#: src/constants/wording.ts
 msgid "Ouvrir le menu"
 msgstr "Abrir el menú"
 

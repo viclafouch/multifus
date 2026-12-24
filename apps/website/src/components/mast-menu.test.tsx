@@ -3,15 +3,15 @@ import { I18nProvider } from '@lingui/react'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Language } from '@/@types/language'
-import { MastMenu, MENU_OPEN, MENU_SHUT } from '@/components/mast-menu'
+import { MastMenu } from '@/components/mast-menu'
 import { ELSEWHERE_LINKS } from '@/constants/elsewhere'
 import { LANGUAGE_NAMES, LANGUAGES } from '@/constants/languages'
 import { PAGE_IDS } from '@/constants/pages'
-import { PAGE_NAMES } from '@/constants/wording'
+import { MENU_OPEN, MENU_SHUT, PAGE_NAMES } from '@/constants/wording'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import { WIDE } from '@/lib/media'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 class WatchedMedia extends EventTarget {
   matches = false

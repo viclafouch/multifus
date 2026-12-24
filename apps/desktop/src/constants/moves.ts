@@ -1,11 +1,8 @@
-export const MOVES = [
-  'autoFocus',
-  'maximizeRow',
-  'onboarding',
-  'questions',
-  'shortcuts'
-] as const satisfies readonly string[]
-
-export type Move = (typeof MOVES)[number]
+export type Move =
+  | 'autoFocus'
+  | 'maximizeRow'
+  | 'onboarding'
+  | 'questions'
+  | 'shortcuts'
 
 export const MAXIMIZE_ANCHOR = 'agrandir-a-l-ouverture'

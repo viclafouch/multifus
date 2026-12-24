@@ -27,7 +27,7 @@ export const ogPathOf = ({ page, language }: PathParams) => {
   return `/${OG_DIR}/${language}/${name}.${OG_IMAGE.extension}`
 }
 
-type PageOfParams = Readonly<{
+export type PageOfParams = Readonly<{
   slug: string
   language: Language
 }>

@@ -1,4 +1,4 @@
-export type ChangelogSection = Readonly<{
+type ChangelogSection = Readonly<{
   title: string
   lines: readonly string[]
 }>

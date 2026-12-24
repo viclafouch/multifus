@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { IDLE_AFTER } from '@multifus/retro'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LoopPlate } from '@/components/loop-plate'
 import { PAGE_PROMISES } from '@/constants/wording'
 import { SPEAKERS } from '@/lib/i18n'
+
+const IDLE_AFTER = 1250
 
 const watchMotion = () => {
   return {

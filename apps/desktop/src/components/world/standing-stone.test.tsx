@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react'
 import type { Character } from '@/@types/roster'
 import { StandingStone } from '@/components/world/standing-stone'
 import { LEAVE_MS } from '@/constants/world'
-import { characterOf } from '@/test-doubles'
+import { characterOf } from '@/test/doubles'
 
 const ALPHA = characterOf({ nickname: 'Alpha' })
 const BRAVO = characterOf({ nickname: 'Bravo', online: false })
@@ -38,7 +38,7 @@ describe('the standing stone', () => {
 
     rerender(seat([ALPHA]))
 
-    expect(headOf('Bravo')).not.toBeNull()
+    expect(headOf('Bravo')?.textContent).toContain('Bravo')
   })
 
   it('removes it once it has faded away', () => {

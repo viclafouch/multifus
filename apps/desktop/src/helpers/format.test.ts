@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { focusDuration, screenSaverDelay } from '@/helpers/format'
-import { NARROW_NO_BREAK_SPACE, NO_BREAK_SPACE } from '@/test-doubles'
+import { NARROW_NO_BREAK_SPACE, NO_BREAK_SPACE } from '@/test/doubles'
 
 const ONE_HOUR = 3600
 

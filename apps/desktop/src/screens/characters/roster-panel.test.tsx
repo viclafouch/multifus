@@ -3,7 +3,13 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Character, Gender } from '@/@types/roster'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { characterOf, decorOf, itemAt } from '@/test-doubles'
+import {
+  characterOf,
+  decorOf,
+  itemAt,
+  removableAmong,
+  removalOf
+} from '@/test/doubles'
 
 const bridge = {
   removeCharacter: vi.fn(),
@@ -115,12 +121,7 @@ describe('the roster of the characters', () => {
       characterOf({ nickname: 'Bravo', online: false })
     ])
 
-    expect(
-      screen.queryByRole('button', { name: 'Retirer Alpha du roster' })
-    ).toBeNull()
-    expect(
-      screen.getByRole('button', { name: 'Retirer Bravo du roster' })
-    ).not.toBeNull()
+    expect(removableAmong(['Alpha', 'Bravo'])).toStrictEqual(['Bravo'])
   })
 
   it('removes from the roster without asking anything', async () => {
@@ -128,9 +129,7 @@ describe('the roster of the characters', () => {
 
     show([characterOf({ nickname: 'Bravo', online: false })])
 
-    await user.click(
-      screen.getByRole('button', { name: 'Retirer Bravo du roster' })
-    )
+    await user.click(screen.getByRole('button', removalOf('Bravo')))
 
     expect(bridge.removeCharacter).toHaveBeenCalledWith('Bravo')
   })

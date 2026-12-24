@@ -1,6 +1,5 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
-import { headOf } from '@/helpers/head'
-import { pageOf } from '@/helpers/page'
+import { createFileRoute } from '@tanstack/react-router'
+import { headOfSlug, loadSlug } from '@/helpers/slug'
 import { PageScreen } from '@/screens/page-screen'
 
 const LANGUAGE = 'en'
@@ -13,18 +12,10 @@ const SlugPage = () => {
 
 export const Route = createFileRoute('/en/$slug')({
   loader: ({ params }) => {
-    const page = pageOf({ slug: params.slug, language: LANGUAGE })
-
-    if (page === null) {
-      throw notFound()
-    }
-
-    return { page }
+    return loadSlug({ slug: params.slug, language: LANGUAGE })
   },
   head: ({ loaderData }) => {
-    return loaderData === undefined
-      ? {}
-      : headOf({ page: loaderData.page, language: LANGUAGE })
+    return headOfSlug({ loaded: loaderData, language: LANGUAGE })
   },
   component: SlugPage
 })

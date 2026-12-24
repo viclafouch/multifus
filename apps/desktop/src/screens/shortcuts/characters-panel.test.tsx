@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { APPLE_AGENT, WINDOWS_AGENT, speakFrench } from '@/test-doubles'
+import { APPLE_AGENT, WINDOWS_AGENT, speakFrench } from '@/test/doubles'
 
 const exampleOn = async (agent: string) => {
   vi.resetModules()

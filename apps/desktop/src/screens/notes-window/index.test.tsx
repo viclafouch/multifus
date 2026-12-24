@@ -4,7 +4,7 @@ import { clearMocks, mockIPC, mockWindows } from '@tauri-apps/api/mocks'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { JSONContent, TiptapEditorHTMLElement } from '@tiptap/core'
-import { decorOf, itemAt, keyCapsOf, pending, snapshotOf } from '@/test-doubles'
+import { decorOf, itemAt, keyCapsOf, pending, snapshotOf } from '@/test/doubles'
 
 const bridge = {
   snapshot: vi.fn(async () => {

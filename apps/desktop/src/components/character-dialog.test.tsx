@@ -19,7 +19,7 @@ import {
   characterOf,
   decorOf,
   speakFrench
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const REOPEN = 'Rouvrir'
 

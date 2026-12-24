@@ -10,7 +10,7 @@ import { HELP_PAGES } from '@/constants/pages'
 import { HELP_TAB, PAGE_NAMES } from '@/constants/wording'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const show = (language: Language, page: 'home' | 'journal' = 'home') => {
   return showAt({

@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { DRAG_THRESHOLD, useWindowDrag } from '@/hooks/use-window-drag'
-import { dragTo, pressAt, releaseAt } from '@/test-doubles'
+import { DRAG_THRESHOLD } from '@/constants/drag'
+import { useWindowDrag } from '@/hooks/use-window-drag'
+import { dragTo, pressAt, releaseAt } from '@/test/doubles'
 
 const POINTER = 1
 

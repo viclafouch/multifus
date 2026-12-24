@@ -1,24 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { Display } from '@/@types/display'
-import { displayOf } from '@/test-doubles'
+import { heldAnswer } from '@/test/answer'
+import { displayOf } from '@/test/doubles'
 
-const rust = vi.hoisted(() => {
-  return {
-    answer: null as ((screen: Display | null) => void) | null,
-    refuse: null as ((reason: Error) => void) | null
-  }
-})
+const rust = { answer: heldAnswer<Display | null>() }
+
+const bridge = {
+  wheelDisplay: vi.fn(() => {
+    return rust.answer.promise
+  })
+}
 
 vi.mock(import('@/lib/multifus'), () => {
-  return {
-    wheelDisplay: () => {
-      return new Promise<Display | null>((resolve, reject) => {
-        rust.answer = resolve
-        rust.refuse = reject
-      })
-    }
-  }
+  return bridge
 })
 
 const { useWheelDisplay } = await import('@/hooks/use-wheel-display')
@@ -39,8 +34,7 @@ const settle = async () => {
 
 describe('useWheelDisplay', () => {
   beforeEach(() => {
-    rust.answer = null
-    rust.refuse = null
+    rust.answer = heldAnswer<Display | null>()
   })
 
   it('has no screen to scale before the answer of the system', () => {
@@ -52,13 +46,7 @@ describe('useWheelDisplay', () => {
   it('takes the screen that carries the Multifus window', async () => {
     const { result } = listen()
 
-    await waitFor(() => {
-      expect(rust.answer).not.toBeNull()
-    })
-
-    act(() => {
-      rust.answer?.(LAPTOP)
-    })
+    rust.answer.resolve(LAPTOP)
 
     await waitFor(() => {
       expect(result.current).toStrictEqual(LAPTOP)
@@ -68,11 +56,7 @@ describe('useWheelDisplay', () => {
   it('stays without a screen when the system refuses to answer', async () => {
     const { result } = listen()
 
-    await waitFor(() => {
-      expect(rust.refuse).not.toBeNull()
-    })
-
-    rust.refuse?.(new Error('no screen'))
+    rust.answer.reject(new Error('no screen'))
     await settle()
 
     expect(result.current).toBeNull()

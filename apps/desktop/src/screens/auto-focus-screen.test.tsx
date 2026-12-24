@@ -8,7 +8,7 @@ import {
   WINDOWS_AGENT,
   pending,
   speakFrench
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const bridge = {
   setAutoFocus: vi.fn(),

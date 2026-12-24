@@ -14,17 +14,15 @@ import { MENU_FEATURES, PROJECT_PAGES, SOFTWARE_PAGES } from '@/constants/pages'
 import { MENU_ANCHOR } from '@/constants/site'
 import {
   FEATURES_TITLE,
+  MENU_OPEN,
+  MENU_SHUT,
   PAGE_NAMES,
   PROJECT_TITLE,
   SOFTWARE_TITLE
 } from '@/constants/wording'
 import { useDrawer } from '@/hooks/use-drawer'
 
-export const MENU_NAME = msg`Le menu du site`
-
-export const MENU_OPEN = msg`Ouvrir le menu`
-
-export const MENU_SHUT = msg`Fermer le menu`
+const MENU_NAME = msg`Le menu du site`
 
 type MastMenuProps = Readonly<{
   page: PageId

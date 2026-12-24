@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { OFFER_MADE, useOffer } from '@/hooks/use-offer'
+import { OFFER_MADE } from '@/constants/languages'
+import { useOffer } from '@/hooks/use-offer'
 
 const speaks = (spoken: readonly string[]) => {
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue([...spoken])

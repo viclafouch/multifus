@@ -1,22 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { SYSTEM_PAGES } from '@/constants/onboarding'
+import { rustVariants } from '@/test/rust'
 import VIEW_SOURCE from '../../src-tauri/src/app/view.rs?raw'
 
 const STEP_BLOCK = /pub enum Step \{(?<variants>[^}]+)\}/u
 
 const STEP_COUNT = 5
 
-const RUST_STEPS = (STEP_BLOCK.exec(VIEW_SOURCE)?.groups?.variants ?? '')
-  .split(',')
-  .map((variant) => {
-    return variant.trim()
-  })
-  .filter((variant) => {
-    return variant.length > 0
-  })
-  .map((variant) => {
-    return `${variant.slice(0, 1).toLowerCase()}${variant.slice(1)}`
-  })
+const RUST_STEPS = rustVariants(STEP_BLOCK, VIEW_SOURCE)
 
 describe('the steps of the onboarding', () => {
   it('are the ones Rust names, in the same order, the welcome page first', () => {

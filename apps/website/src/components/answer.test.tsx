@@ -7,7 +7,7 @@ import { LANGUAGES } from '@/constants/languages'
 import { QUESTIONS } from '@/constants/questions'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const EVERY_LINE: readonly AskLine[] = Object.values(QUESTIONS).flatMap(
   (question) => {

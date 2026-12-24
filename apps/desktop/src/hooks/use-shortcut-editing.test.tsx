@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { pending } from '@/test-doubles'
+import { pending } from '@/test/doubles'
 
 const bridge = {
   suspendShortcuts: vi.fn(pending),

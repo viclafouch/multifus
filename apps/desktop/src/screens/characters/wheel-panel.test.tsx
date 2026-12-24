@@ -5,16 +5,18 @@ import type { ShortcutBinding } from '@/@types/shortcuts'
 import type { WheelSize } from '@/@types/wheel'
 import { DEMO_FEWEST, DEMO_USUAL } from '@/constants/wheel'
 import {
-  APPLE_AGENT,
+  FULL_SCREEN_SYSTEMS,
   WINDOWS_AGENT,
   decorOf,
   displayOf,
+  gaugeNamed,
   itemAt,
+  notesSaying,
   pending,
   speakFrench,
   textsOf,
   wheelSizeOf
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const bridge = {
   setWheelDiameter: vi.fn(pending),
@@ -72,27 +74,12 @@ const namesOf = () => {
   return textsOf('.wheel-name')
 }
 
-const gaugeUnder = (label: string) => {
-  const named = screen.getByText(label)
-  const found = screen
-    .getAllByRole('slider', { hidden: true })
-    .find((slider) => {
-      return slider.getAttribute('aria-labelledby') === named.id
-    })
-
-  if (found === undefined) {
-    throw new Error(`No gauge named ${label}`)
-  }
-
-  return found
-}
-
 const gauge = () => {
-  return gaugeUnder('Taille')
+  return gaugeNamed('Taille')
 }
 
 const crowd = () => {
-  return gaugeUnder('Personnages')
+  return gaugeNamed('Personnages')
 }
 
 describe('the plate of the characters wheel', () => {
@@ -227,17 +214,12 @@ describe('the plate of the characters wheel', () => {
     expect(bridge.previewWheel).toHaveBeenCalledWith(DEMO_USUAL + 1)
   })
 
-  describe('the warning about full screen', () => {
-    it('says the wheel stays hidden there, on a Mac', async () => {
-      await show({ agent: APPLE_AGENT })
+  it.each(FULL_SCREEN_SYSTEMS)(
+    'shows $shown about full screen on $system',
+    async ({ agent, shown }) => {
+      await show({ agent })
 
-      expect(textsOf('.note-warning').join('')).toContain(FULL_SCREEN_LINE)
-    })
-
-    it('says nothing on Windows', async () => {
-      await show({ agent: WINDOWS_AGENT })
-
-      expect(screen.queryByText(FULL_SCREEN_LINE)).toBeNull()
-    })
-  })
+      expect(notesSaying(FULL_SCREEN_LINE)).toStrictEqual(shown)
+    }
+  )
 })

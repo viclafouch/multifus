@@ -43,25 +43,25 @@ const journalMoment = (milliseconds: number) => {
   })
 }
 
+const goodOr = (isGood: boolean, otherwise: JournalTone) => {
+  return isGood ? 'good' : otherwise
+}
+
 export const journalTone = (event: JournalEvent): JournalTone => {
   if (event.kind === 'authorization') {
-    return event.granted ? 'good' : 'warning'
+    return goodOr(event.granted, 'warning')
   }
 
   if (event.kind === 'authorizationRequested') {
-    if (event.failure !== null) {
-      return 'warning'
-    }
-
-    return event.granted ? 'good' : 'neutral'
+    return event.failure === null ? goodOr(event.granted, 'neutral') : 'warning'
   }
 
   if (event.kind === 'check') {
-    return event.open ? 'good' : 'warning'
+    return goodOr(event.open, 'warning')
   }
 
   if (event.kind === 'notification') {
-    return event.outcome.outcome === 'focused' ? 'good' : 'neutral'
+    return goodOr(event.outcome.outcome === 'focused', 'neutral')
   }
 
   if (event.kind === 'shortcut' || event.kind === 'characterShortcut') {

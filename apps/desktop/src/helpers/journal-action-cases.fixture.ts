@@ -491,7 +491,7 @@ export const SHORTCUT_CASES = {
   readonly Case<'shortcut'>[]
 >
 
-export const MAXIMIZE_ALL_SUBJECT = 'Agrandir les fenêtres'
+const MAXIMIZE_ALL_SUBJECT = 'Agrandir les fenêtres'
 
 export const MAXIMIZE_ALL_CASES = {
   asked: [

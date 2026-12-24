@@ -11,7 +11,7 @@ import {
   TRAITS
 } from '@/constants/rivals'
 import { SPEAKERS } from '@/lib/i18n'
-import { alphabetical } from '@/test-order'
+import { alphabetical } from '@/test/order'
 
 const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/u
 
@@ -62,7 +62,7 @@ describe('the table of the comparison', () => {
 
   it.each(TRAIT_IDS)('gives a cell to each rival on %s', (trait) => {
     for (const rival of RIVAL_IDS) {
-      expect(TRAITS[trait].theirs[rival]).toBeDefined()
+      expect(MARK_NAMES).toHaveProperty(TRAITS[trait].theirs[rival])
     }
   })
 

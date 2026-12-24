@@ -25,7 +25,7 @@ const FLAGS = {
   )
 } as const satisfies Record<string, React.JSX.Element>
 
-export type FlagLanguage = keyof typeof FLAGS
+type FlagLanguage = keyof typeof FLAGS
 
 type FlagProps = Readonly<{
   language: FlagLanguage

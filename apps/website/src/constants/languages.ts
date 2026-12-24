@@ -19,3 +19,5 @@ export const LANGUAGE_NAMES = {
   en: 'English',
   es: 'Español'
 } as const satisfies Record<Language, string>
+
+export const OFFER_MADE = 'multifus.tongue'

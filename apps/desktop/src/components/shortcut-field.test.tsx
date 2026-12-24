@@ -7,7 +7,7 @@ import {
   keyCapsOf,
   speakFrench,
   strike
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const EDIT_LABEL = 'Modifier le raccourci'
 

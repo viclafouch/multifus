@@ -1,6 +1,5 @@
 import React from 'react'
-
-export const LANDING_ANIMATIONS = new Set(['alight', 'flare'])
+import { LANDING_ANIMATIONS } from '@/constants/world'
 
 const matchIsLandingIn = (seat: HTMLElement, animation: Animation) => {
   return (

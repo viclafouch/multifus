@@ -10,7 +10,6 @@ import {
   characterMarksLabel,
   characterMarksTooltip,
   characterPresenceSubLine,
-  characterStateLine,
   characterSubLine,
   cycleToggleTooltip,
   dialogNote,
@@ -143,6 +142,11 @@ const ONLINE_CHARACTER = {
   relayed: false,
   shortcut: null,
   shortcutStatus: { kind: 'unbound' }
+} as const satisfies Character
+
+const COMPLETE_CHARACTER = {
+  ...ONLINE_CHARACTER,
+  class: 'iop'
 } as const satisfies Character
 
 describe('updateLine', () => {
@@ -423,27 +427,27 @@ describe('genderGroupHint', () => {
   })
 })
 
-describe('characterStateLine', () => {
+describe('the state in characterSubLine', () => {
   it('says the cycle for a character who is online and in it', () => {
-    const line = characterStateLine(ONLINE_CHARACTER)
+    const line = characterSubLine(COMPLETE_CHARACTER)
 
-    expect(line).toBe('Connecté')
+    expect(line).toBe('Iop · Connecté')
   })
 
   it('says the exclusion for a character who is online and excluded', () => {
-    const character = { ...ONLINE_CHARACTER, excluded: true }
+    const character = { ...COMPLETE_CHARACTER, excluded: true }
 
-    const line = characterStateLine(character)
+    const line = characterSubLine(character)
 
-    expect(line).toBe('Exclu des raccourcis')
+    expect(line).toBe('Iop · Exclu des raccourcis')
   })
 
   it('says the disconnection before the exclusion for an offline character', () => {
-    const character = { ...ONLINE_CHARACTER, excluded: true, online: false }
+    const character = { ...COMPLETE_CHARACTER, excluded: true, online: false }
 
-    const line = characterStateLine(character)
+    const line = characterSubLine(character)
 
-    expect(line).toBe('Déconnecté')
+    expect(line).toBe('Iop · Déconnecté')
   })
 })
 

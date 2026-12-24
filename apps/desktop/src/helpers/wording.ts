@@ -374,7 +374,7 @@ const lampLine = (state: LampState) => {
   }
 }
 
-export const characterStateLine = (character: Character) => {
+const characterStateLine = (character: Character) => {
   return lampLine(characterState(character))
 }
 

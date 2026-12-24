@@ -8,7 +8,7 @@ import { ONBOARDING_ANCHOR } from '@/constants/onboarding'
 import { MAP_NAMES, MAPS } from '@/constants/world'
 import { loadMaps } from '@/lib/maps'
 import { ignore } from '@/lib/utils'
-import { characterOf, onboardingOf, pending, snapshotOf } from '@/test-doubles'
+import { characterOf, onboardingOf, pending, snapshotOf } from '@/test/doubles'
 
 type TrayHandler = Parameters<typeof import('@/lib/multifus').onNavigate>[0]
 

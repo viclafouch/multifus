@@ -79,10 +79,6 @@ export const RUNE_WEIGHTS = {
   pods: { simple: 3, pa: 8, ra: 25, unit: 0.25 }
 } as const satisfies Record<RuneStatId, RuneWeights>
 
-export const RUNE_STAT_IDS = RUNE_FAMILY_IDS.flatMap((family) => {
-  return RUNE_FAMILY_STATS[family]
-})
-
 const WEIGHT_DECIMALS = 2
 
 type FormatWeightParams = Readonly<{

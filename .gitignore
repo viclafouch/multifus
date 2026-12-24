@@ -43,3 +43,4 @@ apps/website/public/og
 
 # Turborepo
 .turbo
+.fallow/

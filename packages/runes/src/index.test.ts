@@ -4,7 +4,6 @@ import {
   formatWeight,
   RUNE_FAMILY_IDS,
   RUNE_FAMILY_STATS,
-  RUNE_STAT_IDS,
   RUNE_WEIGHTS
 } from './index'
 
@@ -24,6 +23,10 @@ const ROUNDED_UP_STATS = [
 const alphabetical = (one: string, other: string) => {
   return one.localeCompare(other)
 }
+
+const RUNE_STAT_IDS = RUNE_FAMILY_IDS.flatMap((family) => {
+  return RUNE_FAMILY_STATS[family]
+})
 
 const WITH_PA = RUNE_STAT_IDS.filter((stat) => {
   return RUNE_WEIGHTS[stat].pa !== null
@@ -118,7 +121,7 @@ describe('the rune weights', () => {
 
   it('gives a Ra only to a stat that already has a Pa', () => {
     for (const stat of WITH_RA) {
-      expect(RUNE_WEIGHTS[stat].pa).not.toBeNull()
+      expect(WITH_PA).toContain(stat)
     }
   })
 

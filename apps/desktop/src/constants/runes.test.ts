@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { i18n } from '@lingui/core'
-import { RUNE_FAMILY_IDS, RUNE_STAT_IDS } from '@multifus/runes'
+import { RUNE_FAMILY_IDS, RUNE_FAMILY_STATS } from '@multifus/runes'
 import {
   RUNE_FAMILY_NAMES,
   RUNE_STAT_NAMES,
@@ -18,8 +18,10 @@ const rustCount = (source: string, name: string) => {
   return Number(found[1])
 }
 
-const STAT_NAMES = RUNE_STAT_IDS.map((stat) => {
-  return i18n._(RUNE_STAT_NAMES[stat])
+const STAT_NAMES = RUNE_FAMILY_IDS.flatMap((family) => {
+  return RUNE_FAMILY_STATS[family].map((stat) => {
+    return i18n._(RUNE_STAT_NAMES[stat])
+  })
 })
 
 describe('the table of the rune weights', () => {

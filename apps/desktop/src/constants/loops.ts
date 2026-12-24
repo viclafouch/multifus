@@ -8,6 +8,8 @@ import type { Loop } from '@/@types/loop'
 import type { ScreenName } from '@/@types/snapshot'
 import { MAP_NAMES } from '@/constants/world'
 
+export const OPENING_WAIT_MS = 1200
+
 export const MAP_LOOPS = {
   about: null,
   autoFocus: {

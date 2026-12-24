@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { PageId } from '@/@types/page'
 import { PAGE_IDS } from '@/constants/pages'
 import { PAGE_QUESTIONS, QUESTIONS } from '@/constants/questions'
-import { alphabetical } from '@/test-order'
+import { alphabetical } from '@/test/order'
 
 type Screened = Readonly<{
   page: PageId

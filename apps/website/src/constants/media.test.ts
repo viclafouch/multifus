@@ -12,7 +12,7 @@ import {
   TASKBAR_SPLIT_SHOT,
   TASKBAR_STACKED_SHOT
 } from '@/constants/shots'
-import { SUMMONS } from '@/constants/summons'
+import { PAGE_SUMMONS } from '@/constants/summons'
 import { SYSTEM_IDS } from '@/constants/systems'
 import { TRAILER } from '@/constants/trailer'
 
@@ -63,65 +63,68 @@ const sizeOnDisk = async (served: string) => {
   return served.endsWith('.mp4') ? mp4SizeOf(bytes) : webpSizeOf(bytes)
 }
 
+type SizeOfParams = Readonly<{ src: string }> & Size
+
+const sizeOf = ({ src, width, height }: SizeOfParams) => {
+  return [src, { width, height }] as const
+}
+
+const SYSTEM_SHOTS_SHOWN = SYSTEM_IDS.flatMap((system) => {
+  return LANGUAGES.flatMap((language) => {
+    const { full, small } = SYSTEM_SHOTS[system][language]
+
+    return [full, small]
+  })
+})
+
+const DECORS_SHOWN = PAGE_IDS.flatMap((page) => {
+  const decor = PAGE_DECORS[page]
+
+  return decor === null ? [] : [decor.wide, decor.upright]
+})
+
+const SUMMONS_SHOWN = PAGE_IDS.flatMap((page) => {
+  const summons = PAGE_SUMMONS[page]
+
+  return summons === null ? [] : [summons.decor]
+})
+
+const SOURCES_SHOWN = ANKAMA_SOURCE_IDS.map((source) => {
+  return ANKAMA_SOURCES[source].shot
+})
+
+const LOOPS_SHOWN = Object.values(LOOPS)
+
+const POSTERS_SHOWN = [
+  ...LOOPS_SHOWN.map(({ poster }) => {
+    return poster
+  }),
+  ...Object.values(TRAILER.posters)
+].flatMap(({ full, small }) => {
+  return [full, small]
+})
+
 const everySizeDeclared = () => {
-  const declared = new Map<string, Size>(
-    [TASKBAR_STACKED_SHOT, TASKBAR_SPLIT_SHOT, BAN_DECOR.small].map(
-      ({ src, width, height }) => {
-        return [src, { width, height }]
-      }
-    )
-  )
+  const shots = [
+    TASKBAR_STACKED_SHOT,
+    TASKBAR_SPLIT_SHOT,
+    BAN_DECOR.small,
+    ...SYSTEM_SHOTS_SHOWN,
+    ...DECORS_SHOWN,
+    ...SUMMONS_SHOWN,
+    ...SOURCES_SHOWN,
+    ...POSTERS_SHOWN
+  ].map(sizeOf)
 
-  for (const system of SYSTEM_IDS) {
-    for (const language of LANGUAGES) {
-      const { full, small } = SYSTEM_SHOTS[system][language]
+  const loops = LOOPS_SHOWN.map(({ source, size }) => {
+    return [source, size] as const
+  })
 
-      declared.set(full.src, { width: full.width, height: full.height })
-      declared.set(small.src, { width: small.width, height: small.height })
-    }
-  }
+  const peeks = Object.values(PEEKS).map((peek) => {
+    return [peek, PEEK_SIZE] as const
+  })
 
-  for (const page of PAGE_IDS) {
-    const decor = PAGE_DECORS[page]
-
-    if (decor !== null) {
-      for (const { src, width, height } of [decor.wide, decor.upright]) {
-        declared.set(src, { width, height })
-      }
-    }
-  }
-
-  for (const { decor } of Object.values(SUMMONS)) {
-    const { src, width, height } = decor
-
-    declared.set(src, { width, height })
-  }
-
-  for (const source of ANKAMA_SOURCE_IDS) {
-    const { src, width, height } = ANKAMA_SOURCES[source].shot
-
-    declared.set(src, { width, height })
-  }
-
-  for (const { source, size, poster } of Object.values(LOOPS)) {
-    declared.set(source, size)
-
-    for (const { src, width, height } of [poster.full, poster.small]) {
-      declared.set(src, { width, height })
-    }
-  }
-
-  for (const peek of Object.values(PEEKS)) {
-    declared.set(peek, PEEK_SIZE)
-  }
-
-  for (const poster of Object.values(TRAILER.posters)) {
-    for (const { src, width, height } of [poster.full, poster.small]) {
-      declared.set(src, { width, height })
-    }
-  }
-
-  return [...declared]
+  return [...new Map<string, Size>([...shots, ...loops, ...peeks])]
 }
 
 const DECLARED = everySizeDeclared()

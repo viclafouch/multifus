@@ -51,3 +51,5 @@ export const MAP_NAMES = {
 } as const satisfies Record<MapName, Phrase>
 
 export const LEAVE_MS = 300
+
+export const LANDING_ANIMATIONS = new Set(['alight', 'flare'])

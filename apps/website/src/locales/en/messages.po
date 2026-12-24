@@ -412,7 +412,7 @@ msgstr "Install the Windows updates first: before the March 2026 one, turning it
 msgid "Fenêtres rangées côte à côte"
 msgstr "Windows laid side by side"
 
-#: src/components/mast-menu.tsx
+#: src/constants/wording.ts
 msgid "Fermer le menu"
 msgstr "Close the menu"
 
@@ -1022,7 +1022,7 @@ msgstr "Open Multifus. It walks you through the rest, step by step."
 msgid "Ouvrir la source"
 msgstr "Open the source"
 
-#: src/components/mast-menu.tsx
+#: src/constants/wording.ts
 msgid "Ouvrir le menu"
 msgstr "Open the menu"
 

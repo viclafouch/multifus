@@ -1,21 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { i18n } from '@lingui/core'
 import { CLEARING, MAP_NAMES, MAPS, MAP_SCENES } from '@/constants/world'
+import { rustVariants } from '@/test/rust'
 import VIEW_SOURCE from '../../src-tauri/src/app/view.rs?raw'
 
 const SCREEN_BLOCK = /pub enum Screen \{(?<variants>[^}]+)\}/u
 
-const RUST_SCREENS = (SCREEN_BLOCK.exec(VIEW_SOURCE)?.groups?.variants ?? '')
-  .split(',')
-  .map((variant) => {
-    return variant.trim()
-  })
-  .filter((variant) => {
-    return variant.length > 0
-  })
-  .map((variant) => {
-    return `${variant.slice(0, 1).toLowerCase()}${variant.slice(1)}`
-  })
+const RUST_SCREENS = rustVariants(SCREEN_BLOCK, VIEW_SOURCE)
 
 describe('the world', () => {
   it('carries the maps Rust names, in the same order', () => {

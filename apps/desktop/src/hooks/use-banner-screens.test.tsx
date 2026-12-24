@@ -1,24 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { Display } from '@/@types/display'
-import { displayOf } from '@/test-doubles'
+import { heldAnswer } from '@/test/answer'
+import { displayOf } from '@/test/doubles'
 
-const rust = vi.hoisted(() => {
-  return {
-    answer: null as ((screens: Display[]) => void) | null,
-    refuse: null as ((reason: Error) => void) | null
-  }
-})
+const rust = { answer: heldAnswer<Display[]>() }
+
+const bridge = {
+  bannerScreens: vi.fn(() => {
+    return rust.answer.promise
+  })
+}
 
 vi.mock(import('@/lib/multifus'), () => {
-  return {
-    bannerScreens: () => {
-      return new Promise<Display[]>((resolve, reject) => {
-        rust.answer = resolve
-        rust.refuse = reject
-      })
-    }
-  }
+  return bridge
 })
 
 const { useBannerScreens } = await import('@/hooks/use-banner-screens')
@@ -39,8 +34,7 @@ const settle = async () => {
 
 describe('useBannerScreens', () => {
   beforeEach(() => {
-    rust.answer = null
-    rust.refuse = null
+    rust.answer = heldAnswer<Display[]>()
   })
 
   it('has no screen to offer before the answer of the system', () => {
@@ -52,13 +46,7 @@ describe('useBannerScreens', () => {
   it('takes the screens the system gives it', async () => {
     const { result } = listen()
 
-    await waitFor(() => {
-      expect(rust.answer).not.toBeNull()
-    })
-
-    act(() => {
-      rust.answer?.([LAPTOP])
-    })
+    rust.answer.resolve([LAPTOP])
 
     await waitFor(() => {
       expect(result.current).toStrictEqual([LAPTOP])
@@ -68,11 +56,7 @@ describe('useBannerScreens', () => {
   it('stays without a screen when the system refuses to answer', async () => {
     const { result } = listen()
 
-    await waitFor(() => {
-      expect(rust.refuse).not.toBeNull()
-    })
-
-    rust.refuse?.(new Error('no screen'))
+    rust.answer.reject(new Error('no screen'))
     await settle()
 
     expect(result.current).toStrictEqual([])
@@ -81,17 +65,11 @@ describe('useBannerScreens', () => {
   it('asks for the screens only once', async () => {
     const { rerender } = listen()
 
-    await waitFor(() => {
-      expect(rust.answer).not.toBeNull()
-    })
-
-    act(() => {
-      rust.answer?.([LAPTOP])
-    })
-    rust.answer = null
+    rust.answer.resolve([LAPTOP])
+    await settle()
     rerender()
     await settle()
 
-    expect(rust.answer).toBeNull()
+    expect(bridge.bannerScreens).toHaveBeenCalledTimes(1)
   })
 })
