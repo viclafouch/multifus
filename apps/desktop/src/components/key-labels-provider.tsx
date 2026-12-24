@@ -1,9 +1,6 @@
-import React from 'react'
+import type React from 'react'
 import type { KeyLabels } from '@/@types/system'
-
-const NO_LABELS: KeyLabels = {}
-
-const KeyLabelsContext = React.createContext<KeyLabels>(NO_LABELS)
+import { KeyLabelsContext } from '@/components/key-labels-context'
 
 type KeyLabelsProviderProps = Readonly<{
   labels: KeyLabels
@@ -15,8 +12,4 @@ export const KeyLabelsProvider = ({
   children
 }: KeyLabelsProviderProps) => {
   return <KeyLabelsContext value={labels}>{children}</KeyLabelsContext>
-}
-
-export const useKeyLabels = () => {
-  return React.useContext(KeyLabelsContext)
 }

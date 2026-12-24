@@ -1,5 +1,4 @@
-import type { I18n, Messages } from '@lingui/core'
-import { setupI18n } from '@lingui/core'
+import { type I18n, type Messages, setupI18n } from '@lingui/core'
 import type { Language } from '@/@types/language'
 import { messages as en } from '@/locales/en/messages.po'
 import { messages as es } from '@/locales/es/messages.po'

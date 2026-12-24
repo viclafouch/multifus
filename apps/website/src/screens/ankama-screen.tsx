@@ -26,7 +26,9 @@ const SOURCES_LEAD = msg`Ankama n’a jamais publié de règle écrite sur ces l
 
 const LIMIT_TITLE = msg`Ce que cette page ne promet pas`
 
-export const AnkamaScreen = ({ page }: PageScreenProps) => {
+type AnkamaScreenProps = PageScreenProps
+
+export const AnkamaScreen = ({ page }: AnkamaScreenProps) => {
   const { i18n } = useLingui()
   const { kin } = PAGES[page]
 

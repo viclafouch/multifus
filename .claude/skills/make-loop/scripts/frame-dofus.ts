@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { execFile } from 'node:child_process'
+import process from 'node:process'
 import { promisify } from 'node:util'
 
+// oxlint-disable-next-line typescript/strict-void-return -- util.promisify picks execFile's custom promisified form, not the callback overload the rule compares against
 const execFileAsync = promisify(execFile)
 
 const WINDOW_WIDTH = 702
@@ -34,7 +36,7 @@ const readWindows = async () => {
   }
 
   return answer.split('\n').map((line) => {
-    const [title, originX, originY, width, height] = line.split('\t')
+    const [title = '', originX, originY, width, height] = line.split('\t')
 
     return {
       title,
@@ -53,7 +55,7 @@ if (windows === null) {
   process.exit(1)
 }
 
-const regionAt = (left, top) => {
+const regionAt = (left: number, top: number) => {
   return [left, top, CAPTURE_WIDTH, CAPTURE_HEIGHT].join(',')
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { LoopsSeen } from '@/@types/loop'
 import type { ScreenName } from '@/@types/snapshot'
 import { MAPS } from '@/constants/world'
@@ -68,7 +69,9 @@ describe('the frame of a map', () => {
     }
   })
 
-  it('gives its fresh video to the next map, which peeks and records in its turn', () => {
+  it('gives its fresh video to the next map, which peeks and records in its turn', async () => {
+    const user = userEvent.setup()
+
     motion.matchIsStill.mockReturnValue(true)
 
     const view = render(frameOf('characters', { ...SEEN, walk: false }))
@@ -77,7 +80,7 @@ describe('the frame of a map', () => {
 
     view.rerender(frameOf('walk', { ...SEEN, walk: false }))
 
-    fireEvent.click(screen.getByRole('button', { name: HIDE }))
+    await user.click(screen.getByRole('button', { name: HIDE }))
 
     expect(bridge.setLoopSeen).toHaveBeenCalledExactlyOnceWith('walk')
   })

@@ -29,6 +29,7 @@ export const MarkGlyph = ({ mark }: MarkGlyphProps) => {
     <SignIcon
       data-mark={mark}
       weight={weight}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the icon is an inline svg that takes the color of its mark, which an `img` cannot do
       role="img"
       aria-label={i18n._(MARK_NAMES[mark])}
       className="mark"

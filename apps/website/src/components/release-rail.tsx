@@ -1,7 +1,6 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
-import type { ChangelogRelease } from '@/helpers/changelog'
-import { anchorOf } from '@/helpers/changelog'
+import { type ChangelogRelease, anchorOf } from '@/helpers/changelog'
 import { formatDate } from '@/helpers/day'
 import { useLanguage } from '@/hooks/use-language'
 

@@ -63,13 +63,14 @@ describe('monitorShape', () => {
   })
 
   it('draws the screen at its own shape', () => {
-    expect(unmeasured(SIDE).ratio).toBe(2560 / 1440)
+    expect(unmeasured(SIDE).ratio).toBe(SIDE.width / SIDE.height)
   })
 
   it('draws the banner at the scale it will really have on that screen', () => {
-    const { bannerWidth } = monitorShape({ screen: LAPTOP, boxWidth: 640 })
+    const boxWidth = 640
+    const { bannerWidth } = monitorShape({ screen: LAPTOP, boxWidth })
 
-    expect(bannerWidth / 640).toBeCloseTo(BANNER_SIZE.width / 1920)
+    expect(bannerWidth / boxWidth).toBeCloseTo(BANNER_SIZE.width / LAPTOP.width)
   })
 
   it('falls back on the drawn screen until the plate has been measured', () => {

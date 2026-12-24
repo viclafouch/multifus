@@ -15,22 +15,29 @@ export const useCopy = () => {
     }
   }, [])
 
+  const showFeedback = () => {
+    setHasCopied(true)
+
+    if (reset.current !== null) {
+      clearTimeout(reset.current)
+    }
+
+    reset.current = setTimeout(() => {
+      setHasCopied(false)
+    }, FEEDBACK_DURATION)
+  }
+
+  const write = async (text: string) => {
+    try {
+      await writeText(text)
+      showFeedback()
+    } catch {
+      setHasCopied(false)
+    }
+  }
+
   const copy = (text: string) => {
-    writeText(text)
-      .then(() => {
-        setHasCopied(true)
-
-        if (reset.current !== null) {
-          clearTimeout(reset.current)
-        }
-
-        reset.current = setTimeout(() => {
-          setHasCopied(false)
-        }, FEEDBACK_DURATION)
-      })
-      .catch(() => {
-        setHasCopied(false)
-      })
+    void write(text)
   }
 
   return { hasCopied, copy }

@@ -4,8 +4,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { render } from 'takumi-js'
-import { dataUrlOf, inkedWith, loadPalette } from '@multifus/retro/draw'
-import { runCommand, TAURI_DIR } from './tauri.mjs'
+import {
+  dataUrlOf,
+  inkedWith,
+  loadPalette,
+  type Palette
+} from '@multifus/retro/draw'
+import { runCommand, TAURI_DIR } from './tauri.ts'
 
 const { resolve } = createRequire(import.meta.url)
 
@@ -27,6 +32,11 @@ const CROWDED_SHARE = 0.76
 
 const ROOMY_SHARE = 0.66
 
+type Slot = Readonly<{
+  name: string
+  size: number
+}>
+
 const SLOTS = [
   { name: 'icon_16x16.png', size: 16 },
   { name: 'icon_16x16@2x.png', size: 32 },
@@ -38,13 +48,19 @@ const SLOTS = [
   { name: 'icon_256x256@2x.png', size: 512 },
   { name: 'icon_512x512.png', size: 512 },
   { name: 'icon_512x512@2x.png', size: 1024 }
-]
+] as const satisfies readonly Slot[]
 
-const logoShareOf = (size) => {
+const logoShareOf = (size: number) => {
   return size <= CROWDED_MAX_SIZE ? CROWDED_SHARE : ROOMY_SHARE
 }
 
-const plateHtml = ({ ink, logoUrl, size }) => {
+type PlateHtmlParams = Readonly<{
+  ink: Palette
+  logoUrl: string
+  size: number
+}>
+
+const plateHtml = ({ ink, logoUrl, size }: PlateHtmlParams) => {
   const logoSize = Math.round(size * logoShareOf(size))
   const lift = `linear-gradient(${LIFT_ANGLE}, ${inkedWith(ink.band, LIFT_ALPHA)} ${LIFT_FROM}, ${inkedWith(ink.band, 0)} ${LIFT_TO})`
 
@@ -53,7 +69,10 @@ const plateHtml = ({ ink, logoUrl, size }) => {
   </div>`
 }
 
-const drawSlots = async ({ stageDir, ink, logoUrl }) => {
+type DrawSlotsParams = Omit<PlateHtmlParams, 'size'> &
+  Readonly<{ stageDir: string }>
+
+const drawSlots = async ({ stageDir, ink, logoUrl }: DrawSlotsParams) => {
   return Promise.all(
     SLOTS.map(async ({ name, size }) => {
       const drawn = await render(plateHtml({ ink, logoUrl, size }), {
@@ -80,7 +99,7 @@ const drawIcon = async () => {
   try {
     await mkdir(stageDir, { recursive: true })
     await drawSlots({ stageDir, ink, logoUrl: dataUrlOf(logo) })
-    await runCommand('iconutil', ['-c', 'icns', stageDir, '-o', ICNS_FILE])
+    runCommand('iconutil', ['-c', 'icns', stageDir, '-o', ICNS_FILE])
   } finally {
     await rm(tempRoot, { recursive: true, force: true })
   }

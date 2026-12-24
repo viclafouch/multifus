@@ -4,8 +4,8 @@ import type { Character } from '@/@types/roster'
 import type { ShortcutStatus } from '@/@types/shortcuts'
 import type { UpdateStatus } from '@/@types/system'
 import { IS_APPLE } from '@/constants/keyboard'
-import type { TonedLine } from '@/helpers/wording'
 import {
+  type TonedLine,
   bindingLabel,
   characterMarksLabel,
   characterMarksTooltip,

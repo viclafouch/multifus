@@ -3,27 +3,33 @@ import React from 'react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import {
   LANDING_ANIMATIONS,
   useAlreadyLanded
 } from '@/hooks/use-already-landed'
 
 class FakeKeyframeEffect {
-  constructor(private readonly locate: () => Element | null) {}
+  readonly #locate: () => Element | null
+
+  constructor(locate: () => Element | null) {
+    this.#locate = locate
+  }
 
   get target() {
-    return this.locate()
+    return this.#locate()
   }
 }
 
 class FakeCSSAnimation {
-  finish = vi.fn()
+  finish = vi.fn<() => void>()
+  readonly animationName: string
+  readonly effect: FakeKeyframeEffect
 
-  constructor(
-    readonly animationName: string,
-    readonly effect: FakeKeyframeEffect
-  ) {}
+  constructor(animationName: string, effect: FakeKeyframeEffect) {
+    this.animationName = animationName
+    this.effect = effect
+  }
 }
 
 const Stone = () => {
@@ -33,7 +39,7 @@ const Stone = () => {
 
   return (
     <div ref={seat}>
-      <span data-testid="head" />
+      <img alt="Alpha" />
     </div>
   )
 }
@@ -46,16 +52,18 @@ const running = (names: readonly string[], locate: () => Element | null) => {
     return new FakeCSSAnimation(name, new FakeKeyframeEffect(locate))
   })
 
-  vi.spyOn(document, 'getAnimations').mockReturnValue(
-    // oxlint-disable-next-line no-unsafe-type-assertion -- jsdom has no Web Animations, so the test hands over look-alikes
-    animations as unknown as Animation[]
-  )
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    value: () => {
+      return animations
+    }
+  })
 
   return animations
 }
 
 const headOnTheStone = () => {
-  return document.querySelector('[data-testid="head"]')
+  return screen.queryByRole('img', { name: 'Alpha' })
 }
 
 const RETRO_CSS = join(

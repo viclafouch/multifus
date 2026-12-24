@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { APPLE_AGENT, WINDOWS_AGENT, speakFrench } from '@/test-doubles'
+import userEvent from '@testing-library/user-event'
+import {
+  APPLE_AGENT,
+  WINDOWS_AGENT,
+  keyCapsOf,
+  speakFrench,
+  strike
+} from '@/test-doubles'
 
 const EDIT_LABEL = 'Modifier le raccourci'
 
@@ -42,29 +49,23 @@ const field = async ({
   return { editing, button: screen.getByRole('button', { name: EDIT_LABEL }) }
 }
 
-const keyCaps = () => {
-  return [...document.querySelectorAll('kbd')].map((keyCap) => {
-    return keyCap.textContent
-  })
-}
-
 describe('the field of a shortcut', () => {
   it('draws the keys of the current combination, on Windows', async () => {
     await field({ accelerator: 'Control+Shift+Right' })
 
-    expect(keyCaps()).toStrictEqual(['Ctrl', 'Maj', '→'])
+    expect(keyCapsOf()).toStrictEqual(['Ctrl', 'Maj', '→'])
   })
 
   it('draws the same keys in the dialect of an Apple keyboard', async () => {
     await field({ accelerator: 'Control+Shift+Right', agent: APPLE_AGENT })
 
-    expect(keyCaps()).toStrictEqual(['⌃', '⇧', '→'])
+    expect(keyCapsOf()).toStrictEqual(['⌃', '⇧', '→'])
   })
 
   it('draws the Command and Option keys of an Apple keyboard', async () => {
     await field({ accelerator: 'Super+Alt+KeyD', agent: APPLE_AGENT })
 
-    expect(keyCaps()).toStrictEqual(['⌥', '⌘', 'D'])
+    expect(keyCapsOf()).toStrictEqual(['⌥', '⌘', 'D'])
   })
 
   it('refuses the paste combination of a Mac on a Mac', async () => {
@@ -73,7 +74,7 @@ describe('the field of a shortcut', () => {
       agent: APPLE_AGENT
     })
 
-    fireEvent.keyDown(button, { key: 'v', code: 'KeyV', metaKey: true })
+    await strike(button, { code: 'KeyV', metaKey: true })
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
     expect(screen.getByRole('alert').textContent).toBe(
@@ -87,7 +88,7 @@ describe('the field of a shortcut', () => {
       agent: APPLE_AGENT
     })
 
-    fireEvent.keyDown(button, { key: 'v', code: 'KeyV', ctrlKey: true })
+    await strike(button, { code: 'KeyV', ctrlKey: true })
 
     expect(editing.handleCapture).toHaveBeenCalledWith('Control+KeyV')
   })
@@ -99,9 +100,11 @@ describe('the field of a shortcut', () => {
   })
 
   it('opens the capture on click', async () => {
+    const user = userEvent.setup()
+
     const { editing, button } = await field()
 
-    fireEvent.click(button)
+    await user.click(button)
 
     expect(editing.handleOpen).toHaveBeenCalledWith(expect.anything())
   })
@@ -118,33 +121,26 @@ describe('the field of a shortcut', () => {
   it('takes the hit combination', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, {
-      key: 'N',
-      code: 'KeyN',
-      ctrlKey: true,
-      shiftKey: true
-    })
+    await strike(button, { code: 'KeyN', ctrlKey: true, shiftKey: true })
 
     expect(editing.handleCapture).toHaveBeenCalledWith('Control+Shift+KeyN')
   })
 
   it('waits for the rest while only modifiers are held', async () => {
+    const user = userEvent.setup()
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, {
-      key: 'Control',
-      code: 'ControlLeft',
-      ctrlKey: true
-    })
+    button.focus()
+    await user.keyboard('{Control>}')
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
-    expect(keyCaps()).toStrictEqual(['Ctrl'])
+    expect(keyCapsOf()).toStrictEqual(['Ctrl'])
   })
 
   it('refuses a key hit without a modifier, and says why', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, { key: 'n', code: 'KeyN' })
+    await strike(button, { code: 'KeyN' })
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
     expect(screen.getByRole('alert').textContent).toBe(
@@ -155,7 +151,7 @@ describe('the field of a shortcut', () => {
   it('takes a function key hit alone, on Windows', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, { key: 'F5', code: 'F5' })
+    await strike(button, { code: 'F5' })
 
     expect(editing.handleCapture).toHaveBeenCalledWith('F5')
     expect(screen.queryByRole('alert')).toBeNull()
@@ -167,7 +163,7 @@ describe('the field of a shortcut', () => {
       agent: APPLE_AGENT
     })
 
-    fireEvent.keyDown(button, { key: 'F5', code: 'F5' })
+    await strike(button, { code: 'F5' })
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
     expect(screen.getByRole('alert').textContent).not.toContain(
@@ -178,7 +174,7 @@ describe('the field of a shortcut', () => {
   it('refuses the paste combination of Windows on Windows', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, { key: 'v', code: 'KeyV', ctrlKey: true })
+    await strike(button, { code: 'KeyV', ctrlKey: true })
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
     expect(screen.getByRole('alert').textContent).toBe(
@@ -189,11 +185,7 @@ describe('the field of a shortcut', () => {
   it('refuses a key the plugin does not know', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, {
-      key: 'à',
-      code: 'IntlBackslash',
-      ctrlKey: true
-    })
+    await strike(button, { code: 'IntlBackslash', ctrlKey: true })
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
     expect(screen.getByRole('alert').textContent).toBe(
@@ -207,7 +199,7 @@ describe('the field of a shortcut', () => {
       isActive: true
     })
 
-    fireEvent.keyDown(button, { key: 'Backspace', code: 'Backspace' })
+    await strike(button, { code: 'Backspace' })
 
     expect(editing.handleCapture).toHaveBeenCalledWith(null)
   })
@@ -215,7 +207,7 @@ describe('the field of a shortcut', () => {
   it('closes the capture on Escape, without changing anything', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, { key: 'Escape', code: 'Escape' })
+    await strike(button, { code: 'Escape' })
 
     expect(editing.handleClose).toHaveBeenCalledWith()
     expect(editing.handleCapture).not.toHaveBeenCalled()
@@ -233,12 +225,7 @@ describe('the field of a shortcut', () => {
   it('stops reading the keyboard once the capture is closed', async () => {
     const { editing, button } = await field()
 
-    fireEvent.keyDown(button, {
-      key: 'N',
-      code: 'KeyN',
-      ctrlKey: true,
-      shiftKey: true
-    })
+    await strike(button, { code: 'KeyN', ctrlKey: true, shiftKey: true })
 
     expect(editing.handleCapture).not.toHaveBeenCalled()
   })
@@ -246,13 +233,8 @@ describe('the field of a shortcut', () => {
   it('forgets the refusal as soon as the next combination is good', async () => {
     const { editing, button } = await field({ isActive: true })
 
-    fireEvent.keyDown(button, { key: 'n', code: 'KeyN' })
-    fireEvent.keyDown(button, {
-      key: 'N',
-      code: 'KeyN',
-      ctrlKey: true,
-      shiftKey: true
-    })
+    await strike(button, { code: 'KeyN' })
+    await strike(button, { code: 'KeyN', ctrlKey: true, shiftKey: true })
 
     expect(editing.handleCapture).toHaveBeenCalledWith('Control+Shift+KeyN')
     expect(screen.queryByRole('alert')).toBeNull()

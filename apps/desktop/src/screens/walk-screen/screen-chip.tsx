@@ -23,7 +23,7 @@ export const ScreenChip = ({
       className="h-auto flex-col items-start gap-0.5 rounded-lg border border-border px-3 py-2 aria-pressed:border-primary/45 aria-pressed:bg-primary/8"
     >
       <span className="text-aside font-medium">
-        {t`Écran ${rank}`}
+        {t({ message: `Écran ${rank}` })}
         {screen.primary ? (
           <span className="pl-1.5 text-mark text-muted-foreground">
             {t`principal`}

@@ -59,6 +59,8 @@ const TEAM = [
   wheelSliceOf({ nickname: 'Bravo' })
 ]
 
+const CLOSED_WHEEL = 7
+
 const stepOf = (hovered: number | null): WheelStep => {
   return {
     diameter: 400,
@@ -174,13 +176,13 @@ describe('useWheelStep', () => {
     await answered(stepOf(1))
 
     act(() => {
-      bridge.wiped?.(7)
+      bridge.wiped?.(CLOSED_WHEEL)
     })
 
     expect(result.current).toBeNull()
 
     await waitFor(() => {
-      expect(bridge.answered).toHaveBeenCalledWith(7)
+      expect(bridge.answered).toHaveBeenCalledWith(CLOSED_WHEEL)
     })
   })
 
@@ -199,7 +201,7 @@ describe('useWheelStep', () => {
     await listening()
 
     act(() => {
-      bridge.wiped?.(7)
+      bridge.wiped?.(CLOSED_WHEEL)
     })
     await answered(stepOf(null))
 

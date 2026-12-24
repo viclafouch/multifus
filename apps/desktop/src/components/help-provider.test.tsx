@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Check } from '@/@types/onboarding'
+import type { Snapshot } from '@/@types/snapshot'
 import { READING_FLOOR_MS } from '@/constants/health'
+import type { MapName } from '@/constants/world'
 import {
   WINDOWS_AGENT,
   onboardingOf,
@@ -10,7 +13,9 @@ import {
   speakFrench
 } from '@/test-doubles'
 
-const VERDICT_WAIT_MS = READING_FLOOR_MS + 900
+const VERDICT_MARGIN_MS = 900
+
+const VERDICT_WAIT_MS = READING_FLOOR_MS + VERDICT_MARGIN_MS
 
 const ALL_READY: readonly Check[] = [
   'ready',
@@ -68,8 +73,8 @@ const show = async ({
   const { HelpSection } = await import('@/screens/settings/help-section')
 
   const blank = onboardingOf()
-  const run = vi.fn()
-  const goToMap = vi.fn()
+  const run = vi.fn<(action: Promise<Snapshot>) => void>()
+  const goToMap = vi.fn<(map: MapName) => void>()
 
   render(
     <MapNavigationProvider onGo={goToMap}>
@@ -90,8 +95,10 @@ const show = async ({
   return { run, goToMap }
 }
 
-const check = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Vérifier' }))
+const check = async () => {
+  const user = userEvent.setup()
+
+  await user.click(screen.getByRole('button', { name: 'Vérifier' }))
 }
 
 const verdictOf = async (line: string | RegExp) => {
@@ -104,7 +111,7 @@ describe('the check', () => {
 
     expect(bridge.checkHealth).not.toHaveBeenCalled()
 
-    check()
+    await check()
 
     expect(bridge.checkHealth).toHaveBeenCalledWith()
   })
@@ -112,7 +119,7 @@ describe('the check', () => {
   it('says it is reading, and gives its verdict only once the answer is there', async () => {
     await show({ checks: ALL_READY })
 
-    check()
+    await check()
 
     expect(screen.getByText('Multifus relit les réglages')).not.toBeNull()
     expect(screen.queryByText('Tout est en place')).toBeNull()
@@ -122,23 +129,27 @@ describe('the check', () => {
   })
 
   it('reads again on every opening, and never in the background', async () => {
+    const user = userEvent.setup()
+
     await show({ checks: ALL_READY })
 
-    check()
+    await check()
     await verdictOf('Tout est en place')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await user.click(screen.getByRole('button', { name: 'Fermer' }))
 
-    check()
+    await check()
     await verdictOf('Tout est en place')
 
     expect(bridge.checkHealth).toHaveBeenCalledTimes(2)
   })
 
   it('admits the failed read, and does it again when asked again', async () => {
+    const user = userEvent.setup()
+
     await show({ refuses: true })
 
-    check()
+    await check()
 
     expect(
       await verdictOf('Multifus n’a pas pu relire les réglages')
@@ -147,7 +158,7 @@ describe('the check', () => {
 
     bridge.checkHealth.mockResolvedValue(snapshotOf())
 
-    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    await user.click(screen.getByRole('button', { name: 'Réessayer' }))
 
     expect(await verdictOf('Multifus ne peut pas tout lire ici')).not.toBeNull()
   })
@@ -155,7 +166,7 @@ describe('the check', () => {
   it('reassures when everything is open', async () => {
     await show({ checks: ALL_READY })
 
-    check()
+    await check()
 
     expect(await verdictOf('Tout est en place')).not.toBeNull()
     expect(
@@ -164,13 +175,15 @@ describe('the check', () => {
   })
 
   it('leads to the setup when a setting is closed', async () => {
+    const user = userEvent.setup()
+
     const { run } = await show({ checks: ['blocked'] })
 
-    check()
+    await check()
 
     expect(await verdictOf('1 réglage n’est pas en place')).not.toBeNull()
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Revoir la mise en route' })
     )
 
@@ -181,31 +194,37 @@ describe('the check', () => {
   it('does not count the test among the closed settings', async () => {
     await show({ checks: ['blocked', 'ready', 'ready', 'ready', 'blocked'] })
 
-    check()
+    await check()
 
     expect(await verdictOf('1 réglage n’est pas en place')).not.toBeNull()
   })
 
   it('leads to the AutoFocus map when it is off', async () => {
+    const user = userEvent.setup()
+
     const { goToMap } = await show({ isAutoFocusEnabled: false })
 
-    check()
+    await check()
     await verdictOf('L’AutoFocus est éteint')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Aller à l’AutoFocus' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Aller à l’AutoFocus' })
+    )
 
     expect(goToMap).toHaveBeenCalledWith('autoFocus')
     expect(screen.queryByText('L’AutoFocus est éteint')).toBeNull()
   })
 
   it('hands over the frequent questions when it does not decide', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    check()
+    await check()
 
     expect(await verdictOf('Multifus ne peut pas tout lire ici')).not.toBeNull()
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Voir les questions fréquentes' })
     )
 

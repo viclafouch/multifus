@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { DRAG_THRESHOLD, useWindowDrag } from '@/hooks/use-window-drag'
+import { dragTo, pressAt, releaseAt } from '@/test-doubles'
 
-const POINTER = 7
+const POINTER = 1
 
 type RuneTableProps = {
   readonly onMove: (byX: number, byY: number) => void
@@ -13,7 +15,7 @@ const RuneTable = ({ onMove, onSettle }: RuneTableProps) => {
   const drag = useWindowDrag({ onMove, onSettle })
 
   return (
-    <div {...drag} role="group" aria-label="Tableau des runes">
+    <fieldset {...drag} aria-label="Tableau des runes">
       <button
         type="button"
         onPointerDown={(event) => {
@@ -22,7 +24,7 @@ const RuneTable = ({ onMove, onSettle }: RuneTableProps) => {
       >
         La croix
       </button>
-    </div>
+    </fieldset>
   )
 }
 
@@ -30,21 +32,45 @@ const table = () => {
   return screen.getByRole('group', { name: 'Tableau des runes' })
 }
 
-const press = (screenX: number, screenY: number) => {
-  return fireEvent.pointerDown(table(), {
-    button: 0,
-    pointerId: POINTER,
-    screenX,
-    screenY
-  })
+const START = { x: 100, y: 100 }
+
+const rightOfStart = (byX: number) => {
+  return { x: START.x + byX, y: START.y }
 }
 
-const drag = (screenX: number, screenY: number) => {
-  fireEvent.pointerMove(table(), { pointerId: POINTER, screenX, screenY })
+const press = () => {
+  return pressAt(table(), START)
 }
 
-const release = (screenX: number, screenY: number) => {
-  fireEvent.pointerUp(table(), { pointerId: POINTER, screenX, screenY })
+const drag = (byX: number) => {
+  return dragTo(table(), rightOfStart(byX))
+}
+
+const release = (byX: number) => {
+  return releaseAt(table(), rightOfStart(byX))
+}
+
+const UNDER_THE_THRESHOLD = DRAG_THRESHOLD - 1
+
+const NEAR = 30
+
+const FAR = 60
+
+const matchIsLetThrough = async (keys: string) => {
+  const user = userEvent.setup()
+  const heard: PointerEvent[] = []
+
+  const hear = (event: PointerEvent) => {
+    heard.push(event)
+  }
+
+  window.addEventListener('pointerdown', hear)
+  await user.pointer({ keys, target: table(), coords: START })
+  window.removeEventListener('pointerdown', hear)
+
+  const [event] = heard
+
+  return heard.length === 1 && event?.defaultPrevented === false
 }
 
 const show = () => {
@@ -57,48 +83,57 @@ const show = () => {
 
 describe('the drag of a laid window', () => {
   it('moves by what the mouse travelled', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove } = show()
 
-    press(100, 100)
-    drag(120, 140)
+    const travelled = { x: 20, y: 40 }
+
+    await user.pointer([
+      press(),
+      dragTo(table(), {
+        x: START.x + travelled.x,
+        y: START.y + travelled.y
+      })
+    ])
 
     await waitFor(() => {
-      expect(onMove).toHaveBeenCalledWith(20, 40)
+      expect(onMove).toHaveBeenCalledWith(travelled.x, travelled.y)
     })
   })
 
   it('catches up the first four points, so as not to lag behind the mouse', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove } = show()
 
-    press(100, 100)
-    drag(112, 100)
+    await user.pointer([press(), drag(NEAR)])
 
     await waitFor(() => {
-      expect(onMove).toHaveBeenCalledExactlyOnceWith(12, 0)
+      expect(onMove).toHaveBeenCalledExactlyOnceWith(NEAR, 0)
     })
   })
 
-  it('counts only the gap to the starting point, never the path travelled', () => {
+  it('counts only the gap to the starting point, never the path travelled', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
 
-    press(100, 100)
-    drag(103, 100)
-    drag(100, 100)
-    drag(103, 100)
-    drag(100, 100)
-    release(100, 100)
+    await user.pointer([
+      press(),
+      drag(UNDER_THE_THRESHOLD),
+      drag(0),
+      drag(UNDER_THE_THRESHOLD),
+      drag(0),
+      release(0)
+    ])
 
     expect(onMove).not.toHaveBeenCalled()
     expect(onSettle).not.toHaveBeenCalled()
   })
 
   it('stops letting go of the mouse once the threshold is passed, even back at the start', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
 
-    press(100, 100)
-    drag(200, 100)
-    drag(100, 100)
-    release(100, 100)
+    await user.pointer([press(), drag(FAR), drag(0), release(0)])
 
     await waitFor(() => {
       expect(onSettle).toHaveBeenCalledExactlyOnceWith()
@@ -111,134 +146,120 @@ describe('the drag of a laid window', () => {
     expect(travelled).toBe(0)
   })
 
-  it('lets go of the table of a page that leaves in the middle of the move', () => {
+  it('lets go of the table of a page that leaves in the middle of the move', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onSettle, unmount } = show()
 
-    press(100, 100)
-    drag(200, 100)
+    await user.pointer([press(), drag(FAR)])
     unmount()
 
     expect(onSettle).toHaveBeenCalledExactlyOnceWith()
   })
 
-  it('records nothing of a page that leaves without anything having moved', () => {
+  it('records nothing of a page that leaves without anything having moved', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onSettle, unmount } = show()
 
-    press(100, 100)
+    await user.pointer(press())
     unmount()
 
     expect(onSettle).not.toHaveBeenCalled()
   })
 
-  it('moves nothing under the threshold, and does not record it', () => {
+  it('moves nothing under the threshold, and does not record it', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
 
-    press(100, 100)
-    drag(100 + DRAG_THRESHOLD - 1, 100)
-    release(100 + DRAG_THRESHOLD - 1, 100)
+    await user.pointer([
+      press(),
+      drag(UNDER_THE_THRESHOLD),
+      release(UNDER_THE_THRESHOLD)
+    ])
 
     expect(onMove).not.toHaveBeenCalled()
     expect(onSettle).not.toHaveBeenCalled()
   })
 
   it('records the place once the mouse is released', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
 
-    press(100, 100)
-    drag(160, 100)
-    release(160, 100)
+    await user.pointer([press(), drag(FAR), release(FAR)])
 
     await waitFor(() => {
-      expect(onMove).toHaveBeenCalledExactlyOnceWith(60, 0)
+      expect(onMove).toHaveBeenCalledExactlyOnceWith(FAR, 0)
     })
+
     expect(onSettle).toHaveBeenCalledExactlyOnceWith()
   })
 
   it('calls Rust only once per frame, whatever happens to the mouse', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove } = show()
 
-    press(100, 100)
-    drag(110, 100)
-    drag(120, 100)
-    drag(130, 100)
+    await user.pointer([press(), drag(DRAG_THRESHOLD), drag(NEAR), drag(FAR)])
 
     await waitFor(() => {
-      expect(onMove).toHaveBeenCalledExactlyOnceWith(30, 0)
+      expect(onMove).toHaveBeenCalledExactlyOnceWith(FAR, 0)
     })
   })
 
-  it('takes the pointer, and gives it back once released', () => {
+  it('takes the pointer, and gives it back once released', async () => {
+    const user = userEvent.setup({ delay: null })
     show()
 
-    press(100, 100)
+    await user.pointer(press())
 
     expect(table().hasPointerCapture(POINTER)).toBe(true)
 
-    drag(160, 100)
-    release(160, 100)
+    await user.pointer([drag(FAR), release(FAR)])
 
     expect(table().hasPointerCapture(POINTER)).toBe(false)
   })
 
-  it('leaves the click to whatever stops the propagation', () => {
+  it('leaves the click to whatever stops the propagation', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove } = show()
 
-    fireEvent.pointerDown(screen.getByRole('button'), {
-      button: 0,
-      pointerId: POINTER,
-      screenX: 100,
-      screenY: 100
-    })
-    drag(200, 200)
+    await user.pointer([pressAt(screen.getByRole('button'), START), drag(FAR)])
 
     expect(onMove).not.toHaveBeenCalled()
     expect(table().hasPointerCapture(POINTER)).toBe(false)
   })
 
-  it('answers only to the left button', () => {
+  it('answers only to the left button', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove } = show()
 
-    fireEvent.pointerDown(table(), {
-      button: 2,
-      pointerId: POINTER,
-      screenX: 100,
-      screenY: 100
-    })
-    drag(200, 200)
+    await user.pointer([{ ...press(), keys: '[MouseRight>]' }, drag(FAR)])
 
     expect(onMove).not.toHaveBeenCalled()
   })
 
-  it('cuts from the browser what it would do with the click, the text selection included', () => {
+  it('cuts from the browser what it would do with the click, the text selection included', async () => {
     show()
 
-    expect(press(100, 100)).toBe(false)
+    expect(await matchIsLetThrough('[MouseLeft>]')).toBe(false)
   })
 
-  it('lets the browser do what it wants with the click, outside the left button', () => {
+  it('lets the browser do what it wants with the click, outside the left button', async () => {
     show()
 
-    const answered = fireEvent.pointerDown(table(), {
-      button: 2,
-      pointerId: POINTER,
-      screenX: 100,
-      screenY: 100
-    })
-
-    expect(answered).toBe(true)
+    expect(await matchIsLetThrough('[MouseRight>]')).toBe(true)
   })
 
   it('forgets the drag when the system takes the pointer back', async () => {
+    const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
 
-    press(100, 100)
-    drag(160, 100)
+    await user.pointer([press(), drag(FAR)])
     fireEvent.pointerCancel(table(), { pointerId: POINTER })
-    drag(400, 100)
+    await user.pointer(drag(FAR * 2))
 
     await waitFor(() => {
       expect(onSettle).toHaveBeenCalledExactlyOnceWith()
     })
-    expect(onMove).toHaveBeenCalledExactlyOnceWith(60, 0)
+
+    expect(onMove).toHaveBeenCalledExactlyOnceWith(FAR, 0)
   })
 })

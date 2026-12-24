@@ -1,22 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { DragEndEvent } from '@dnd-kit/react'
+import { Draggable } from '@dnd-kit/dom'
+import { Sortable } from '@dnd-kit/dom/sortable'
 import { act, renderHook } from '@testing-library/react'
 import type { Character } from '@/@types/roster'
 import type { Snapshot } from '@/@types/snapshot'
 import { nicknamesOf } from '@/helpers/cycle'
-
-const dnd = vi.hoisted(() => {
-  return {
-    isSortable: (source: unknown) => {
-      return (
-        source !== null &&
-        typeof source === 'object' &&
-        'index' in source &&
-        'initialIndex' in source
-      )
-    }
-  }
-})
 
 const bridge = vi.hoisted(() => {
   return {
@@ -24,11 +12,6 @@ const bridge = vi.hoisted(() => {
       return new Promise<Snapshot>(() => {})
     })
   }
-})
-
-// oxlint-disable-next-line prefer-import-in-mock -- dnd-kit types isSortable as an overloaded instanceof predicate no fake can satisfy
-vi.mock('@dnd-kit/react/sortable', () => {
-  return { isSortable: dnd.isSortable }
 })
 
 vi.mock(import('@/lib/multifus'), () => {
@@ -54,17 +37,32 @@ const character = (nickname: string): Character => {
 
 const ROSTER = ['Alpha', 'Bravo', 'Charlie'].map(character)
 
-const drag = (source: unknown, canceled: boolean) => {
-  // oxlint-disable-next-line no-unsafe-type-assertion -- dnd-kit only builds a real DragEndEvent from a live drag
-  return { canceled, operation: { source } } as unknown as DragEndEvent
+type RowMove = Readonly<{
+  nickname: string
+  from: number
+  to: number
+}>
+
+const rowMoved = ({ nickname, from, to }: RowMove) => {
+  const row = new Sortable({ id: nickname, index: to }, undefined)
+
+  vi.spyOn(row, 'initialIndex', 'get').mockReturnValue(from)
+
+  return row.draggable
 }
 
-const dragged = (nickname: string, from: number, to: number) => {
-  return drag({ id: nickname, index: to, initialIndex: from }, false)
+const dragged = (move: RowMove) => {
+  return { canceled: false, operation: { source: rowMoved(move) } }
 }
 
-const canceled = (nickname: string, from: number, to: number) => {
-  return drag({ id: nickname, index: to, initialIndex: from }, true)
+const canceled = (move: RowMove) => {
+  return { canceled: true, operation: { source: rowMoved(move) } }
+}
+
+const strangerDragged = () => {
+  const source = new Draggable({ id: 'Charlie' }, undefined)
+
+  return { canceled: false, operation: { source } }
 }
 
 const cycleOrder = (characters: readonly Character[]) => {
@@ -94,7 +92,9 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(dragged('Charlie', 2, 0))
+      result.current.handleDragEnd(
+        dragged({ nickname: 'Charlie', from: 2, to: 0 })
+      )
     })
 
     expect(nicknamesOf(result.current.rows)).toStrictEqual([
@@ -112,7 +112,9 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(canceled('Charlie', 2, 0))
+      result.current.handleDragEnd(
+        canceled({ nickname: 'Charlie', from: 2, to: 0 })
+      )
     })
 
     expect(nicknamesOf(result.current.rows)).toStrictEqual([
@@ -130,7 +132,9 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(dragged('Charlie', 2, 2))
+      result.current.handleDragEnd(
+        dragged({ nickname: 'Charlie', from: 2, to: 2 })
+      )
     })
 
     expect(nicknamesOf(result.current.rows)).toStrictEqual([
@@ -148,7 +152,7 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(drag({ id: 'Charlie' }, false))
+      result.current.handleDragEnd(strangerDragged())
     })
 
     expect(nicknamesOf(result.current.rows)).toStrictEqual([
@@ -166,7 +170,9 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(dragged('Charlie', 2, 0))
+      result.current.handleDragEnd(
+        dragged({ nickname: 'Charlie', from: 2, to: 0 })
+      )
     })
     rerender({ roster: [...ROSTER] })
 
@@ -184,7 +190,9 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(dragged('Charlie', 2, 0))
+      result.current.handleDragEnd(
+        dragged({ nickname: 'Charlie', from: 2, to: 0 })
+      )
     })
 
     const settled = ['Charlie', 'Alpha', 'Bravo'].map(character)
@@ -217,7 +225,9 @@ describe('useCycleOrder', () => {
       result.current.handleDragStart()
     })
     act(() => {
-      result.current.handleDragEnd(dragged('Charlie', 2, 0))
+      result.current.handleDragEnd(
+        dragged({ nickname: 'Charlie', from: 2, to: 0 })
+      )
     })
     rerender({ roster: ['Charlie', 'Alpha'].map(character) })
 

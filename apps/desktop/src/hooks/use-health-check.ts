@@ -14,8 +14,8 @@ const READING: HealthRead = { kind: 'reading' }
 const READ: HealthRead = { kind: 'read' }
 
 const heldFor = async (delay: number) => {
-  return new Promise((settle) => {
-    setTimeout(settle, delay)
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, delay)
   })
 }
 
@@ -32,27 +32,26 @@ export const useHealthCheck = (run: (action: Promise<Snapshot>) => void) => {
   const [read, setRead] = React.useState<HealthRead>(READING)
   const isLive = React.useRef(true)
 
+  const follow = async (reading: Promise<Snapshot>) => {
+    const [outcome] = await Promise.allSettled([reading])
+
+    if (!isLive.current) {
+      return
+    }
+
+    setRead(
+      outcome.status === 'fulfilled'
+        ? READ
+        : { kind: 'failed', detail: errorMessage(outcome.reason) }
+    )
+  }
+
   const start = React.useEffectEvent(() => {
     const reading = relit()
 
     run(reading)
 
-    reading.then(
-      () => {
-        if (isLive.current) {
-          setRead(READ)
-        }
-
-        return null
-      },
-      (error: unknown) => {
-        if (isLive.current) {
-          setRead({ kind: 'failed', detail: errorMessage(error) })
-        }
-
-        return null
-      }
-    )
+    void follow(reading)
   })
 
   React.useEffect(() => {

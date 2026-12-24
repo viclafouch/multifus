@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { lingui, linguiTransformerBabelPreset } from '@lingui/vite-plugin'
@@ -35,6 +36,8 @@ const ASIDE_PAGES = [
     prerender: { enabled: true, outputPath: ROBOTS_PATH }
   }
 ] as const satisfies readonly StartPage[]
+
+const LOOPBACK_THAT_THE_PRERENDER_REACHES_ON_WINDOWS = '127.0.0.1'
 
 export const SOURCE_ALIAS = {
   '@': path.resolve(import.meta.dirname, './src')
@@ -91,14 +94,15 @@ const sitemapOf = ({ page, origin, day }: SitemapOfParams) => {
 
 const originOf = (mode: string) => {
   const { VITE_SITE_URL } = loadEnv(mode, import.meta.dirname, 'VITE_')
+  const siteUrl = VITE_SITE_URL === undefined ? null : URL.parse(VITE_SITE_URL)
 
-  try {
-    return new URL(VITE_SITE_URL).origin
-  } catch {
+  if (siteUrl === null) {
     throw new Error(
       `VITE_SITE_URL missing or invalid for mode ${mode}: add it to the .env of the site`
     )
   }
+
+  return siteUrl.origin
 }
 
 const releaseFor = async (mode: string) => {
@@ -112,13 +116,11 @@ const releaseFor = async (mode: string) => {
       ? `no published release yet, both packages point at ${RELEASES}`
       : `release ${release.version} taken from ${release.packages.macos} and ${release.packages.windows}`
 
-  // oxlint-disable-next-line no-console -- the build says out loud which addresses it froze into the pages
-  console.log(said)
+  process.stdout.write(`${said}\n`)
 
   return release
 }
 
-// oxlint-disable-next-line prefer-readonly-parameter-types -- the signature of the callback belongs to the ConfigEnv of Vite
 export default defineConfig(async ({ mode }) => {
   const origin = originOf(mode)
   const day = siteWrittenOn()
@@ -164,11 +166,11 @@ export default defineConfig(async ({ mode }) => {
       strictPort: true
     },
     preview: {
-      // the prerender fetches from a busy event loop, and Windows answers localhost on ::1 alone
-      host: '127.0.0.1'
+      host: LOOPBACK_THAT_THE_PRERENDER_REACHES_ON_WINDOWS
     },
     test: {
       include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+      globals: true,
       environment: 'jsdom',
       setupFiles: ['./src/test-setup.ts'],
       pool: 'vmThreads',

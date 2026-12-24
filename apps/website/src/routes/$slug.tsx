@@ -16,7 +16,6 @@ export const Route = createFileRoute('/$slug')({
     const page = pageOf({ slug: params.slug, language: LANGUAGE })
 
     if (page === null) {
-      // oxlint-disable-next-line only-throw-error -- notFound() from TanStack is not an Error, it is the signal of a 404
       throw notFound()
     }
 

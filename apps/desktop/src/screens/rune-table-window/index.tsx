@@ -10,23 +10,23 @@ import {
   runeTableMeasured,
   runeTableSettled
 } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 import { RuneSheet } from '@/screens/rune-table-window/rune-sheet'
 
 const tellRatio = (ratio: number) => {
-  runeTableMeasured(ratio).catch(ignore)
+  forget(runeTableMeasured(ratio))
 }
 
 const moveTable = (byX: number, byY: number) => {
-  moveRuneTable(byX, byY).catch(ignore)
+  forget(moveRuneTable(byX, byY))
 }
 
 const settleTable = () => {
-  runeTableSettled().catch(ignore)
+  forget(runeTableSettled())
 }
 
 const closeTable = () => {
-  closeRuneTable().catch(ignore)
+  forget(closeRuneTable())
 }
 
 export const RuneTableWindow = () => {

@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Snapshot } from '@/@types/snapshot'
-import * as multifus from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { onSnapshot, snapshot as readSnapshot } from '@/lib/multifus'
+import { forget } from '@/lib/utils'
 
 const replacedBy = (next: Snapshot) => {
   return (current: Snapshot | null) => {
@@ -21,7 +21,7 @@ export const useMultifus = () => {
     let unlisten: (() => void) | null = null
 
     const subscribe = async () => {
-      const stop = await multifus.onSnapshot((next) => {
+      const stop = await onSnapshot((next) => {
         if (isLive) {
           setSnapshot(replacedBy(next))
         }
@@ -33,7 +33,7 @@ export const useMultifus = () => {
         stop()
       }
 
-      const first = await multifus.snapshot()
+      const first = await readSnapshot()
 
       if (isLive) {
         setSnapshot((current) => {
@@ -42,7 +42,7 @@ export const useMultifus = () => {
       }
     }
 
-    subscribe().catch(ignore)
+    forget(subscribe())
 
     return () => {
       isLive = false
@@ -50,10 +50,12 @@ export const useMultifus = () => {
     }
   }, [])
 
+  const follow = async (action: Promise<Snapshot>) => {
+    setSnapshot(replacedBy(await action))
+  }
+
   const run = (action: Promise<Snapshot>) => {
-    action.then((next) => {
-      setSnapshot(replacedBy(next))
-    }, ignore)
+    forget(follow(action))
   }
 
   return { snapshot, run }

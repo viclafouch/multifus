@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { reloadScreen } from '@/lib/reload'
 import { ignore } from '@/lib/utils'
 import { pending } from '@/test-doubles'
@@ -15,7 +16,7 @@ vi.mock(import('@/lib/multifus'), () => {
 })
 
 vi.mock(import('@/lib/reload'), () => {
-  return { reloadScreen: vi.fn() }
+  return { reloadScreen: vi.fn<() => void>() }
 })
 
 const { ErrorBoundary } = await import('@/components/error-boundary')
@@ -77,10 +78,12 @@ describe('the screen that replaces the white window', () => {
     ).not.toBeNull()
   })
 
-  it('reloads the screen when asked', () => {
+  it('reloads the screen when asked', async () => {
+    const user = userEvent.setup()
+
     drawBroken()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Recharger l’écran' }))
+    await user.click(screen.getByRole('button', { name: 'Recharger l’écran' }))
 
     expect(reloadScreen).toHaveBeenCalledWith()
   })

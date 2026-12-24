@@ -1,6 +1,6 @@
 import React from 'react'
 import { onRuneTableLook, runeTableLook } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 export const useRuneTableLook = () => {
   const [look, setLook] = React.useState(1)
@@ -32,7 +32,7 @@ export const useRuneTableLook = () => {
       }
     }
 
-    subscribe().catch(ignore)
+    forget(subscribe())
 
     return () => {
       isLive = false

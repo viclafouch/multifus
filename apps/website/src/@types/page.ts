@@ -1,5 +1,5 @@
-import type { Language } from './language'
-import type { Shot, Size } from './media'
+import type { Language } from './language.ts'
+import type { Shot, Size } from './media.ts'
 
 export type PageId =
   | 'ankama'

@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Language } from '@/@types/language'
 import { HelpMenu } from '@/components/help-menu'
 import { HELP_LINKS } from '@/constants/elsewhere'
@@ -23,13 +24,7 @@ const show = (language: Language, page: 'home' | 'journal' = 'home') => {
 }
 
 const hingeOf = () => {
-  const found = document.querySelector('details')
-
-  if (found === null) {
-    throw new Error('the help menu is not in the document')
-  }
-
-  return found
+  return screen.getByRole<HTMLDetailsElement>('group')
 }
 
 const linkNamed = (said: string) => {
@@ -41,14 +36,10 @@ const linkNamed = (said: string) => {
 }
 
 const tabOf = (language: Language) => {
-  return screen.getByText(SPEAKERS[language]._(HELP_TAB)).closest('summary')
+  return screen.getByText(SPEAKERS[language]._(HELP_TAB))
 }
 
 describe('the help menu of the mast', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it.each(LANGUAGES)('leads to its own pages in %s', (language) => {
     const speaker = SPEAKERS[language]
 
@@ -85,33 +76,37 @@ describe('the help menu of the mast', () => {
   it('marks the tab when the page being read is one of its own', () => {
     show('fr', 'journal')
 
-    expect(tabOf('fr')?.getAttribute('aria-current')).toBe('location')
+    expect(tabOf('fr').getAttribute('aria-current')).toBe('location')
   })
 
   it('leaves the tab unmarked on a page it does not hold', () => {
     show('fr')
 
-    expect(tabOf('fr')?.getAttribute('aria-current')).toBeNull()
+    expect(tabOf('fr').getAttribute('aria-current')).toBeNull()
   })
 
-  it('shuts itself when one of its links is taken', () => {
+  it('shuts itself when one of its links is taken', async () => {
+    const user = userEvent.setup()
+
     show('fr')
 
     const hinge = hingeOf()
 
     hinge.open = true
-    fireEvent.click(linkNamed(SPEAKERS.fr._(PAGE_NAMES.journal)))
+    await user.click(linkNamed(SPEAKERS.fr._(PAGE_NAMES.journal)))
 
     expect(hinge.open).toBe(false)
   })
 
-  it('shuts itself on a press outside', () => {
+  it('shuts itself on a press outside', async () => {
+    const user = userEvent.setup()
+
     show('fr')
 
     const hinge = hingeOf()
 
     hinge.open = true
-    fireEvent.pointerDown(document.body)
+    await user.click(document.body)
 
     expect(hinge.open).toBe(false)
   })

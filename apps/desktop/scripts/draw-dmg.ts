@@ -9,11 +9,13 @@ import {
   inkedWith,
   loadFonts,
   loadPalette,
+  type Palette,
   RETRO_FONTS,
   TAGLINE,
   WORDMARK
 } from '@multifus/retro/draw'
-import { readConfig, runCommand, TAURI_DIR } from './tauri.mjs'
+import CONFIG from '../src-tauri/tauri.conf.json' with { type: 'json' }
+import { runCommand, TAURI_DIR } from './tauri.ts'
 
 const { resolve } = createRequire(import.meta.url)
 
@@ -23,7 +25,7 @@ const PLAIN = RETRO_FONTS.plain.name
 
 const INSTRUCTION = `GLISSEZ ${WORDMARK} DANS APPLICATIONS`
 
-const demandOf = (minimumSystemVersion) => {
+const demandOf = (minimumSystemVersion: string) => {
   return `macOS ${minimumSystemVersion} ou plus récent`
 }
 
@@ -63,12 +65,45 @@ const THREAD_HEIGHT = 3
 
 const INSTRUCTION_GAP = 24
 
+type Plate = Readonly<{
+  name: string
+  ratio: number
+}>
+
 const PLATES = [
   { name: 'background.png', ratio: 1 },
   { name: 'background@2x.png', ratio: 2 }
-]
+] as const satisfies readonly Plate[]
 
-const arrowUrl = (ink) => {
+const WEAR_ALPHA = {
+  litCorner: 0.26,
+  lowerFold: 0.3,
+  farCorner: 0.42
+} as const satisfies Record<string, number>
+
+const BORDER_ALPHA = {
+  frame: 0.62,
+  rule: 0.3,
+  target: 0.6
+} as const satisfies Record<string, number>
+
+const TEXT_ALPHA = {
+  tagline: 0.76,
+  demand: 0.62,
+  instruction: 0.84
+} as const satisfies Record<string, number>
+
+const THREAD_ALPHA = {
+  leaf: 0.5,
+  band: 0.42,
+  tail: 0.3
+} as const satisfies Record<string, number>
+
+const TARGET_FILL_ALPHA = 0.1
+
+type Dmg = typeof CONFIG.bundle.macOS.dmg
+
+const arrowUrl = (ink: Palette) => {
   const stem = ARROW_WIDTH - ARROW_HEAD
   const middle = ARROW_HEIGHT / 2
   const wing = stem - ARROW_WING / 2
@@ -78,7 +113,7 @@ const arrowUrl = (ink) => {
   )
 }
 
-const layoutOf = (dmg) => {
+const layoutOf = (dmg: Dmg) => {
   const slotWidth = FINDER_ICON_SIZE + SLOT_PADDING * 2
   const slotHeight = FINDER_ICON_SIZE + FINDER_LABEL_ROOM + SLOT_PADDING * 2
   const slotTop = dmg.appPosition.y - FINDER_ICON_SIZE / 2 - SLOT_PADDING
@@ -98,7 +133,9 @@ const layoutOf = (dmg) => {
   }
 }
 
-const paperCss = (ink, layout) => {
+type Layout = ReturnType<typeof layoutOf>
+
+const paperCss = (ink: Palette, layout: Layout) => {
   return `
     .sheet {
       position: relative;
@@ -114,7 +151,7 @@ const paperCss = (ink, layout) => {
       left: 0;
       width: ${layout.width}px;
       height: ${layout.height}px;
-      background-image: linear-gradient(159deg, ${inkedWith(ink.khaki, 0.26)} 0%, ${inkedWith(ink.cream, 0)} 26%, ${inkedWith(ink.cream, 0)} 58%, ${inkedWith(ink.khaki, 0.3)} 84%, ${inkedWith(ink.band, 0.42)} 100%);
+      background-image: linear-gradient(159deg, ${inkedWith(ink.khaki, WEAR_ALPHA.litCorner)} 0%, ${inkedWith(ink.cream, 0)} 26%, ${inkedWith(ink.cream, 0)} 58%, ${inkedWith(ink.khaki, WEAR_ALPHA.lowerFold)} 84%, ${inkedWith(ink.band, WEAR_ALPHA.farCorner)} 100%);
     }
 
     .frame {
@@ -123,7 +160,7 @@ const paperCss = (ink, layout) => {
       left: ${FRAME_INSET}px;
       width: ${layout.width - FRAME_INSET * 2}px;
       height: ${layout.height - FRAME_INSET * 2}px;
-      border: 1px solid ${inkedWith(ink.band, 0.62)};
+      border: 1px solid ${inkedWith(ink.band, BORDER_ALPHA.frame)};
       border-radius: ${FRAME_RADIUS}px;
     }
 
@@ -133,13 +170,13 @@ const paperCss = (ink, layout) => {
       left: ${RULE_INSET}px;
       width: ${layout.width - RULE_INSET * 2}px;
       height: ${layout.height - RULE_INSET * 2}px;
-      border: 1px solid ${inkedWith(ink.band, 0.3)};
+      border: 1px solid ${inkedWith(ink.band, BORDER_ALPHA.rule)};
       border-radius: ${RULE_RADIUS}px;
     }
   `
 }
 
-const crestCss = (ink, layout) => {
+const crestCss = (ink: Palette, layout: Layout) => {
   return `
     .crest {
       position: absolute;
@@ -170,7 +207,7 @@ const crestCss = (ink, layout) => {
       margin-top: 7px;
       font-family: '${PLAIN}';
       font-size: 13px;
-      color: ${inkedWith(ink.slate, 0.76)};
+      color: ${inkedWith(ink.slate, TEXT_ALPHA.tagline)};
     }
 
     .demand {
@@ -178,7 +215,7 @@ const crestCss = (ink, layout) => {
       margin-bottom: 3px;
       font-family: '${PLAIN}';
       font-size: 12px;
-      color: ${inkedWith(ink.slate, 0.62)};
+      color: ${inkedWith(ink.slate, TEXT_ALPHA.demand)};
     }
 
     .thread {
@@ -188,12 +225,12 @@ const crestCss = (ink, layout) => {
       width: ${layout.width - MARGIN * 2}px;
       height: ${THREAD_HEIGHT}px;
       border-radius: ${THREAD_HEIGHT}px;
-      background-image: linear-gradient(90deg, ${ink.leafLit} 0%, ${inkedWith(ink.leaf, 0.5)} 22%, ${inkedWith(ink.band, 0.42)} 48%, ${inkedWith(ink.band, 0.3)} 100%);
+      background-image: linear-gradient(90deg, ${ink.leafLit} 0%, ${inkedWith(ink.leaf, THREAD_ALPHA.leaf)} 22%, ${inkedWith(ink.band, THREAD_ALPHA.band)} 48%, ${inkedWith(ink.band, THREAD_ALPHA.tail)} 100%);
     }
   `
 }
 
-const stageCss = (ink, layout) => {
+const stageCss = (ink: Palette, layout: Layout) => {
   return `
     .target {
       position: absolute;
@@ -201,9 +238,9 @@ const stageCss = (ink, layout) => {
       left: ${layout.applicationsLeft}px;
       width: ${layout.slotWidth}px;
       height: ${layout.slotHeight}px;
-      border: ${TARGET_WIDTH}px dashed ${inkedWith(ink.leafLit, 0.6)};
+      border: ${TARGET_WIDTH}px dashed ${inkedWith(ink.leafLit, BORDER_ALPHA.target)};
       border-radius: ${TARGET_RADIUS}px;
-      background-color: ${inkedWith(ink.band, 0.1)};
+      background-color: ${inkedWith(ink.band, TARGET_FILL_ALPHA)};
     }
 
     .arrow {
@@ -224,12 +261,12 @@ const stageCss = (ink, layout) => {
       font-family: '${CARVE}';
       font-size: 19px;
       letter-spacing: 0.22em;
-      color: ${inkedWith(ink.slate, 0.84)};
+      color: ${inkedWith(ink.slate, TEXT_ALPHA.instruction)};
     }
   `
 }
 
-const styleSheetOf = (ink, layout) => {
+const styleSheetOf = (ink: Palette, layout: Layout) => {
   return [
     paperCss(ink, layout),
     crestCss(ink, layout),
@@ -237,7 +274,12 @@ const styleSheetOf = (ink, layout) => {
   ].join('')
 }
 
-const bodyHtml = ({ ink, demand }) => {
+type BodyHtmlParams = Readonly<{
+  ink: Palette
+  demand: string
+}>
+
+const bodyHtml = ({ ink, demand }: BodyHtmlParams) => {
   return `
     <div class="sheet">
       <div class="wear"></div>
@@ -258,7 +300,21 @@ const bodyHtml = ({ ink, demand }) => {
   `
 }
 
-const platesOf = async ({ stageDir, html, css, layout, fonts }) => {
+type PlatesOfParams = Readonly<{
+  stageDir: string
+  html: string
+  css: string
+  layout: Layout
+  fonts: Awaited<ReturnType<typeof loadFonts>>
+}>
+
+const platesOf = async ({
+  stageDir,
+  html,
+  css,
+  layout,
+  fonts
+}: PlatesOfParams) => {
   return Promise.all(
     PLATES.map(async ({ name, ratio }) => {
       const drawn = await render(html, {
@@ -280,13 +336,12 @@ const platesOf = async ({ stageDir, html, css, layout, fonts }) => {
 }
 
 const drawBackground = async () => {
-  const [config, ink, fonts] = await Promise.all([
-    readConfig(),
+  const [ink, fonts] = await Promise.all([
     loadPalette(resolve),
     loadFonts(resolve)
   ])
 
-  const { dmg, minimumSystemVersion } = config.bundle.macOS
+  const { dmg, minimumSystemVersion } = CONFIG.bundle.macOS
   const layout = layoutOf(dmg)
   const background = path.join(TAURI_DIR, dmg.background)
   const stageDir = await mkdtemp(path.join(tmpdir(), 'multifus-dmg-'))
@@ -301,12 +356,7 @@ const drawBackground = async () => {
     })
 
     await mkdir(path.dirname(background), { recursive: true })
-    await runCommand('tiffutil', [
-      '-cathidpicheck',
-      ...plates,
-      '-out',
-      background
-    ])
+    runCommand('tiffutil', ['-cathidpicheck', ...plates, '-out', background])
   } finally {
     await rm(stageDir, { recursive: true, force: true })
   }

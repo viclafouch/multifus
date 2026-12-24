@@ -36,7 +36,7 @@ export const CharacterShortcutRow = ({
       <ShortcutField
         accelerator={character.shortcut}
         statusLine={statusLine}
-        editLabel={t`Modifier le raccourci de ${nickname}`}
+        editLabel={t({ message: `Modifier le raccourci de ${nickname}` })}
         undo={null}
         editing={{
           isActive: matchIsSameBinding(editing, {

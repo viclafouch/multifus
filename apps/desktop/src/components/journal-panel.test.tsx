@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { JournalEntry } from '@/@types/journal'
 import { journalTime } from '@/helpers/journal'
 import { pending, snapshotOf } from '@/test-doubles'
@@ -14,7 +15,7 @@ vi.mock(import('@/lib/multifus'), () => {
 
 const { JournalPanel } = await import('@/components/journal-panel')
 
-const NOON = Date.UTC(2026, 7, 26, 12, 0, 0)
+const NOON = Date.parse('2026-08-26T12:00:00Z')
 
 const ENTRIES = [
   {
@@ -29,15 +30,14 @@ const ENTRIES = [
   },
   {
     id: 2,
-    at: NOON + 1000,
+    at: Date.parse('2026-08-26T12:00:01Z'),
     event: { kind: 'relaySent', nickname: 'Alpha' }
   }
 ] as const satisfies readonly JournalEntry[]
 
-const LINES = [
-  'Multifus 1.4.2 a démarré sur macOS 15.3, lancé à la main.',
-  'Alpha : message privé relayé sur le téléphone.'
-]
+const STARTED_LINE = 'Multifus 1.4.2 a démarré sur macOS 15.3, lancé à la main.'
+
+const RELAYED_LINE = 'Alpha : message privé relayé sur le téléphone.'
 
 const show = (journal: readonly JournalEntry[]) => {
   render(<JournalPanel snapshot={snapshotOf({ journal })} />)
@@ -52,7 +52,7 @@ describe('the journal', () => {
     show(ENTRIES)
 
     expect(toggle()).not.toBeNull()
-    expect(screen.queryByText(LINES[0])).toBeNull()
+    expect(screen.queryByText(STARTED_LINE)).toBeNull()
   })
 
   it('counts what it has to say, folded', () => {
@@ -67,30 +67,38 @@ describe('the journal', () => {
     expect(screen.getByText('1 entrée')).not.toBeNull()
   })
 
-  it('unfolds the lines and their time when it is opened', () => {
+  it('unfolds the lines and their time when it is opened', async () => {
+    const user = userEvent.setup()
+
     show(ENTRIES)
 
-    fireEvent.click(toggle())
+    await user.click(toggle())
 
-    for (const [rank, entry] of ENTRIES.entries()) {
-      expect(screen.getByText(LINES[rank])).not.toBeNull()
-      expect(screen.getByText(journalTime(entry.at))).not.toBeNull()
+    expect(screen.getByText(STARTED_LINE)).not.toBeNull()
+    expect(screen.getByText(RELAYED_LINE)).not.toBeNull()
+
+    for (const { at } of ENTRIES) {
+      expect(screen.getByText(journalTime(at))).not.toBeNull()
     }
   })
 
-  it('folds back when it is clicked again', () => {
+  it('folds back when it is clicked again', async () => {
+    const user = userEvent.setup()
+
     show(ENTRIES)
 
-    fireEvent.click(toggle())
-    fireEvent.click(screen.getByRole('button', { expanded: true }))
+    await user.click(toggle())
+    await user.click(screen.getByRole('button', { expanded: true }))
 
-    expect(screen.queryByText(LINES[0])).toBeNull()
+    expect(screen.queryByText(STARTED_LINE)).toBeNull()
   })
 
-  it('says it has nothing to report when it is empty', () => {
+  it('says it has nothing to report when it is empty', async () => {
+    const user = userEvent.setup()
+
     show([])
 
-    fireEvent.click(toggle())
+    await user.click(toggle())
 
     expect(screen.getByText('Rien à signaler pour l’instant.')).not.toBeNull()
   })
@@ -111,10 +119,12 @@ describe('the journal', () => {
     ).not.toBeNull()
   })
 
-  it('leads to the journal file', () => {
+  it('leads to the journal file', async () => {
+    const user = userEvent.setup()
+
     show([])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Montrer le fichier du journal' })
     )
 

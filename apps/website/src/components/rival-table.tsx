@@ -129,7 +129,11 @@ export const RivalTable = ({ isPeek = false }: RivalTableProps) => {
     <div className="flex flex-col gap-5">
       {ledger}
       <p id={SURVEY_ANCHOR} className="text-aside text-band">
-        {i18n._(msg`Relevé le ${{ surveyed }}, dans le code de chaque outil.`)}
+        {i18n._(
+          msg({
+            message: `Relevé le ${surveyed}, dans le code de chaque outil.`
+          })
+        )}
       </p>
     </div>
   )

@@ -9,7 +9,7 @@ import { LanguagePicker } from '@/components/language-picker'
 import { ChapterCard } from '@/components/retro/chapter-card'
 import { SceneCredit } from '@/components/retro/scene-credit'
 import { StepFence } from '@/components/retro/step-fence'
-import { PAGE_SCENES } from '@/constants/onboarding'
+import { PAGE_SCENES, WELCOME_PAGE } from '@/constants/onboarding'
 import { pageLabel, pagesOf } from '@/helpers/onboarding'
 import { finishOnboarding, requestAuthorization } from '@/lib/multifus'
 import { StepPage } from '@/screens/onboarding/step-page'
@@ -30,7 +30,7 @@ export const OnboardingGuide = ({
   const [current, setCurrent] = React.useState(0)
 
   const pages = pagesOf(onboarding)
-  const page = pages[current]
+  const page = pages[current] ?? WELCOME_PAGE
   const last = pages.length - 1
   const rank = current + 1
   const count = pages.length
@@ -50,7 +50,9 @@ export const OnboardingGuide = ({
       <ChapterCard
         key={page}
         legend={
-          current === 0 ? 'Multifus' : t`Étape ${current} sur ${stepCount}`
+          current === 0
+            ? 'Multifus'
+            : t({ message: `Étape ${current} sur ${stepCount}` })
         }
         title={pageLabel(page)}
       />

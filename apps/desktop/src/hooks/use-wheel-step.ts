@@ -2,7 +2,7 @@ import React from 'react'
 import type { WheelStep } from '@/@types/wheel'
 import { useWheelWiped } from '@/hooks/use-wheel-wiped'
 import { onWheelAim, onWheelStep, onWheelWipe, wheelStep } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 export const useWheelStep = () => {
   const [step, setStep] = React.useState<WheelStep | null>(null)
@@ -62,7 +62,7 @@ export const useWheelStep = () => {
       }
     }
 
-    subscribe().catch(ignore)
+    forget(subscribe())
 
     return () => {
       isLive = false

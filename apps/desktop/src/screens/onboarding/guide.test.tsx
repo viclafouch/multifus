@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Language } from '@/@types/language'
 import type { Check, Onboarding, Step } from '@/@types/onboarding'
 import type { Character } from '@/@types/roster'
+import type { Snapshot } from '@/@types/snapshot'
 import { LANGUAGES } from '@/constants/language'
 import {
   APPLE_AGENT,
@@ -87,7 +89,7 @@ const show = async ({
   await speak(speaks)
 
   const { OnboardingGuide } = await import('@/screens/onboarding/guide')
-  const run = vi.fn()
+  const run = vi.fn<(action: Promise<Snapshot>) => void>()
 
   render(
     <OnboardingGuide
@@ -105,8 +107,10 @@ const buttonNamed = (label: string | RegExp) => {
   return screen.getByRole('button', { name: label })
 }
 
-const goTo = (label: string) => {
-  fireEvent.click(buttonNamed(new RegExp(`^${label}$`, 'u')))
+const goTo = async (label: string) => {
+  const user = userEvent.setup()
+
+  await user.click(buttonNamed(new RegExp(`^${label}$`, 'u')))
 }
 
 describe('the setup', () => {
@@ -132,7 +136,7 @@ describe('the setup', () => {
   it('numbers a step against the count the welcome page announced', async () => {
     await show()
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(screen.getByText(`Étape 1 sur ${STEP_COUNT}`)).not.toBeNull()
   })
@@ -155,7 +159,7 @@ describe('the setup', () => {
   it('shows what Multifus can do even when the trial has not run', async () => {
     await show()
 
-    goTo('L’essai')
+    await goTo('L’essai')
 
     expect(shownFeatures()).toStrictEqual(FEATURE_NAMES)
   })
@@ -169,9 +173,11 @@ describe('the setup', () => {
   })
 
   it('leads to the authorization, and says where to give it', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    fireEvent.click(buttonNamed(/C’est parti/u))
+    await user.click(buttonNamed(/C’est parti/u))
 
     expect(
       screen.getByText('Laissez Multifus voir vos fenêtres')
@@ -181,9 +187,11 @@ describe('the setup', () => {
   })
 
   it('names the setting macOS uses since 27.3, and the button to take there', async () => {
+    const user = userEvent.setup()
+
     await show({ isOverrideMacos: true })
 
-    fireEvent.click(buttonNamed(/C’est parti/u))
+    await user.click(buttonNamed(/C’est parti/u))
 
     expect(
       screen.getByText('Ignorer les protections du système et des apps')
@@ -193,19 +201,21 @@ describe('the setup', () => {
   })
 
   it('puts the reader on the title of the step you reach', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    fireEvent.click(buttonNamed(/C’est parti/u))
+    await user.click(buttonNamed(/C’est parti/u))
 
-    expect(document.activeElement).toBe(
-      screen.getByRole('heading', { level: 1 })
+    expect(screen.getByRole('heading', { level: 1 }).matches(':focus')).toBe(
+      true
     )
   })
 
   it('says in red that Multifus can do nothing without the authorization', async () => {
     await show()
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     const badge = screen.getByText(
       'Multifus ne voit rien, et ne peut rien faire.'
@@ -222,16 +232,18 @@ describe('the setup', () => {
       })
     })
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(screen.getByText('Multifus voit vos fenêtres.')).not.toBeNull()
   })
 
   it('asks the system for the authorization, and waits for the snapshot', async () => {
+    const user = userEvent.setup()
+
     const run = await show()
 
-    goTo('L’autorisation')
-    fireEvent.click(buttonNamed('Autoriser Multifus'))
+    await goTo('L’autorisation')
+    await user.click(buttonNamed('Autoriser Multifus'))
 
     expect(bridge.requestAuthorization).toHaveBeenCalledWith()
     expect(run).toHaveBeenCalledWith(expect.any(Promise))
@@ -245,7 +257,7 @@ describe('the setup', () => {
       })
     })
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(
       screen.queryByRole('button', { name: 'Autoriser Multifus' })
@@ -253,10 +265,12 @@ describe('the setup', () => {
   })
 
   it('opens the system page without waiting for a snapshot', async () => {
+    const user = userEvent.setup()
+
     const run = await show()
 
-    goTo('Les notifications')
-    fireEvent.click(buttonNamed(/Ouvrir Notifications/u))
+    await goTo('Les notifications')
+    await user.click(buttonNamed(/Ouvrir Notifications/u))
 
     expect(bridge.openSystemPage).toHaveBeenCalledWith('notifications')
     expect(run).not.toHaveBeenCalled()
@@ -265,7 +279,7 @@ describe('the setup', () => {
   it('names the game the way the system names it', async () => {
     await show()
 
-    goTo('Les notifications')
+    await goTo('Les notifications')
 
     expect(screen.getByText('Dofus Retro')).not.toBeNull()
   })
@@ -273,7 +287,7 @@ describe('the setup', () => {
   it('says nothing about what Multifus cannot read', async () => {
     await show()
 
-    goTo('La concentration')
+    await goTo('La concentration')
 
     expect(screen.queryByText(/À vous de voir/u)).toBeNull()
     expect(screen.queryByText(/Ce n’est pas en place/u)).toBeNull()
@@ -296,13 +310,15 @@ describe('the setup', () => {
       })
     })
 
-    goTo('Dans le jeu')
+    await goTo('Dans le jeu')
 
     expect(
       screen.getByText('C’est en place : le jeu a réussi à vous appeler.')
     ).not.toBeNull()
   })
+})
 
+describe('the setup, past the authorization', () => {
   it('says it has read the setting when nothing has made itself heard yet', async () => {
     await show({
       agent: WINDOWS_AGENT,
@@ -312,7 +328,7 @@ describe('the setup', () => {
       })
     })
 
-    goTo('La concentration')
+    await goTo('La concentration')
 
     expect(
       screen.getByText('C’est en place : Multifus a lu le réglage.')
@@ -322,7 +338,7 @@ describe('the setup', () => {
   it('shows the checkbox of the game, and its path', async () => {
     await show()
 
-    goTo('Dans le jeu')
+    await goTo('Dans le jeu')
 
     expect(
       screen.getByText('Cochez « Notifications en arrière-plan »')
@@ -335,7 +351,7 @@ describe('the setup', () => {
   it('waits for a character to come online', async () => {
     await show()
 
-    goTo('L’essai')
+    await goTo('L’essai')
 
     expect(screen.getByText('Aucun personnage connecté')).not.toBeNull()
   })
@@ -348,7 +364,7 @@ describe('the setup', () => {
       ]
     })
 
-    goTo('L’essai')
+    await goTo('L’essai')
 
     expect(screen.getByText('Multifus voit 1 personnage')).not.toBeNull()
     expect(screen.getByText('Alpha')).not.toBeNull()
@@ -360,7 +376,7 @@ describe('the setup', () => {
       characters: [characterOf({ nickname: 'Alpha', online: true })]
     })
 
-    goTo('L’essai')
+    await goTo('L’essai')
 
     expect(screen.getByText('Plus qu’à vous faire appeler.')).not.toBeNull()
     expect(
@@ -372,16 +388,20 @@ describe('the setup', () => {
   })
 
   it('lets you leave without having heard the game', async () => {
+    const user = userEvent.setup()
+
     const run = await show()
 
-    goTo('L’essai')
-    fireEvent.click(buttonNamed('Je verrai plus tard'))
+    await goTo('L’essai')
+    await user.click(buttonNamed('Je verrai plus tard'))
 
     expect(bridge.finishOnboarding).toHaveBeenCalledWith()
     expect(run).toHaveBeenCalledWith(expect.any(Promise))
   })
 
   it('ends on a success when the game has made itself heard', async () => {
+    const user = userEvent.setup()
+
     await show({
       characters: [characterOf({ nickname: 'Alpha', online: true })],
       onboarding: onboardingOf({
@@ -390,7 +410,7 @@ describe('the setup', () => {
       })
     })
 
-    goTo('L’essai')
+    await goTo('L’essai')
 
     expect(screen.getByText('Tout est en place')).not.toBeNull()
     expect(
@@ -399,7 +419,7 @@ describe('the setup', () => {
     expect(screen.getByText('Alpha')).not.toBeNull()
     expect(shownFeatures()).toStrictEqual(FEATURE_NAMES)
 
-    fireEvent.click(buttonNamed('Terminer'))
+    await user.click(buttonNamed('Terminer'))
 
     expect(bridge.finishOnboarding).toHaveBeenCalledWith()
   })
@@ -407,7 +427,7 @@ describe('the setup', () => {
   it('makes you state what Multifus cannot read', async () => {
     await show()
 
-    goTo('Les notifications')
+    await goTo('Les notifications')
 
     expect(buttonNamed(/^C’est fait$/u)).not.toBeNull()
     expect(screen.queryByRole('button', { name: /^Continuer$/u })).toBeNull()
@@ -416,16 +436,18 @@ describe('the setup', () => {
   it('states nothing where Multifus reads by itself', async () => {
     await show()
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(buttonNamed(/^Continuer$/u)).not.toBeNull()
     expect(screen.queryByRole('button', { name: /^C’est fait$/u })).toBeNull()
   })
 
   it('goes through from one end to the other', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    fireEvent.click(buttonNamed('Passer'))
+    await user.click(buttonNamed('Passer'))
 
     expect(bridge.finishOnboarding).toHaveBeenCalledWith()
   })
@@ -433,7 +455,7 @@ describe('the setup', () => {
   it('speaks of the notifications, and not of the windows, on Windows', async () => {
     await show({ agent: WINDOWS_AGENT })
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(
       screen.getByText('Laissez Multifus lire les notifications')
@@ -446,23 +468,27 @@ describe('the setup', () => {
 
 describe('the screenshot of the game', () => {
   it('stays behind a button, for whoever asks for it', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    goTo('Dans le jeu')
+    await goTo('Dans le jeu')
 
     expect(screen.queryByRole('img')).toBeNull()
 
-    fireEvent.click(buttonNamed('Voir l’image'))
+    await user.click(buttonNamed('Voir l’image'))
 
     expect(screen.getByRole('img')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Fermer' })).not.toBeNull()
   })
 
   it.each(LANGUAGES)('is the one taken in %s', async (language) => {
+    const user = userEvent.setup()
+
     await show({ language })
 
-    goTo('Dans le jeu')
-    fireEvent.click(buttonNamed('Voir l’image'))
+    await goTo('Dans le jeu')
+    await user.click(buttonNamed('Voir l’image'))
 
     expect(screen.getByRole('img').getAttribute('src')).toContain(
       `dofus-options-general.${language}`
@@ -474,7 +500,7 @@ describe('the words of Windows', () => {
   it('names the switch Windows 11 shows, on the page it hides it under', async () => {
     await show({ agent: WINDOWS_AGENT })
 
-    goTo('La concentration')
+    await goTo('La concentration')
 
     expect(screen.getByText('Coupez « Ne pas déranger »')).not.toBeNull()
     expect(screen.getByText('Système')).not.toBeNull()
@@ -484,7 +510,7 @@ describe('the words of Windows', () => {
   it('names the screen Windows 10 shows, which is one of its own', async () => {
     await show({ agent: WINDOWS_AGENT, isWindowsTen: true })
 
-    goTo('La concentration')
+    await goTo('La concentration')
 
     expect(
       screen.getByText('Coupez « Assistant de concentration »')
@@ -495,7 +521,7 @@ describe('the words of Windows', () => {
   it('names the privacy screen the way Windows 11 writes it', async () => {
     await show({ agent: WINDOWS_AGENT })
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(screen.getByText('Confidentialité et sécurité')).not.toBeNull()
   })
@@ -503,7 +529,7 @@ describe('the words of Windows', () => {
   it('writes the privacy screen in the case Windows 11 gives it in English', async () => {
     await show({ agent: WINDOWS_AGENT, speaks: 'en' })
 
-    goTo('Permission')
+    await goTo('Permission')
 
     expect(screen.getByText('Privacy & security')).not.toBeNull()
   })
@@ -511,7 +537,7 @@ describe('the words of Windows', () => {
   it('points at the switch of the page, since Windows lists no desktop app', async () => {
     await show({ agent: WINDOWS_AGENT })
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(
       screen.getByText(/allumez l’accès des applications à vos notifications/u)
@@ -522,7 +548,7 @@ describe('the words of Windows', () => {
   it('names the game the way Windows lists it', async () => {
     await show({ agent: WINDOWS_AGENT })
 
-    goTo('Les notifications')
+    await goTo('Les notifications')
 
     expect(screen.getByText(/Trouvez « DOFUS Retro »/u)).not.toBeNull()
   })
@@ -530,7 +556,7 @@ describe('the words of Windows', () => {
   it('names the notification screen the way Windows 10 writes it', async () => {
     await show({ agent: WINDOWS_AGENT, isWindowsTen: true })
 
-    goTo('Les notifications')
+    await goTo('Les notifications')
 
     expect(screen.getByText('Actions et notifications')).not.toBeNull()
   })
@@ -538,7 +564,7 @@ describe('the words of Windows', () => {
   it('keeps the shorter privacy name of Windows 10', async () => {
     await show({ agent: WINDOWS_AGENT, isWindowsTen: true })
 
-    goTo('L’autorisation')
+    await goTo('L’autorisation')
 
     expect(screen.getByText('Confidentialité')).not.toBeNull()
   })

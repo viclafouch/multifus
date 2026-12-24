@@ -1,4 +1,4 @@
-import { useKeyLabels } from '@/components/key-labels-provider'
+import { useKeyLabels } from '@/components/key-labels-context'
 import { keyLabel } from '@/helpers/accelerator'
 
 type KeyCapProps = Readonly<{

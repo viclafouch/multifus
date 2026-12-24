@@ -1,8 +1,8 @@
 import { inkedWith, RETRO_FONTS } from '@multifus/retro/draw'
-import { HOST } from '@/constants/host'
 import { INK } from '@/constants/ink'
 import { OG_HEIGHT, OG_WIDTH } from '@/constants/og'
 import { INDEPENDENCE, PAGE_NAMES, PAGE_PROMISES } from '@/constants/wording'
+import { HOST } from '@/env'
 import type { PathParams } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import {
@@ -24,6 +24,10 @@ const GAME = 'DOFUS RETRO'
 const SYSTEMS = 'MACOS · WINDOWS'
 
 const SITE_DOMAIN = new URL(HOST).host.replace(/^www\./u, '')
+
+const FRAME_ALPHA = 0.22
+
+const INDEPENDENCE_ALPHA = 0.82
 
 const legendOf = (color: string) => {
   return {
@@ -91,7 +95,7 @@ export const OgCard = ({ page, language, decor, logo }: OgCardProps) => {
           bottom: 22,
           left: 22,
           borderRadius: 16,
-          border: `1px solid ${inkedWith(INK.band, 0.22)}`
+          border: `1px solid ${inkedWith(INK.band, FRAME_ALPHA)}`
         }}
       />
       <div
@@ -174,7 +178,7 @@ export const OgCard = ({ page, language, decor, logo }: OgCardProps) => {
             style={{
               display: 'flex',
               fontSize: 19,
-              color: inkedWith(INK.khaki, 0.82),
+              color: inkedWith(INK.khaki, INDEPENDENCE_ALPHA),
               textShadow: LIMELIGHT
             }}
           >

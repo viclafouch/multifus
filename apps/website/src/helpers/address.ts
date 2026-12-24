@@ -1,6 +1,5 @@
-import { HOST } from '@/constants/host'
-import type { PathParams } from '@/helpers/page'
-import { ogPathOf, pathOf } from '@/helpers/page'
+import { HOST } from '@/env'
+import { type PathParams, ogPathOf, pathOf } from '@/helpers/page'
 
 export const addressOf = ({ page, language }: PathParams) => {
   return `${HOST}${pathOf({ page, language })}`

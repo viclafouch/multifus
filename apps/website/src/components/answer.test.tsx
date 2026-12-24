@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup } from '@testing-library/react'
 import type { AskLine } from '@/@types/ask'
 import type { Language } from '@/@types/language'
 import { Answer } from '@/components/answer'
@@ -38,10 +37,6 @@ const show = (line: AskLine, language: Language) => {
 }
 
 describe('an answer', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it('has lines that carry a value, on more than one page', () => {
     expect(CARRYING_A_VALUE.length).toBeGreaterThan(0)
   })
@@ -55,8 +50,6 @@ describe('an answer', () => {
         for (const value of valuesOf(line)) {
           expect(container.textContent).toContain(value)
         }
-
-        cleanup()
       }
     }
   )

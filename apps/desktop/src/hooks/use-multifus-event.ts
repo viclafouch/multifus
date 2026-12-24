@@ -1,6 +1,6 @@
 import React from 'react'
 import type { UnlistenFn } from '@tauri-apps/api/event'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 type Listen<Payload> = (
   handle: (payload: Payload) => void
@@ -18,14 +18,14 @@ export const useMultifusEvent = <Payload>(
       told(payload)
     })
 
-    return () => {
-      subscription
-        .then((unlisten) => {
-          unlisten()
+    const unsubscribe = async () => {
+      const unlisten = await subscription
 
-          return null
-        })
-        .catch(ignore)
+      unlisten()
+    }
+
+    return () => {
+      forget(unsubscribe())
     }
   }, [])
 }

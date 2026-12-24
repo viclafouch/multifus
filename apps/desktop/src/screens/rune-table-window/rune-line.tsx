@@ -1,7 +1,6 @@
 import { i18n } from '@lingui/core'
 import { t } from '@lingui/core/macro'
-import type { RuneWeights } from '@multifus/runes'
-import { formatWeight } from '@multifus/runes'
+import { type RuneWeights, formatWeight } from '@multifus/runes'
 
 type RuneLineProps = Readonly<{
   stat: string

@@ -8,7 +8,8 @@ import {
   waitFor,
   within
 } from '@testing-library/react'
-import type { Character } from '@/@types/roster'
+import userEvent from '@testing-library/user-event'
+import type { Character, Portrait } from '@/@types/roster'
 import { CLASS_PORTRAITS } from '@/constants/classes'
 import { CLASS_LABELS, COLOR_LABELS } from '@/constants/roster'
 import { colorHolders } from '@/helpers/colors'
@@ -16,6 +17,7 @@ import {
   APPLE_AGENT,
   WINDOWS_AGENT,
   characterOf,
+  decorOf,
   speakFrench
 } from '@/test-doubles'
 
@@ -43,9 +45,9 @@ const open = async ({
 
   const handlers = {
     handleSetGender: vi.fn<(gender: Character['gender']) => void>(),
-    handleSetClass: vi.fn(),
+    handleSetClass: vi.fn<(characterClass: Character['class']) => void>(),
     handleSetColor: vi.fn<(color: Character['color']) => void>(),
-    handleSetPortrait: vi.fn()
+    handleSetPortrait: vi.fn<(portrait: Portrait) => void>()
   }
 
   const Harness = () => {
@@ -81,8 +83,10 @@ const open = async ({
   return handlers
 }
 
-const pickClass = (label: string) => {
-  fireEvent.click(
+const pickClass = async (label: string) => {
+  const user = userEvent.setup()
+
+  await user.click(
     screen.getByRole('button', {
       name: `Marquer Alpha comme ${label}`
     })
@@ -107,12 +111,14 @@ const colorButton = (label: string) => {
   })
 }
 
-const pickColor = (label: string) => {
-  fireEvent.click(colorButton(label))
+const pickColor = async (label: string) => {
+  const user = userEvent.setup()
+
+  await user.click(colorButton(label))
 }
 
 const swatchOf = (button: HTMLElement) => {
-  return button.querySelector('.swatch')
+  return decorOf('.swatch', button).at(0)
 }
 
 const readout = () => {
@@ -145,17 +151,19 @@ describe('the color, in the dialog', () => {
   it('sets the chosen color', async () => {
     const handlers = await open()
 
-    pickColor('Turquoise')
+    await pickColor('Turquoise')
 
     expect(handlers.handleSetColor).toHaveBeenCalledWith('turquoise')
   })
 
   it('removes the color already set', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open({
       character: characterOf({ color: 'turquoise' })
     })
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Retirer la couleur de Alpha'
       })
@@ -167,9 +175,9 @@ describe('the color, in the dialog', () => {
   it('stays open, so the color is seen being set', async () => {
     await open()
 
-    pickColor('Rose')
+    await pickColor('Rose')
 
-    expect(screen.queryByRole('dialog')).not.toBeNull()
+    expect(screen.getByRole('dialog')).not.toBeNull()
   })
 
   it('marks the character color, and only it', async () => {
@@ -204,6 +212,8 @@ describe('the color, in the dialog', () => {
   })
 
   it('says who already wears a color, without refusing it', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open({
       roster: [characterOf({ nickname: 'Bravo', color: 'sky' })]
     })
@@ -211,7 +221,7 @@ describe('the color, in the dialog', () => {
       name: 'Marquer Alpha en Ciel, déjà pris par Bravo'
     })
 
-    fireEvent.click(taken)
+    await user.click(taken)
 
     expect(handlers.handleSetColor).toHaveBeenCalledWith('sky')
   })
@@ -245,14 +255,16 @@ describe('the color, what the dialog says about it', () => {
   })
 
   it('names the hovered color, then gives the floor back to the character one', async () => {
+    const user = userEvent.setup()
+
     await open({ character: characterOf({ color: 'turquoise' }) })
     const sky = colorButton('Ciel')
 
-    fireEvent.pointerEnter(sky)
+    await user.hover(sky)
 
     expect(readout()).toBe('Ciel')
 
-    fireEvent.pointerLeave(sky)
+    await user.unhover(sky)
 
     expect(readout()).toBe('Turquoise')
   })
@@ -271,9 +283,11 @@ describe('the color, what the dialog says about it', () => {
   })
 
   it('says who already wears the hovered color', async () => {
+    const user = userEvent.setup()
+
     await open({ roster: [characterOf({ nickname: 'Bravo', color: 'sky' })] })
 
-    fireEvent.pointerEnter(
+    await user.hover(
       screen.getByRole('button', {
         name: 'Marquer Alpha en Ciel, déjà pris par Bravo'
       })
@@ -301,19 +315,21 @@ describe('the color, what the dialog says about it', () => {
   })
 
   it('marks the hovered swatch, and gives it back on leaving', async () => {
+    const user = userEvent.setup()
+
     await open()
     const sky = colorButton('Ciel')
 
     expect(swatchOf(sky)?.hasAttribute('data-hovered')).toBe(false)
 
-    fireEvent.pointerEnter(sky)
+    await user.hover(sky)
 
     expect(swatchOf(sky)?.hasAttribute('data-hovered')).toBe(true)
     expect(swatchOf(colorButton('Rose'))?.hasAttribute('data-hovered')).toBe(
       false
     )
 
-    fireEvent.pointerLeave(sky)
+    await user.unhover(sky)
 
     expect(swatchOf(sky)?.hasAttribute('data-hovered')).toBe(false)
   })
@@ -333,21 +349,21 @@ describe('the color, what the dialog says about it', () => {
   it('carries the character rim at the top of the dialog', async () => {
     await open({ character: characterOf({ color: 'violet' }) })
 
-    expect(document.querySelector('.stripe')?.classList).toContain(
-      'tint-violet'
-    )
+    expect(decorOf('.stripe')[0]?.classList).toContain('tint-violet')
   })
 
   it('carries no rim for a character without a color', async () => {
     await open()
 
-    expect(document.querySelector('.stripe')).toBeNull()
+    expect(decorOf('.stripe')).toHaveLength(0)
   })
 
   it('says there is no color when hovering the removal', async () => {
+    const user = userEvent.setup()
+
     await open({ character: characterOf({ color: 'turquoise' }) })
 
-    fireEvent.pointerEnter(
+    await user.hover(
       screen.getByRole('button', {
         name: 'Retirer la couleur de Alpha'
       })
@@ -382,6 +398,7 @@ describe('the class dialog, on opening', () => {
 
   it('carries the character nickname', async () => {
     await open()
+
     expect(within(screen.getByRole('dialog')).getByText('Alpha')).not.toBeNull()
   })
 })
@@ -392,10 +409,11 @@ describe('the class dialog, when the gender is already known', () => {
   it('sets the class and leaves, without asking anything more', async () => {
     const handlers = await open({ character: known })
 
-    pickClass('Crâ')
+    await pickClass('Crâ')
 
     expect(handlers.handleSetClass).toHaveBeenCalledWith('cra')
     expect(handlers.handleSetPortrait).not.toHaveBeenCalled()
+
     await closed()
   })
 
@@ -431,18 +449,22 @@ describe('the class dialog, when the gender is already known', () => {
   })
 
   it('changes the gender without closing, the class is still to be chosen', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open({ character: known })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Homme' }))
+    await user.click(screen.getByRole('button', { name: 'Homme' }))
 
     expect(handlers.handleSetGender).toHaveBeenCalledWith('male')
     expect(screen.getByRole('dialog')).not.toBeNull()
   })
 
   it('removes the gender when the character one is clicked again', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open({ character: known })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Femme' }))
+    await user.click(screen.getByRole('button', { name: 'Femme' }))
 
     expect(handlers.handleSetGender).toHaveBeenCalledWith(null)
   })
@@ -452,7 +474,7 @@ describe('the class dialog, when the gender is still missing', () => {
   it('asks male or female before setting the class', async () => {
     const handlers = await open()
 
-    pickClass('Iop')
+    await pickClass('Iop')
 
     expect(handlers.handleSetClass).not.toHaveBeenCalled()
     expect(handlers.handleSetPortrait).not.toHaveBeenCalled()
@@ -462,17 +484,19 @@ describe('the class dialog, when the gender is still missing', () => {
   it('shows both portraits of the asked class', async () => {
     await open()
 
-    pickClass('Iop')
+    await pickClass('Iop')
 
     expect(portraitOf('Iop homme')).toBe(CLASS_PORTRAITS.iop.male)
     expect(portraitOf('Iop femme')).toBe(CLASS_PORTRAITS.iop.female)
   })
 
   it('sets the class and the gender in one move, and leaves', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open()
 
-    pickClass('Iop')
-    fireEvent.click(
+    await pickClass('Iop')
+    await user.click(
       screen.getByRole('button', {
         name: 'Iop femme'
       })
@@ -483,13 +507,14 @@ describe('the class dialog, when the gender is still missing', () => {
       gender: 'female'
     })
     expect(handlers.handleSetClass).not.toHaveBeenCalled()
+
     await closed()
   })
 
   it('puts the twelve classes out of sight while the question is asked', async () => {
     await open()
 
-    pickClass('Iop')
+    await pickClass('Iop')
 
     expect(
       screen.queryByRole('button', {
@@ -499,10 +524,12 @@ describe('the class dialog, when the gender is still missing', () => {
   })
 
   it('goes back to the classes without having set anything', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open()
 
-    pickClass('Iop')
-    fireEvent.click(screen.getByRole('button', { name: 'Changer de classe' }))
+    await pickClass('Iop')
+    await user.click(screen.getByRole('button', { name: 'Changer de classe' }))
 
     expect(handlers.handleSetPortrait).not.toHaveBeenCalled()
     expect(handlers.handleSetClass).not.toHaveBeenCalled()
@@ -520,22 +547,27 @@ describe('the class dialog, when the gender is still missing', () => {
   })
 
   it('removes the class without asking the gender', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open()
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Retirer la classe de Alpha'
       })
     )
 
     expect(handlers.handleSetClass).toHaveBeenCalledWith(null)
+
     await closed()
   })
 
   it('sets the gender alone, and leaves the dialog open for the class', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Homme' }))
+    await user.click(screen.getByRole('button', { name: 'Homme' }))
 
     expect(handlers.handleSetGender).toHaveBeenCalledWith('male')
     expect(screen.getByRole('dialog')).not.toBeNull()
@@ -544,32 +576,37 @@ describe('the class dialog, when the gender is still missing', () => {
 
 describe('the class dialog, when it is closed without an answer', () => {
   it('leaves without setting anything', async () => {
+    const user = userEvent.setup()
+
     const handlers = await open()
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Fermer sans rien changer'
       })
     )
 
     await closed()
+
     expect(handlers.handleSetClass).not.toHaveBeenCalled()
     expect(handlers.handleSetPortrait).not.toHaveBeenCalled()
     expect(handlers.handleSetGender).not.toHaveBeenCalled()
   })
 
   it('forgets the asked question, and reopens on the classes', async () => {
+    const user = userEvent.setup()
+
     await open()
 
-    pickClass('Iop')
-    fireEvent.click(
+    await pickClass('Iop')
+    await user.click(
       screen.getByRole('button', {
         name: 'Fermer sans rien changer'
       })
     )
     await closed()
 
-    fireEvent.click(screen.getByRole('button', { name: REOPEN }))
+    await user.click(screen.getByRole('button', { name: REOPEN }))
 
     expect(
       screen.getByRole('button', {

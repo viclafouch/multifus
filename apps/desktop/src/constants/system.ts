@@ -3,12 +3,20 @@ import { platform, version } from '@tauri-apps/plugin-os'
 const FIRST_WINDOWS_ELEVEN_BUILD = 22_000
 
 const windowsBuild = () => {
-  const [, , build] = version().split('.')
-
-  return Number(build)
+  return Number(version().split('.').at(2))
 }
 
-const matchesMacosFrom = (major: number, minor: number) => {
+type MacosVersion = Readonly<{
+  major: number
+  minor: number
+}>
+
+const FIRST_MACOS_WITH_PROTECTION_OVERRIDE = {
+  major: 27,
+  minor: 3
+} as const satisfies MacosVersion
+
+const matchesMacosFrom = ({ major, minor }: MacosVersion) => {
   const [currentMajor = 0, currentMinor = 0] = version().split('.').map(Number)
 
   return (
@@ -17,7 +25,9 @@ const matchesMacosFrom = (major: number, minor: number) => {
   )
 }
 
-export const HAS_PROTECTION_OVERRIDE = matchesMacosFrom(27, 3)
+export const HAS_PROTECTION_OVERRIDE = matchesMacosFrom(
+  FIRST_MACOS_WITH_PROTECTION_OVERRIDE
+)
 
 export const IS_WINDOWS_ELEVEN =
   platform() === 'windows' && windowsBuild() >= FIRST_WINDOWS_ELEVEN_BUILD

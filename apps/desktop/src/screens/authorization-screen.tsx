@@ -23,12 +23,18 @@ const hintLine = () => {
   if (HAS_PROTECTION_OVERRIDE) {
     const fullAccess = quoted(words.fullAccess)
 
-    return t`Dans ${settings}, cliquez sur +, choisissez Multifus, puis ${fullAccess}. Revenez ensuite : cet écran disparaîtra tout seul.`
+    return t({
+      message: `Dans ${settings}, cliquez sur +, choisissez Multifus, puis ${fullAccess}. Revenez ensuite : cet écran disparaîtra tout seul.`
+    })
   }
 
   return IS_APPLE
-    ? t`Votre Mac n’accorde jamais cette autorisation dans la seconde. Cochez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
-    : t`Autorisez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
+    ? t({
+        message: `Votre Mac n’accorde jamais cette autorisation dans la seconde. Cochez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
+      })
+    : t({
+        message: `Autorisez Multifus dans ${settings}, puis revenez : cet écran disparaîtra tout seul.`
+      })
 }
 
 export const AuthorizationScreen = ({ run }: AuthorizationScreenProps) => {
@@ -41,7 +47,9 @@ export const AuthorizationScreen = ({ run }: AuthorizationScreenProps) => {
         title={t`Multifus attend votre autorisation`}
         body={
           IS_APPLE
-            ? t`Sans l’autorisation ${accessibility}, Multifus ne peut pas lire le pseudo dans le titre de vos fenêtres Dofus Retro, les mettre devant vous, ni entendre le jeu vous appeler.`
+            ? t({
+                message: `Sans l’autorisation ${accessibility}, Multifus ne peut pas lire le pseudo dans le titre de vos fenêtres Dofus Retro, les mettre devant vous, ni entendre le jeu vous appeler.`
+              })
             : t`Sans l’accès aux notifications, Multifus ne peut pas entendre le jeu vous appeler, ni mettre la bonne fenêtre Dofus Retro devant vous.`
         }
         hint={hintLine()}

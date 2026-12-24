@@ -21,13 +21,21 @@ export const RETRO_FONTS = {
   }
 } as const satisfies Record<string, RetroFont>
 
+const HEX_CHANNEL = /[\da-f]{2}/giu
+
+const HEXADECIMAL = 16
+
 export const inkedWith = (color: string, alpha: number) => {
-  const channels = [1, 3, 5].map((at) => {
-    return Number.parseInt(color.slice(at, at + 2), 16)
+  const channels = [...color.matchAll(HEX_CHANNEL)].map(([channel]) => {
+    return Number.parseInt(channel, HEXADECIMAL)
   })
 
   return `rgb(${channels.join(' ')} / ${alpha})`
 }
+
+const THREAD_LEAF_ALPHA = 0.38
+
+const LIMELIGHT_ALPHA = 0.6
 
 type ThreadInk = Readonly<{
   leaf: string
@@ -35,12 +43,12 @@ type ThreadInk = Readonly<{
 }>
 
 export const threadOf = (ink: ThreadInk) => {
-  return `linear-gradient(90deg, ${ink.leafLit} 0%, ${inkedWith(ink.leaf, 0.38)} 38%, transparent 100%)`
+  return `linear-gradient(90deg, ${ink.leafLit} 0%, ${inkedWith(ink.leaf, THREAD_LEAF_ALPHA)} 38%, transparent 100%)`
 }
 
 export const limelightOf = (iron: string) => {
   return [
-    `0 2px 0 ${inkedWith(iron, 0.6)}`,
+    `0 2px 0 ${inkedWith(iron, LIMELIGHT_ALPHA)}`,
     '0 1px 4px rgb(0 0 0 / 0.95)',
     '0 4px 22px rgb(0 0 0 / 0.8)'
   ].join(', ')
@@ -48,13 +56,17 @@ export const limelightOf = (iron: string) => {
 
 const RETRO_SHEET = '@multifus/retro/styles/retro.css'
 
-const HEX_DECLARATION = /--([a-z-]+):\s*(#[\da-f]{6})\b/gu
+const HEX_DECLARATION = /--(?<name>[a-z-]+):\s*(?<hex>#[\da-f]{6})\b/gu
 
 const paletteOf = (sheet: string) => {
   const declared = new Map<string, string>()
 
   for (const found of sheet.matchAll(HEX_DECLARATION)) {
-    declared.set(found[1], found[2])
+    const { name, hex } = found.groups ?? {}
+
+    if (name !== undefined && hex !== undefined) {
+      declared.set(name, hex)
+    }
   }
 
   const hexOf = (name: string) => {
@@ -77,6 +89,8 @@ const paletteOf = (sheet: string) => {
     leafLit: hexOf('leaf-lit')
   }
 }
+
+export type Palette = ReturnType<typeof paletteOf>
 
 export const loadPalette = async (resolve: (specifier: string) => string) => {
   return paletteOf(await readFile(resolve(RETRO_SHEET), 'utf8'))

@@ -1,5 +1,4 @@
-import type { MessageDescriptor, Messages } from '@lingui/core'
-import { i18n } from '@lingui/core'
+import { type MessageDescriptor, type Messages, i18n } from '@lingui/core'
 import type { Language } from '@/@types/language'
 
 export type Phrase = Readonly<Omit<MessageDescriptor, 'values'>>

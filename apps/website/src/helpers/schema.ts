@@ -14,7 +14,6 @@ import type {
 import type { AskId } from '@/@types/ask'
 import type { Language } from '@/@types/language'
 import type { FeatureId, PageId } from '@/@types/page'
-import { HOST } from '@/constants/host'
 import { LANGUAGES } from '@/constants/languages'
 import { LOOP_FORMAT, LOOPS } from '@/constants/loops'
 import { OG_HEIGHT, OG_IMAGE, OG_WIDTH } from '@/constants/og'
@@ -36,6 +35,7 @@ import {
   PAGE_PROMISES,
   SOFTWARE_CATEGORY
 } from '@/constants/wording'
+import { HOST } from '@/env'
 import { addressOf, ogAddressOf } from '@/helpers/address'
 import type { PathParams } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'

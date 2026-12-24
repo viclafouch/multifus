@@ -5,8 +5,10 @@ import type { Binding } from '@/@types/shortcuts'
 import { PanelHeader } from '@/components/layout/panel-header'
 import { IS_APPLE } from '@/constants/keyboard'
 import { characterShortcutStatusLine } from '@/helpers/wording'
-import type { CharacterShortcutActions } from '@/screens/shortcuts/character-shortcut-row'
-import { CharacterShortcutRow } from '@/screens/shortcuts/character-shortcut-row'
+import {
+  type CharacterShortcutActions,
+  CharacterShortcutRow
+} from '@/screens/shortcuts/character-shortcut-row'
 
 type CharactersPanelProps = Readonly<{
   characters: readonly Character[]

@@ -1,5 +1,4 @@
-import type { MapName } from '@/constants/world'
-import { CLEARING, MAP_SCENES } from '@/constants/world'
+import { type MapName, CLEARING, MAP_SCENES } from '@/constants/world'
 
 type WorldSceneProps = Readonly<{
   map: MapName

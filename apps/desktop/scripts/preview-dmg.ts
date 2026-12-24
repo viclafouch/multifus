@@ -1,3 +1,4 @@
+import type { Buffer } from 'node:buffer'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -5,7 +6,8 @@ import path from 'node:path'
 import process from 'node:process'
 import { render } from 'takumi-js'
 import { loadFonts, RETRO_FONTS } from '@multifus/retro/draw'
-import { readConfig, runCommand, TAURI_DIR } from './tauri.mjs'
+import CONFIG from '../src-tauri/tauri.conf.json' with { type: 'json' }
+import { runCommand, TAURI_DIR } from './tauri.ts'
 
 const { resolve } = createRequire(import.meta.url)
 
@@ -32,11 +34,20 @@ const SQUIRCLE_RADIUS = Math.round(FINDER_ICON_SIZE * SQUIRCLE_SHARE)
 
 const SQUARE_RADIUS = 0
 
-const pngUrl = (bytes) => {
+const pngUrl = (bytes: Buffer) => {
   return `data:image/png;base64,${bytes.toString('base64')}`
 }
 
-const iconHtml = ({ icon, label, position, cornerRadius }) => {
+type Position = typeof CONFIG.bundle.macOS.dmg.appPosition
+
+type IconHtmlParams = Readonly<{
+  icon: Buffer
+  label: string
+  position: Position
+  cornerRadius: number
+}>
+
+const iconHtml = ({ icon, label, position, cornerRadius }: IconHtmlParams) => {
   return `
     <div style="position:absolute;top:${position.y - FINDER_ICON_SIZE / 2}px;left:${position.x - LABEL_WIDTH / 2}px;display:flex;flex-direction:column;align-items:center;width:${LABEL_WIDTH}px">
       <img src="${pngUrl(icon)}" width="${FINDER_ICON_SIZE}" height="${FINDER_ICON_SIZE}" style="display:flex;border-radius:${cornerRadius}px" />
@@ -45,26 +56,23 @@ const iconHtml = ({ icon, label, position, cornerRadius }) => {
   `
 }
 
-const pngBytesOf = async ({ stageDir, source, size }) => {
+type PngBytesOfParams = Readonly<{
+  stageDir: string
+  source: string
+  size?: number
+}>
+
+const pngBytesOf = async ({ stageDir, source, size }: PngBytesOfParams) => {
   const drawn = path.join(stageDir, `${path.basename(source)}.png`)
   const sizing = size === undefined ? [] : ['-Z', String(size)]
 
-  await runCommand('sips', [
-    '-s',
-    'format',
-    'png',
-    ...sizing,
-    source,
-    '--out',
-    drawn
-  ])
+  runCommand('sips', ['-s', 'format', 'png', ...sizing, source, '--out', drawn])
 
   return readFile(drawn)
 }
 
-const drawPreview = async (stageDir) => {
-  const config = await readConfig()
-  const { dmg } = config.bundle.macOS
+const drawPreview = async (stageDir: string) => {
+  const { dmg } = CONFIG.bundle.macOS
   const { width, height } = dmg.windowSize
 
   const [background, appIcon, applicationsIcon, fonts] = await Promise.all([
@@ -77,7 +85,7 @@ const drawPreview = async (stageDir) => {
   const icons = [
     {
       icon: appIcon,
-      label: config.productName,
+      label: CONFIG.productName,
       position: dmg.appPosition,
       cornerRadius: SQUIRCLE_RADIUS
     },

@@ -18,9 +18,8 @@ export const useDismiss = (
       }
     }
 
-    const handlePointerDown = (event: PointerEvent) => {
+    const handlePointerDown = ({ target }: PointerEvent) => {
       const element = disclosure.current
-      const { target } = event
 
       if (
         element !== null &&

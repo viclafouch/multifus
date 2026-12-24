@@ -23,7 +23,7 @@ export const RivalPeek = () => {
           />
         }
       >
-        {i18n._(msg`Voir les ${{ rows }} lignes du comparatif`)}
+        {i18n._(msg({ message: `Voir les ${rows} lignes du comparatif` }))}
       </Button>
     </div>
   )

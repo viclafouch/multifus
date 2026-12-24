@@ -1,7 +1,9 @@
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
 import { cn } from '@multifus/retro'
 
-export const Tick = ({ className, ...props }: SwitchPrimitive.Root.Props) => {
+type TickProps = SwitchPrimitive.Root.Props
+
+export const Tick = ({ className, ...props }: TickProps) => {
   return (
     <SwitchPrimitive.Root
       data-slot="tick"

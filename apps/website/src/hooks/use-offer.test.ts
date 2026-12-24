@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { OFFER_MADE, useOffer } from '@/hooks/use-offer'
 
 const speaks = (spoken: readonly string[]) => {
@@ -8,7 +8,6 @@ const speaks = (spoken: readonly string[]) => {
 
 describe('the offer made once', () => {
   afterEach(() => {
-    cleanup()
     window.localStorage.clear()
   })
 

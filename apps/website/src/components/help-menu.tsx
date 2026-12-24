@@ -5,15 +5,11 @@ import { QuestionIcon } from '@phosphor-icons/react/dist/ssr/Question'
 import { ScalesIcon } from '@phosphor-icons/react/dist/ssr/Scales'
 import { ScrollIcon } from '@phosphor-icons/react/dist/ssr/Scroll'
 import type { PageId } from '@/@types/page'
-import {
-  HINGE_ENTRY,
-  HINGE_NAME,
-  HINGE_PANEL,
-  HingeTab
-} from '@/components/mast-hinge'
+import { HingeTab } from '@/components/mast-hinge'
 import { OutLink } from '@/components/out-link'
 import { PageLink } from '@/components/page-link'
 import { HELP_LINKS } from '@/constants/elsewhere'
+import { HINGE_ENTRY, HINGE_NAME, HINGE_PANEL } from '@/constants/hinge'
 import { HELP_PAGES } from '@/constants/pages'
 import { HELP_TAB, PAGE_NAMES } from '@/constants/wording'
 import { useHinge } from '@/hooks/use-hinge'

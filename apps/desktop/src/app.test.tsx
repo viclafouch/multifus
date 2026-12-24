@@ -1,19 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@lingui/core'
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor
-} from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ScreenName, Snapshot } from '@/@types/snapshot'
 import type { ConfigProblem } from '@/@types/system'
 import { ONBOARDING_ANCHOR } from '@/constants/onboarding'
 import { MAP_NAMES, MAPS } from '@/constants/world'
+import { loadMaps } from '@/lib/maps'
 import { ignore } from '@/lib/utils'
-import { loadMaps } from '@/screens/deferred-map'
 import { characterOf, onboardingOf, pending, snapshotOf } from '@/test-doubles'
 
 type TrayHandler = Parameters<typeof import('@/lib/multifus').onNavigate>[0]
@@ -57,23 +51,30 @@ const open = async (snapshot: Snapshot) => {
     return ignore
   })
 
-  render(<App />)
+  const shown = render(<App />)
 
-  await screen.findByRole('heading', { level: 1 })
+  expect(await screen.findByRole('heading', { level: 1 })).not.toBeNull()
+
   await loadMaps()
+
+  return shown
 }
 
-const goBack = () => {
+const goBack = async () => {
+  const user = userEvent.setup()
+
   const back = screen.queryByRole('button', { name: 'Retour' })
 
   if (back !== null) {
-    fireEvent.click(back)
+    await user.click(back)
   }
 }
 
-const navigateTo = (name: ScreenName) => {
-  goBack()
-  fireEvent.click(screen.getByRole('button', { name: mapName(name) }))
+const navigateTo = async (name: ScreenName) => {
+  const user = userEvent.setup()
+
+  await goBack()
+  await user.click(screen.getByRole('button', { name: mapName(name) }))
 }
 
 const mapName = (name: ScreenName) => {
@@ -140,7 +141,8 @@ describe('the snapshot taken before the first scan', () => {
       heard.handle(snapshotOf())
     })
 
-    await screen.findByRole('heading', { level: 1 })
+    expect(await screen.findByRole('heading', { level: 1 })).not.toBeNull()
+
     await waitFor(() => {
       expect(bridge.windowPainted).toHaveBeenCalledWith()
     })
@@ -161,7 +163,7 @@ describe('the authorization no scan has read yet', () => {
   it('shows the characters rather than asking for the authorization', async () => {
     await open(unread)
 
-    navigateTo('characters')
+    await navigateTo('characters')
 
     expect(screen.queryByText('Multifus attend votre autorisation')).toBeNull()
   })
@@ -216,69 +218,76 @@ describe('the Multifus window', () => {
     expect(screen.getByText('v1.4.2')).not.toBeNull()
   })
 
-  it('leads to each map, and its title says where you are', async () => {
-    await open(snapshotOf())
+  it.each(ARRIVALS)(
+    'leads to the map of $name, and its title says where you are',
+    async ({ name, mark }) => {
+      await open(snapshotOf())
 
-    for (const { name, mark } of ARRIVALS) {
-      navigateTo(name)
+      await navigateTo(name)
 
       expect(screen.getByText(mark, { exact: false })).not.toBeNull()
       expect(currentMap()).toBe(mapName(name))
     }
-  })
+  )
 
   it('puts the reader on the title of the map you reach', async () => {
     await open(snapshotOf())
 
-    navigateTo('settings')
+    await navigateTo('settings')
 
-    expect(document.activeElement).toBe(
-      screen.getByRole('heading', { level: 1 })
+    expect(screen.getByRole('heading', { level: 1 }).matches(':focus')).toBe(
+      true
     )
 
-    goBack()
+    await goBack()
 
-    expect(document.activeElement).toBe(
-      screen.getByRole('heading', { level: 1 })
+    expect(screen.getByRole('heading', { level: 1 }).matches(':focus')).toBe(
+      true
     )
   })
 
   it('closes the rune table preview on Escape, whatever screen is open', async () => {
+    const user = userEvent.setup()
+
     await open(
       snapshotOf({
         runeTable: { ...snapshotOf().runeTable, previewing: true }
       })
     )
 
-    navigateTo('settings')
-    fireEvent.keyDown(window, { key: 'Escape' })
+    await navigateTo('settings')
+    await user.keyboard('{Escape}')
 
     expect(bridge.closeRuneTable).toHaveBeenCalledExactlyOnceWith()
   })
 
   it('leaves Escape alone while no preview is open', async () => {
+    const user = userEvent.setup()
+
     await open(snapshotOf())
 
-    fireEvent.keyDown(window, { key: 'Escape' })
+    await user.keyboard('{Escape}')
 
     expect(bridge.closeRuneTable).not.toHaveBeenCalled()
   })
 
   it('reopens on the screen left behind when Multifus reloads', async () => {
-    await open(snapshotOf())
+    const { unmount } = await open(snapshotOf())
 
-    navigateTo('settings')
-    cleanup()
+    await navigateTo('settings')
+    unmount()
     await open(snapshotOf())
 
     expect(currentMap()).toBe(mapName('settings'))
   })
 
   it('goes back home on Escape', async () => {
+    const user = userEvent.setup()
+
     await open(snapshotOf())
 
-    navigateTo('settings')
-    fireEvent.keyDown(window, { key: 'Escape' })
+    await navigateTo('settings')
+    await user.keyboard('{Escape}')
 
     expect(currentMap()).toBe('Multifus')
   })
@@ -356,7 +365,7 @@ describe('the Multifus window', () => {
     it('leaves the banner home, where nothing of the map hides behind it', async () => {
       await open(denied)
 
-      navigateTo('settings')
+      await navigateTo('settings')
 
       expect(screen.queryByText('Autorisation manquante')).toBeNull()
       expect(screen.getByRole('button', { name: 'Retour' })).not.toBeNull()
@@ -375,7 +384,7 @@ describe('the Multifus window', () => {
     it('asks for the authorization instead of the characters', async () => {
       await open(denied)
 
-      navigateTo('characters')
+      await navigateTo('characters')
 
       expect(
         screen.getByText('Multifus attend votre autorisation')
@@ -386,7 +395,7 @@ describe('the Multifus window', () => {
     it('still lets the other screens be reached', async () => {
       await open(denied)
 
-      navigateTo('settings')
+      await navigateTo('settings')
 
       expect(
         screen.getByText(
@@ -433,6 +442,8 @@ describe('the Multifus window', () => {
     })
 
     it('shows where the set aside file was put', async () => {
+      const user = userEvent.setup()
+
       const problem: ConfigProblem = {
         kind: 'malformed',
         detail: 'expected value',
@@ -446,7 +457,7 @@ describe('the Multifus window', () => {
       ).not.toBeNull()
       expect(screen.getByText('/tmp/multifus.json.bad')).not.toBeNull()
 
-      fireEvent.click(
+      await user.click(
         screen.getByRole('button', { name: 'Montrer le fichier' })
       )
 
@@ -454,11 +465,13 @@ describe('the Multifus window', () => {
     })
 
     it('goes away when you say you understood', async () => {
+      const user = userEvent.setup()
+
       const problem: ConfigProblem = { kind: 'notSaved', detail: 'disk full' }
 
       await open(snapshotOf({ config: { path: '/tmp/c.json', problem } }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'J’ai compris' }))
+      await user.click(screen.getByRole('button', { name: 'J’ai compris' }))
 
       expect(bridge.dismissConfigProblem).toHaveBeenCalledWith()
     })
@@ -468,7 +481,7 @@ describe('the Multifus window', () => {
 
       await open(snapshotOf({ config: { path: '/tmp/c.json', problem } }))
 
-      navigateTo('settings')
+      await navigateTo('settings')
 
       expect(
         screen.getByText('Vos réglages n’ont pas été enregistrés')
@@ -479,7 +492,7 @@ describe('the Multifus window', () => {
   it('carries the journal at the bottom, whatever the screen', async () => {
     await open(snapshotOf())
 
-    navigateTo('settings')
+    await navigateTo('settings')
 
     expect(screen.getByText('Journal')).not.toBeNull()
     expect(screen.getByText('0 entrée')).not.toBeNull()
@@ -500,24 +513,28 @@ describe('the notice about a closed check', () => {
   })
 
   it('leads to the settings, and stays while nothing is fixed', async () => {
+    const user = userEvent.setup()
+
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
 
     await open(snapshotOf({ onboarding: onboardingOf({ hasNotice: true }) }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Régler' }))
+    await user.click(screen.getByRole('button', { name: 'Régler' }))
 
     expect(currentMap()).toBe('Paramètres')
     expect(bridge.dismissCheckNotice).not.toHaveBeenCalled()
     expect(screen.getByText('L’AutoFocus ne peut pas marcher')).not.toBeNull()
     expect(scrolled.mock.contexts).toStrictEqual([
-      document.querySelector(`#${ONBOARDING_ANCHOR}`)
+      expect.objectContaining({ id: ONBOARDING_ANCHOR })
     ])
   })
 
   it('goes away when you say you understood', async () => {
+    const user = userEvent.setup()
+
     await open(snapshotOf({ onboarding: onboardingOf({ hasNotice: true }) }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'J’ai compris' }))
+    await user.click(screen.getByRole('button', { name: 'J’ai compris' }))
 
     expect(bridge.dismissCheckNotice).toHaveBeenCalledWith()
   })

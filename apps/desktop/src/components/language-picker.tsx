@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { LANGUAGES, LANGUAGE_LABELS } from '@/constants/language'
 import { setLanguage } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 type LanguagePickerProps = Readonly<{
   current: Language
@@ -82,7 +82,9 @@ const LanguageConfirm = ({ asked, onGiveUp }: LanguageConfirmProps) => {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t`Passer Multifus en ${name} ?`}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t({ message: `Passer Multifus en ${name} ?` })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {t`Multifus se recharge d’un coup et vous laisse sur l’écran où vous êtes. Vos clients Dofus Retro ne bougent pas.`}
           </AlertDialogDescription>
@@ -91,7 +93,7 @@ const LanguageConfirm = ({ asked, onGiveUp }: LanguageConfirmProps) => {
           <AlertDialogCancel>{t`Annuler`}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
-              setLanguage(asked).catch(ignore)
+              forget(setLanguage(asked))
             }}
           >
             {t`Changer la langue`}

@@ -35,14 +35,14 @@ describe('releasesOf', () => {
   it('takes the day when the heading carries one, and nothing when it does not', () => {
     const [newest, oldest] = releasesOf(CHANGELOG)
 
-    expect(newest.day).toBe('2026-10-05')
-    expect(oldest.day).toBeNull()
+    expect(newest?.day).toBe('2026-10-05')
+    expect(oldest?.day).toBeNull()
   })
 
   it('keeps the sections in their order, with their lines', () => {
     const [newest] = releasesOf(CHANGELOG)
 
-    expect(newest.sections).toStrictEqual([
+    expect(newest?.sections).toStrictEqual([
       {
         title: 'Ajouté',
         lines: ['Une chose neuve.', 'Une autre chose neuve.']
@@ -56,8 +56,8 @@ describe('releasesOf', () => {
       '## [1.2.3] — 2026-11-02\n\n### Ajouté\n\n- Rien.'
     )
 
-    expect(only.version).toBe('1.2.3')
-    expect(only.day).toBe('2026-11-02')
+    expect(only?.version).toBe('1.2.3')
+    expect(only?.day).toBe('2026-11-02')
   })
 
   it('keeps the unreleased notes off the site', () => {

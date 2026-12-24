@@ -1,94 +1,71 @@
 import { defineConfig } from 'oxlint'
 import {
+  createNodeFilesOverride,
   hooks,
   imports,
   jsxA11y,
   react,
+  tanstackStart,
+  testingLibrary,
+  turbo,
   typescript,
   vitest
 } from '@viclafouch/oxc-config'
 
-const TEST_PLUGINS = [
-  ...typescript.plugins,
-  ...react.plugins,
-  ...hooks.plugins,
-  ...jsxA11y.plugins,
-  ...imports.plugins,
-  ...vitest.plugins
+const FILES_RUN_BY_NODE = [
+  '.claude/skills/*/scripts/**',
+  'apps/*/scripts/**',
+  'apps/website/vite.config.ts',
+  'apps/website/src/@types/{language,media,page,system}.ts',
+  'apps/website/src/constants/{ink,languages,og,pages,site}.ts',
+  'apps/website/src/helpers/{page,release}.ts'
 ]
 
+const TESTS_THAT_READ_THE_RUST_SOURCE = [
+  'apps/desktop/src/{dmg,webview}.test.ts',
+  'apps/desktop/src/constants/{onboarding,runes,world}.test.ts',
+  'apps/desktop/src/lib/multifus.test.ts'
+]
+
+const FILES_OUTSIDE_SOURCE_ALIAS = [
+  ...FILES_RUN_BY_NODE,
+  ...TESTS_THAT_READ_THE_RUST_SOURCE,
+  'packages/*/src/**'
+]
+
+const PUBLISHED_COLOR_COEFFICIENTS = ['**/*-matrices.fixture.ts']
+
 export default defineConfig({
-  extends: [typescript, react, hooks, jsxA11y, imports],
-  ignorePatterns: [
-    '**/node_modules/**',
-    '**/dist/**',
-    '**/.turbo/**',
-    'apps/website/.output/**',
-    'apps/website/src/routeTree.gen.ts',
-    'apps/desktop/src-tauri/**',
-    'apps/*/scripts/*.cjs',
-    'apps/*/scripts/*.mjs',
-    '.claude/skills/**'
+  extends: [
+    typescript,
+    react,
+    hooks,
+    jsxA11y,
+    tanstackStart,
+    turbo,
+    vitest,
+    testingLibrary,
+    imports
   ],
-  options: {
-    typeAware: true,
-    typeCheck: true
-  },
+  ignorePatterns: [
+    'apps/website/src/routeTree.gen.ts',
+    'apps/desktop/src-tauri/**'
+  ],
   rules: {
-    'unicorn/number-literal-case': 'off'
+    'viclafouch/app-folders': 'off'
   },
   overrides: [
+    createNodeFilesOverride(FILES_RUN_BY_NODE),
     {
-      files: [
-        'apps/desktop/src/**/*.test.ts',
-        'apps/desktop/src/**/*.test.tsx',
-        'apps/website/src/**/*.test.ts',
-        'apps/website/src/**/*.test.tsx',
-        'packages/runes/src/**/*.test.ts'
-      ],
-      plugins: TEST_PLUGINS,
+      files: FILES_OUTSIDE_SOURCE_ALIAS,
       rules: {
-        ...vitest.rules,
-        'vitest/consistent-test-filename': [
-          'error',
-          { pattern: String.raw`.*\.test\.tsx?$` }
-        ]
+        'import/no-relative-parent-imports': 'off'
       }
     },
     {
-      files: [
-        'apps/desktop/src/boot.test.tsx',
-        'apps/desktop/src/icon.test.ts',
-        'apps/desktop/src/lib/character-marks.test.ts',
-        'apps/desktop/src/lib/multifus.test.ts',
-        'apps/desktop/src/test-doubles.ts'
-      ],
+      files: PUBLISHED_COLOR_COEFFICIENTS,
       rules: {
-        'typescript/prefer-readonly-parameter-types': 'off'
-      }
-    },
-    {
-      files: ['apps/desktop/src/components/ui/**', 'packages/retro/src/cn.ts'],
-      rules: {
-        'typescript/prefer-readonly-parameter-types': 'off',
-        'react/function-component-definition': 'off',
-        'no-restricted-imports': 'off'
-      }
-    },
-    {
-      files: [
-        'apps/desktop/src/app.tsx',
-        'apps/desktop/src/boot.tsx',
-        'apps/desktop/src/components/**',
-        'apps/desktop/src/hooks/**',
-        'apps/desktop/src/screens/**',
-        'apps/desktop/src/lib/character-marks.ts',
-        'apps/desktop/src/lib/drag.ts',
-        'apps/website/src/**',
-        'packages/retro/src/components/**'
-      ],
-      rules: {
-        'typescript/prefer-readonly-parameter-types': 'off'
+        'no-magic-numbers': 'off'
       }
     }
   ]

@@ -2,7 +2,6 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { Button } from '@multifus/retro'
-import type { PageScreenProps } from '@/@types/screen'
 import { AuthorWord } from '@/components/author-word'
 import { Band } from '@/components/band'
 import { BandTitle } from '@/components/band-title'
@@ -39,7 +38,7 @@ const COMPARISON_TITLE = msg`Multifus face aux autres`
 
 const COMPARISON_LEAD = msg`Dracoon, Focus Retro, Dosoft, Retro Toolbox, ROrganizer : chaque case est relevée dans le code de l’outil, pas sur sa page d’accueil.`
 
-export const HomeScreen = (_props: PageScreenProps) => {
+export const HomeScreen = () => {
   const { i18n } = useLingui()
   const isCarriedIn = useLoopCarriedIn()
 

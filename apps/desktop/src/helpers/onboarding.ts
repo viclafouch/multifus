@@ -8,8 +8,12 @@ import type {
   SystemPage
 } from '@/@types/onboarding'
 import { IS_APPLE } from '@/constants/keyboard'
-import type { Shot } from '@/constants/onboarding'
-import { PAGE_SHOTS, SYSTEM_PAGES, WELCOME_PAGE } from '@/constants/onboarding'
+import {
+  type Shot,
+  PAGE_SHOTS,
+  SYSTEM_PAGES,
+  WELCOME_PAGE
+} from '@/constants/onboarding'
 import { HAS_PROTECTION_OVERRIDE, IS_WINDOWS_ELEVEN } from '@/constants/system'
 import { quoted, systemWords } from '@/helpers/wording'
 

@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react'
 import type { BannerStep } from '@/@types/walk'
 import { CLASS_PORTRAITS } from '@/constants/classes'
 import { ignore } from '@/lib/utils'
-import { pending } from '@/test-doubles'
+import { decorOf, pending } from '@/test-doubles'
 
 const rust = {
   stepped: null as ((step: BannerStep) => void) | null
@@ -55,7 +55,10 @@ const step = (next: BannerStep) => {
 }
 
 const portrait = () => {
-  return document.querySelector('img')?.getAttribute('src') ?? null
+  return (
+    screen.queryByRole('presentation', { hidden: true })?.getAttribute('src') ??
+    null
+  )
 }
 
 describe('the banner', () => {
@@ -113,7 +116,7 @@ describe('the banner', () => {
       })
     )
 
-    expect(document.querySelector('.stripe')?.classList).toContain('tint-sky')
+    expect(decorOf('.stripe')[0]?.classList).toContain('tint-sky')
   })
 
   it('carries no rim for a character without a color', async () => {
@@ -128,7 +131,7 @@ describe('the banner', () => {
       })
     )
 
-    expect(document.querySelector('.stripe')).toBeNull()
+    expect(decorOf('.stripe')).toHaveLength(0)
   })
 
   it('carries the class head of the character', async () => {

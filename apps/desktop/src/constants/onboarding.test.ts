@@ -4,6 +4,8 @@ import VIEW_SOURCE from '../../src-tauri/src/app/view.rs?raw'
 
 const STEP_BLOCK = /pub enum Step \{(?<variants>[^}]+)\}/u
 
+const STEP_COUNT = 5
+
 const RUST_STEPS = (STEP_BLOCK.exec(VIEW_SOURCE)?.groups?.variants ?? '')
   .split(',')
   .map((variant) => {
@@ -18,7 +20,7 @@ const RUST_STEPS = (STEP_BLOCK.exec(VIEW_SOURCE)?.groups?.variants ?? '')
 
 describe('the steps of the onboarding', () => {
   it('are the ones Rust names, in the same order, the welcome page first', () => {
-    expect(RUST_STEPS).toHaveLength(5)
+    expect(RUST_STEPS).toHaveLength(STEP_COUNT)
     expect(Object.keys(SYSTEM_PAGES)).toStrictEqual(['welcome', ...RUST_STEPS])
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { UpdateStatus } from '@/@types/system'
 
 const bridge = {
@@ -65,33 +66,39 @@ describe('the About screen', () => {
     expect(screen.getByText(CONFIG_PATH)).not.toBeNull()
   })
 
-  it('opens the settings folder', () => {
+  it('opens the settings folder', async () => {
+    const user = userEvent.setup()
+
     bridge.revealConfig.mockResolvedValue(null)
     show()
 
-    fireEvent.click(buttonNamed('Montrer le fichier des réglages'))
+    await user.click(buttonNamed('Montrer le fichier des réglages'))
 
     expect(bridge.revealConfig).toHaveBeenCalledWith()
   })
 
   describe('the project', () => {
-    it('leads to the source code and to the place where a bug is told', () => {
+    it('leads to the source code and to the place where a bug is told', async () => {
+      const user = userEvent.setup()
+
       bridge.openAboutLink.mockResolvedValue(null)
       show()
 
-      fireEvent.click(buttonNamed('Aller voir'))
-      fireEvent.click(buttonNamed('Aller le dire'))
+      await user.click(buttonNamed('Aller voir'))
+      await user.click(buttonNamed('Aller le dire'))
 
       expect(bridge.openAboutLink).toHaveBeenCalledWith('source')
       expect(bridge.openAboutLink).toHaveBeenCalledWith('issues')
     })
 
-    it('reads what Ankama tolerates and the legal notice on the site', () => {
+    it('reads what Ankama tolerates and the legal notice on the site', async () => {
+      const user = userEvent.setup()
+
       bridge.openAboutLink.mockResolvedValue(null)
       show()
 
-      fireEvent.click(buttonNamed('Lire les deux messages'))
-      fireEvent.click(buttonNamed('Lire les mentions'))
+      await user.click(buttonNamed('Lire les deux messages'))
+      await user.click(buttonNamed('Lire les mentions'))
 
       expect(bridge.openAboutLink).toHaveBeenCalledWith('ankama')
       expect(bridge.openAboutLink).toHaveBeenCalledWith('legal')
@@ -110,10 +117,12 @@ describe('the About screen', () => {
   })
 
   describe('the update', () => {
-    it('goes and sees if there is one, on request', () => {
+    it('goes and sees if there is one, on request', async () => {
+      const user = userEvent.setup()
+
       show({ update: { kind: 'upToDate' } })
 
-      fireEvent.click(buttonNamed('Vérifier'))
+      await user.click(buttonNamed('Vérifier'))
 
       expect(bridge.checkUpdate).toHaveBeenCalledWith()
       expect(bridge.openAboutLink).not.toHaveBeenCalled()
@@ -132,7 +141,9 @@ describe('the About screen', () => {
       expect(buttonNamed('Vérifier').getAttribute('aria-busy')).toBe('true')
     })
 
-    it('leads to the download page of the version it found', () => {
+    it('leads to the download page of the version it found', async () => {
+      const user = userEvent.setup()
+
       bridge.openAboutLink.mockResolvedValue(null)
       show({ update: { kind: 'available', version: '1.5.0' } })
 
@@ -142,30 +153,34 @@ describe('the About screen', () => {
         )
       ).not.toBeNull()
 
-      fireEvent.click(buttonNamed('Télécharger'))
+      await user.click(buttonNamed('Télécharger'))
 
       expect(bridge.openAboutLink).toHaveBeenCalledWith('download')
       expect(bridge.checkUpdate).not.toHaveBeenCalled()
     })
 
-    it('says why the check did not go through, and lets it be tried again', () => {
+    it('says why the check did not go through, and lets it be tried again', async () => {
+      const user = userEvent.setup()
+
       show({ update: { kind: 'failed', detail: 'réseau injoignable' } })
 
       expect(
         screen.getByText('La vérification a échoué : réseau injoignable')
       ).not.toBeNull()
 
-      fireEvent.click(buttonNamed('Vérifier'))
+      await user.click(buttonNamed('Vérifier'))
 
       expect(bridge.checkUpdate).toHaveBeenCalledWith()
     })
   })
 
   describe('resetting everything', () => {
-    it('asks for a confirmation before touching anything', () => {
+    it('asks for a confirmation before touching anything', async () => {
+      const user = userEvent.setup()
+
       show()
 
-      fireEvent.click(buttonNamed('Tout réinitialiser'))
+      await user.click(buttonNamed('Tout réinitialiser'))
 
       expect(screen.getByText('Tout remettre à neuf ?')).not.toBeNull()
       expect(
@@ -190,24 +205,30 @@ describe('the About screen', () => {
     })
 
     it('clears nothing when it is cancelled', async () => {
+      const user = userEvent.setup()
+
       show()
 
-      fireEvent.click(buttonNamed('Tout réinitialiser'))
-      fireEvent.click(buttonNamed('Annuler'))
+      await user.click(buttonNamed('Tout réinitialiser'))
+      await user.click(buttonNamed('Annuler'))
 
       await waitFor(() => {
         expect(screen.queryByText('Tout remettre à neuf ?')).toBeNull()
       })
+
       expect(bridge.reset).not.toHaveBeenCalled()
     })
 
     it('asks Rust to clear everything when it is confirmed', async () => {
+      const user = userEvent.setup()
+
       show()
 
-      fireEvent.click(buttonNamed('Tout réinitialiser'))
-      fireEvent.click(buttonNamed('Réinitialiser'))
+      await user.click(buttonNamed('Tout réinitialiser'))
+      await user.click(buttonNamed('Réinitialiser'))
 
       expect(bridge.reset).toHaveBeenCalledWith()
+
       await waitFor(() => {
         expect(screen.queryByText('Tout remettre à neuf ?')).toBeNull()
       })

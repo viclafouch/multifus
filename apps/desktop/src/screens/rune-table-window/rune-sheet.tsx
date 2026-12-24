@@ -25,6 +25,7 @@ export const RuneSheet = ({ drag, look, onClose, ref }: RuneSheetProps) => {
     <div
       {...drag}
       ref={ref}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `fieldset` brings its own min-width, the table of the runes must render as a plain box
       role="group"
       aria-label={title}
       className="rune-sheet"

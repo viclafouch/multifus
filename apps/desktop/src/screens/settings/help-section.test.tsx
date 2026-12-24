@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { Snapshot } from '@/@types/snapshot'
 import { pending, speakFrench } from '@/test-doubles'
 
 const bridge = {
@@ -14,7 +16,7 @@ const show = async () => {
   await speakFrench()
 
   const { HelpSection } = await import('@/screens/settings/help-section')
-  const run = vi.fn()
+  const run = vi.fn<(action: Promise<Snapshot>) => void>()
 
   render(<HelpSection run={run} />)
 
@@ -32,9 +34,11 @@ describe('the panel of the doubt, under the settings', () => {
   })
 
   it('starts the setup again, and waits for the snapshot', async () => {
+    const user = userEvent.setup()
+
     const { run } = await show()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Revoir' }))
+    await user.click(screen.getByRole('button', { name: 'Revoir' }))
 
     expect(bridge.restartOnboarding).toHaveBeenCalledWith()
     expect(run).toHaveBeenCalledWith(expect.any(Promise))

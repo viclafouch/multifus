@@ -38,8 +38,8 @@ describe('the tint of the pages', () => {
 
   it.each(TINTED)('lets %s read the tint of its page', (utility) => {
     const declaration = SITE.split(`@utility ${utility} {`)[1]
+    const body = declaration?.split('\n@utility')[0]
 
-    expect(declaration).toBeDefined()
-    expect(declaration.split('\n@utility')[0]).toContain('var(--tint)')
+    expect(body).toContain('var(--tint)')
   })
 })

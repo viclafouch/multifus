@@ -33,7 +33,9 @@ const FIRST_TITLE = msg`Et après ?`
 
 const FIRST_LEAD = msg`Multifus s’ouvre et vous guide. Il vous montre les cases à cocher, dans votre ordinateur et dans Dofus. Deux minutes, une seule fois.`
 
-export const DownloadScreen = ({ page }: PageScreenProps) => {
+type DownloadScreenProps = PageScreenProps
+
+export const DownloadScreen = ({ page }: DownloadScreenProps) => {
   const { i18n } = useLingui()
   const { kin } = PAGES[page]
   const { shown, hasPicked, pick } = usePickedSystem()

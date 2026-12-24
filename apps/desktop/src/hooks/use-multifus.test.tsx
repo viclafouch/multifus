@@ -8,7 +8,7 @@ type Heard = ((snapshot: Snapshot) => void) | null
 const bridge = vi.hoisted(() => {
   return {
     heard: null as Heard,
-    unlisten: vi.fn(),
+    unlisten: vi.fn<() => void>(),
     open: null as (() => void) | null,
     first: null as Heard
   }

@@ -6,9 +6,11 @@ import { ignore } from '@/lib/utils'
 class SwitchableMediaQueryList extends EventTarget implements MediaQueryList {
   matches = false
   onchange = null
+  readonly media: string
 
-  constructor(readonly media: string) {
+  constructor(media: string) {
     super()
+    this.media = media
   }
 
   addListener = ignore

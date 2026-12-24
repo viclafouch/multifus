@@ -1,14 +1,16 @@
 import { Slider as SliderPrimitive } from '@base-ui/react/slider'
 import { cn } from '@multifus/retro'
 
-function Slider({
+type SliderProps = SliderPrimitive.Root.Props
+
+const Slider = ({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
   ...props
-}: SliderPrimitive.Root.Props) {
+}: SliderProps) => {
   const selectedValues = Array.isArray(value) ? value : null
   const initialValues = Array.isArray(defaultValue) ? defaultValue : null
   const thumbValues = selectedValues ?? initialValues ?? [min, max]

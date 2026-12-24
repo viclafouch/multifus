@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Language } from '@/@types/language'
 import { LanguageOffer } from '@/components/language-offer'
 import { LANGUAGES, SOURCE_LANGUAGE } from '@/constants/languages'
@@ -22,10 +23,6 @@ const show = (offered: Language, onHide = () => {}) => {
 }
 
 describe('the language offer', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it('writes in French when it is French that it offers', () => {
     show('fr')
 
@@ -52,23 +49,27 @@ describe('the language offer', () => {
   })
 
   it.each(LANGUAGES)('gives the %s to the screen reader', (offered) => {
-    const { container } = show(offered)
+    show(offered)
 
-    expect(container.querySelector('aside')?.getAttribute('lang')).toBe(offered)
+    expect(screen.getByRole('complementary').getAttribute('lang')).toBe(offered)
   })
 
   it('lets itself be found in the delivered HTML', () => {
-    const { container } = show('en')
+    show('en')
 
-    expect(container.querySelector('[data-offer]')).not.toBeNull()
+    expect(screen.getByRole('complementary').hasAttribute('data-offer')).toBe(
+      true
+    )
   })
 
-  it('hides itself on request', () => {
-    const onHide = vi.fn()
+  it('hides itself on request', async () => {
+    const user = userEvent.setup()
+
+    const onHide = vi.fn<() => void>()
 
     show('fr', onHide)
 
-    fireEvent.click(screen.getByRole('button', { name: CLOSE_IN_FRENCH }))
+    await user.click(screen.getByRole('button', { name: CLOSE_IN_FRENCH }))
 
     expect(onHide).toHaveBeenCalledTimes(1)
   })

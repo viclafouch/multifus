@@ -28,7 +28,9 @@ const CHECK_LEAD = msg`Une case qui vous paraît fausse se corrige ici :`
 
 const CHECK_NAME = msg`Le dépôt de Multifus sur GitHub`
 
-export const ComparisonScreen = ({ page }: PageScreenProps) => {
+type ComparisonScreenProps = PageScreenProps
+
+export const ComparisonScreen = ({ page }: ComparisonScreenProps) => {
   const { i18n } = useLingui()
   const { kin } = PAGES[page]
 

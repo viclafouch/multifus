@@ -7,6 +7,11 @@ import { moved } from '@/helpers/array'
 import { arrange, matchIsArranged, nicknamesOf } from '@/helpers/cycle'
 import { reorder } from '@/lib/multifus'
 
+type DragEnd = Readonly<{
+  canceled: DragEndEvent['canceled']
+  operation: Pick<DragEndEvent['operation'], 'source'>
+}>
+
 type UseCycleOrderParams = {
   readonly characters: readonly Character[]
   readonly run: (action: Promise<Snapshot>) => void
@@ -33,7 +38,7 @@ export const useCycleOrder = ({ characters, run }: UseCycleOrderParams) => {
       setIsDragging(true)
       setOrder(nicknamesOf(rows))
     },
-    handleDragEnd: ({ operation, canceled }: DragEndEvent) => {
+    handleDragEnd: ({ operation, canceled }: DragEnd) => {
       setIsDragging(false)
 
       const { source } = operation

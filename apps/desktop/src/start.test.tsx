@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { MapName } from '@/constants/world'
-import { CLEARING } from '@/constants/world'
+import { type MapName, CLEARING } from '@/constants/world'
 import { start } from './start'
 
-type Maps = Awaited<
-  ReturnType<(typeof import('@/screens/deferred-map'))['loadMaps']>
->
+type Maps = Awaited<ReturnType<(typeof import('@/lib/maps'))['loadMaps']>>
 
 const lastSeenMap = vi.hoisted(() => {
   return vi.fn<() => MapName>()
@@ -33,12 +30,12 @@ vi.mock(import('@/lib/map-memory'), () => {
   }
 })
 
-vi.mock(import('@/screens/deferred-map'), () => {
+vi.mock(import('@/lib/maps'), () => {
   return {
     loadMaps: () => {
       return new Promise<Maps>((resolve, reject) => {
         entry.finishLoading = () => {
-          import('@/screens/current-map').then(resolve, reject)
+          resolve(import('@/screens/current-map'))
         }
         entry.failLoading = () => {
           reject(new Error('chunk missing'))

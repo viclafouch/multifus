@@ -1,24 +1,11 @@
 import React from 'react'
+import { loadMaps, mapsInMemory } from '@/lib/maps'
+import type { CurrentMap as LoadedMap } from '@/screens/current-map'
 
-type Maps = typeof import('@/screens/current-map')
+type DeferredMapProps = React.ComponentProps<typeof LoadedMap>
 
-let loadedMaps: Maps | null = null
-let loadingMaps: Promise<Maps> | null = null
-
-export const loadMaps = () => {
-  loadingMaps ??= import('@/screens/current-map').then((maps) => {
-    loadedMaps = maps
-
-    return maps
-  })
-
-  return loadingMaps
-}
-
-export const DeferredMap = (
-  props: React.ComponentProps<Maps['CurrentMap']>
-) => {
-  const { CurrentMap } = loadedMaps ?? React.use(loadMaps())
+export const DeferredMap = (props: DeferredMapProps) => {
+  const { CurrentMap } = mapsInMemory() ?? React.use(loadMaps())
 
   return <CurrentMap {...props} />
 }

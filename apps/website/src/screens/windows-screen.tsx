@@ -34,7 +34,9 @@ const KEYS_TITLE = msg`Une touche, un personnage`
 
 const KEYS_LEAD = msg`F1 sur votre premier Enutrof, F2 sur le second. Sur Windows, une touche de fonction se pose seule.`
 
-export const WindowsScreen = ({ page }: PageScreenProps) => {
+type WindowsScreenProps = PageScreenProps
+
+export const WindowsScreen = ({ page }: WindowsScreenProps) => {
   const { i18n } = useLingui()
 
   return (

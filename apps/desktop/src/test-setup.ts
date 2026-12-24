@@ -1,5 +1,4 @@
 import { afterEach, vi } from 'vitest'
-import { cleanup } from '@testing-library/react'
 import type { SystemInternals } from '@/@types/system'
 import { SOURCE_LANGUAGE, speak } from '@/lib/i18n'
 import { ignore } from '@/lib/utils'
@@ -38,9 +37,11 @@ globalThis.ResizeObserver = SilentResizeObserver
 class StillMediaQueryList extends EventTarget implements MediaQueryList {
   matches = false
   onchange = null
+  readonly media: string
 
-  constructor(readonly media: string) {
+  constructor(media: string) {
     super()
+    this.media = media
   }
 
   addListener = ignore
@@ -89,7 +90,6 @@ Element.prototype.releasePointerCapture = function releasePointerCapture(
 }
 
 afterEach(() => {
-  cleanup()
   vi.restoreAllMocks()
   window.sessionStorage.clear()
   vi.unstubAllGlobals()

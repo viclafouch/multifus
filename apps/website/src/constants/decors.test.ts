@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAGE_DECORS } from '@/constants/decors'
 
-const WIDEST_UPRIGHT_SHARE = 3 / 4
+const WIDEST_UPRIGHT_SHARE = 0.75
 
 const UPRIGHT_DECORS = [...new Set(Object.values(PAGE_DECORS))].filter(
   (decor) => {

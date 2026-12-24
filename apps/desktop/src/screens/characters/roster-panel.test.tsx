@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Character, Gender } from '@/@types/roster'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { characterOf } from '@/test-doubles'
+import { characterOf, decorOf, itemAt } from '@/test-doubles'
 
 const bridge = {
   removeCharacter: vi.fn(),
@@ -79,10 +80,12 @@ describe('the roster of the characters', () => {
     expect(ranks).toStrictEqual(['01', '·', '02', '·'])
   })
 
-  it('excludes the character whose switch is moved', () => {
+  it('excludes the character whose switch is moved', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha' })])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('switch', {
         name: 'Alpha dans le défilement et l’AutoFocus'
       })
@@ -91,14 +94,16 @@ describe('the roster of the characters', () => {
     expect(bridge.toggleExcluded).toHaveBeenCalledWith('Alpha')
   })
 
-  it('leaves the switch of an offline character out of reach', () => {
+  it('leaves the switch of an offline character out of reach', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha', online: false })])
 
     const toggle = screen.getByRole('switch', {
       name: 'Alpha dans le défilement et l’AutoFocus'
     })
 
-    fireEvent.click(toggle)
+    await user.click(toggle)
 
     expect(toggle.getAttribute('aria-disabled')).toBe('true')
     expect(bridge.toggleExcluded).not.toHaveBeenCalled()
@@ -118,10 +123,12 @@ describe('the roster of the characters', () => {
     ).not.toBeNull()
   })
 
-  it('removes from the roster without asking anything', () => {
+  it('removes from the roster without asking anything', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Bravo', online: false })])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Retirer Bravo du roster' })
     )
 
@@ -148,40 +155,48 @@ describe('the roster of the characters', () => {
     expect(toggleOf('female').getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('excludes a whole gender still in the cycle', () => {
+  it('excludes a whole gender still in the cycle', async () => {
+    const user = userEvent.setup()
+
     show([
       characterOf({ nickname: 'Alpha' }),
       characterOf({ nickname: 'Bravo', gender: 'female' })
     ])
 
-    fireEvent.click(toggleOf('male'))
+    await user.click(toggleOf('male'))
 
     expect(bridge.setGenderExcluded).toHaveBeenCalledWith('male', true)
   })
 
-  it('brings back a gender that is entirely excluded', () => {
+  it('brings back a gender that is entirely excluded', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha', gender: 'female', excluded: true })])
 
-    fireEvent.click(toggleOf('female'))
+    await user.click(toggleOf('female'))
 
     expect(bridge.setGenderExcluded).toHaveBeenCalledWith('female', false)
   })
 
-  it('leaves the two genders at hand when an online one has no gender', () => {
+  it('leaves the two genders at hand when an online one has no gender', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha', gender: null })])
 
-    fireEvent.click(toggleOf('male'))
+    await user.click(toggleOf('male'))
 
     expect(bridge.setGenderExcluded).toHaveBeenCalledWith('male', false)
   })
 
-  it('does not count an offline one without a gender as a missing one', () => {
+  it('does not count an offline one without a gender as a missing one', async () => {
+    const user = userEvent.setup()
+
     show([
       characterOf({ nickname: 'Alpha' }),
       characterOf({ nickname: 'Bravo', gender: null, online: false })
     ])
 
-    fireEvent.click(toggleOf('male'))
+    await user.click(toggleOf('male'))
 
     expect(bridge.setGenderExcluded).toHaveBeenCalledWith('male', true)
   })
@@ -239,10 +254,12 @@ describe('the roster of the characters', () => {
     ).not.toBeNull()
   })
 
-  it('makes that character the main one', () => {
+  it('makes that character the main one', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha' })])
 
-    fireEvent.click(mainToggleOf('Alpha'))
+    await user.click(mainToggleOf('Alpha'))
 
     expect(bridge.setMain).toHaveBeenCalledWith('Alpha', true)
   })
@@ -255,23 +272,25 @@ describe('the color, in the characters screen', () => {
       characterOf({ nickname: 'Bravo', class: 'iop', color: null })
     ])
 
-    expect(rows()[0].querySelector('.stripe')?.classList).toContain(
+    expect(decorOf('.stripe', itemAt(rows(), 0))[0]?.classList).toContain(
       'tint-turquoise'
     )
-    expect(rows()[1].querySelector('.stripe')).toBeNull()
-    expect(within(rows()[0]).getByText(`Iop · Connecté`)).not.toBeNull()
-    expect(within(rows()[0]).queryByText(/Turquoise/u)).toBeNull()
+    expect(decorOf('.stripe', itemAt(rows(), 1))).toHaveLength(0)
+    expect(within(itemAt(rows(), 0)).getByText(`Iop · Connecté`)).not.toBeNull()
+    expect(within(itemAt(rows(), 0)).queryByText(/Turquoise/u)).toBeNull()
   })
 
-  it('sets the color chosen in the dialog', () => {
+  it('sets the color chosen in the dialog', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha' })])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Changer la classe, le sexe ou la couleur de Alpha'
       })
     )
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Marquer Alpha en Ciel'
       })
@@ -280,13 +299,15 @@ describe('the color, in the characters screen', () => {
     expect(bridge.setColor).toHaveBeenCalledWith('Alpha', 'sky')
   })
 
-  it('shows to each one the colors the others already wear', () => {
+  it('shows to each one the colors the others already wear', async () => {
+    const user = userEvent.setup()
+
     show([
       characterOf({ nickname: 'Alpha', color: null }),
       characterOf({ nickname: 'Bravo', color: 'sky' })
     ])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Changer la classe, le sexe ou la couleur de Alpha'
       })
@@ -301,10 +322,12 @@ describe('the color, in the characters screen', () => {
 })
 
 describe('the main character', () => {
-  it('takes the main back from the one who is main', () => {
+  it('takes the main back from the one who is main', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Alpha', main: true })])
 
-    fireEvent.click(mainToggleOf('Alpha'))
+    await user.click(mainToggleOf('Alpha'))
 
     expect(bridge.setMain).toHaveBeenCalledWith('Alpha', false)
   })
@@ -322,13 +345,15 @@ describe('the main character', () => {
     expect(lit).toStrictEqual(['false', 'true'])
   })
 
-  it('offers the main to an offline one and to an excluded one like to the others', () => {
+  it('offers the main to an offline one and to an excluded one like to the others', async () => {
+    const user = userEvent.setup()
+
     show([
       characterOf({ nickname: 'Alpha', online: false }),
       characterOf({ nickname: 'Bravo', excluded: true, main: true })
     ])
 
-    fireEvent.click(mainToggleOf('Alpha'))
+    await user.click(mainToggleOf('Alpha'))
 
     expect(bridge.setMain).toHaveBeenCalledWith('Alpha', true)
     expect(mainToggleOf('Bravo').getAttribute('aria-pressed')).toBe('true')

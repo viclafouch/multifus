@@ -14,7 +14,7 @@ import { useMultifus } from '@/hooks/use-multifus'
 import { useNoteEditor } from '@/hooks/use-note-editor'
 import { usePointerAway } from '@/hooks/use-pointer-away'
 import { closeNotes, notesTakeKeyboard } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 import { FormatButtons } from '@/screens/notes-window/format-buttons'
 import { NotesFoot } from '@/screens/notes-window/notes-foot'
 
@@ -27,7 +27,7 @@ const handleNotePointerDown = (event: React.PointerEvent) => {
     return
   }
 
-  notesTakeKeyboard().catch(ignore)
+  forget(notesTakeKeyboard())
 }
 
 const handleBarPointerDown = (event: React.PointerEvent) => {
@@ -35,7 +35,7 @@ const handleBarPointerDown = (event: React.PointerEvent) => {
     return
   }
 
-  getCurrentWindow().startDragging().catch(ignore)
+  forget(getCurrentWindow().startDragging())
 }
 
 export const NotesWindow = ({ written }: NotesWindowProps) => {
@@ -45,7 +45,7 @@ export const NotesWindow = ({ written }: NotesWindowProps) => {
 
   const handleClose = () => {
     pointer.leave()
-    closeNotes().catch(ignore)
+    forget(closeNotes())
   }
 
   useEscape(true, handleClose)

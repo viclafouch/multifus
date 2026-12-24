@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { AnkamaSource } from '@/components/ankama-source'
 import { ANKAMA_SOURCE_IDS, ANKAMA_SOURCES } from '@/constants/ankama'
 import { SPEAKERS } from '@/lib/i18n'
@@ -18,10 +18,6 @@ const showEvery = () => {
 }
 
 describe('the two sources side by side', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it('never names two links the same, though both say to open a source', () => {
     showEvery()
 
@@ -41,11 +37,12 @@ describe('the two sources side by side', () => {
     showEvery()
 
     const { href, alt } = ANKAMA_SOURCES[source]
-    const shot = screen.getByAltText(new RegExp(SPEAKERS.fr._(alt), 'u'))
-    const link = shot.closest('a')
+    const link = screen.getByRole('link', {
+      name: new RegExp(SPEAKERS.fr._(alt), 'u')
+    })
 
-    expect(link?.getAttribute('href')).toBe(href)
-    expect(link?.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('href')).toBe(href)
+    expect(link.getAttribute('target')).toBe('_blank')
   })
 
   it.each(ANKAMA_SOURCE_IDS)('puts the words of %s in the alt', (source) => {

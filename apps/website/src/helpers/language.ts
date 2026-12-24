@@ -1,5 +1,5 @@
-import type { Language } from '../@types/language.ts'
-import { LANGUAGES, SOURCE_LANGUAGE } from '../constants/languages.ts'
+import type { Language } from '@/@types/language'
+import { LANGUAGES, SOURCE_LANGUAGE } from '@/constants/languages'
 
 export const languageOf = (pathname: string) => {
   const segment = pathname.split('/')[1]

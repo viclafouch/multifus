@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Loop } from '@/@types/loop'
 import { MAP_LOOPS } from '@/constants/loops'
 import { OPENING_WAIT_MS } from '@/hooks/use-late-opening'
@@ -23,7 +24,13 @@ vi.mock(import('@/lib/motion'), async (importOriginal) => {
 
 const { MapLoop } = await import('@/components/world/map-loop')
 
-const PAST_THE_WAIT_MS = OPENING_WAIT_MS + 100
+const MARGIN_MS = 100
+
+const LOOP_COUNT = 5
+
+const REACHED_SECOND = 6.25
+
+const PAST_THE_WAIT_MS = OPENING_WAIT_MS + MARGIN_MS
 
 const WHEEL = MAP_LOOPS.characters
 
@@ -55,9 +62,11 @@ const loopShown = (caption = WHEEL_CAPTION) => {
 
 describe('the video button', () => {
   it('opens the video again without recording anything more', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Voir la vidéo' }))
+    await user.click(screen.getByRole('button', { name: 'Voir la vidéo' }))
 
     await findLateDialog()
 
@@ -65,12 +74,14 @@ describe('the video button', () => {
     expect(bridge.setLoopSeen).not.toHaveBeenCalled()
   })
 
-  it('stands alone once the video is seen, with no corner and no dialog', async () => {
+  it('stands alone once the video is seen, with no corner and no dialog', () => {
+    vi.useFakeTimers()
     show()
 
-    await new Promise((resolve) => {
-      setTimeout(resolve, PAST_THE_WAIT_MS)
+    act(() => {
+      vi.advanceTimersByTime(PAST_THE_WAIT_MS)
     })
+    vi.useRealTimers()
 
     expect(
       screen.queryByRole('button', { name: 'Voir la vidéo en grand' })
@@ -83,7 +94,7 @@ describe('the video button', () => {
       return loop !== null
     })
 
-    expect(named).toHaveLength(5)
+    expect(named).toHaveLength(LOOP_COUNT)
 
     for (const loop of named) {
       const view = show({ loop })
@@ -97,9 +108,11 @@ describe('the video button', () => {
   })
 
   it('opens the video of its screen, and not another one', async () => {
+    const user = userEvent.setup()
+
     show({ loop: MAP_LOOPS.runeTable })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Voir la vidéo' }))
+    await user.click(screen.getByRole('button', { name: 'Voir la vidéo' }))
 
     await findLateDialog()
 
@@ -134,13 +147,15 @@ describe('the porthole of a first arrival', () => {
   })
 
   it('opens the video in full on the corner, and records it as seen', async () => {
+    const user = userEvent.setup()
+
     const play = vi
       .spyOn(HTMLMediaElement.prototype, 'play')
       .mockResolvedValue()
 
     show({ isSeen: false })
 
-    fireEvent.click(await findLateButton(PEEK))
+    await user.click(await findLateButton(PEEK))
 
     await findLateDialog()
 
@@ -151,6 +166,8 @@ describe('the porthole of a first arrival', () => {
   })
 
   it('hands the big screen the second it had reached', async () => {
+    const user = userEvent.setup()
+
     const play = vi
       .spyOn(HTMLMediaElement.prototype, 'play')
       .mockResolvedValue()
@@ -160,8 +177,8 @@ describe('the porthole of a first arrival', () => {
     const corner = await findLateButton(PEEK)
     const smallFilm = screen.getByLabelText<HTMLVideoElement>(WHEEL_CAPTION)
 
-    smallFilm.currentTime = 6.25
-    fireEvent.click(corner)
+    smallFilm.currentTime = REACHED_SECOND
+    await user.click(corner)
 
     await findLateDialog()
 
@@ -169,15 +186,17 @@ describe('the porthole of a first arrival', () => {
 
     fireEvent.loadedMetadata(wideFilm)
 
-    expect(wideFilm.currentTime).toBe(6.25)
+    expect(wideFilm.currentTime).toBe(REACHED_SECOND)
 
     play.mockRestore()
   })
 
   it('goes away on its cross, leaving the button behind', async () => {
+    const user = userEvent.setup()
+
     show({ isSeen: false, isStill: true })
 
-    fireEvent.click(await findLateButton('Cacher l’aperçu'))
+    await user.click(await findLateButton('Cacher l’aperçu'))
 
     expect(screen.queryByRole('button', { name: PEEK })).toBeNull()
     expect(screen.getByRole('button', { name: 'Voir la vidéo' })).not.toBeNull()

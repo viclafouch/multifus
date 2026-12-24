@@ -35,7 +35,9 @@ const SOFTWARE_TITLE = msg`Ce que le logiciel envoie`
 
 const MARKS_TITLE = msg`Les marques qui ne sont pas les nôtres`
 
-export const LegalScreen = ({ page }: PageScreenProps) => {
+type LegalScreenProps = PageScreenProps
+
+export const LegalScreen = ({ page }: LegalScreenProps) => {
   const { i18n } = useLingui()
 
   return (

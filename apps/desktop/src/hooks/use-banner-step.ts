@@ -1,7 +1,7 @@
 import React from 'react'
 import type { BannerStep } from '@/@types/walk'
 import { bannerStep, onBannerStep } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 export const useBannerStep = () => {
   const [step, setStep] = React.useState<BannerStep | null>(null)
@@ -32,7 +32,7 @@ export const useBannerStep = () => {
       }
     }
 
-    subscribe().catch(ignore)
+    forget(subscribe())
 
     return () => {
       isLive = false

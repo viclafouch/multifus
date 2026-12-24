@@ -56,7 +56,7 @@ export const ActionsPanel = ({
               <ShortcutField
                 accelerator={shortcut.accelerator}
                 statusLine={shortcutStatusLine(shortcut.status)}
-                editLabel={t`Modifier le raccourci ${label}`}
+                editLabel={t({ message: `Modifier le raccourci ${label}` })}
                 undo={undoFor(shortcut)}
                 editing={{
                   isActive: matchIsSameBinding(editing, {

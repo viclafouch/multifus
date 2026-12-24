@@ -16,7 +16,7 @@ type Box = {
 }
 
 const placesOf = (element: HTMLElement) => {
-  return Array.from(element.querySelectorAll<HTMLElement>('[data-place]'))
+  return [...element.querySelectorAll<HTMLElement>('[data-place]')]
 }
 
 const shiftOf = (place: HTMLElement) => {

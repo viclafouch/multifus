@@ -7,8 +7,7 @@ import { ColorSwatch } from '@/components/color-swatch'
 import { Legend } from '@/components/layout/legend'
 import { COLORS, COLOR_TINTS } from '@/constants/colors'
 import { COLOR_LABELS } from '@/constants/roster'
-import type { ColorHolders } from '@/helpers/colors'
-import { holderOf } from '@/helpers/colors'
+import { type ColorHolders, holderOf } from '@/helpers/colors'
 import { colorReadout } from '@/helpers/wording'
 
 const NO_COLOR = 'none'
@@ -69,8 +68,10 @@ export const ColorGrid = ({
                 isBare={false}
                 label={
                   holder === null
-                    ? t`Marquer ${nickname} en ${label}`
-                    : t`Marquer ${nickname} en ${label}, déjà pris par ${holder}`
+                    ? t({ message: `Marquer ${nickname} en ${label}` })
+                    : t({
+                        message: `Marquer ${nickname} en ${label}, déjà pris par ${holder}`
+                      })
                 }
                 onPick={() => {
                   onPickColor(candidate)
@@ -87,7 +88,7 @@ export const ColorGrid = ({
             isNear={near === NO_COLOR}
             isTaken={false}
             isBare
-            label={t`Retirer la couleur de ${nickname}`}
+            label={t({ message: `Retirer la couleur de ${nickname}` })}
             onPick={() => {
               onPickColor(null)
             }}

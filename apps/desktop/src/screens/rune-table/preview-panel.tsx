@@ -14,7 +14,7 @@ import {
   setRuneTableWidth,
   sizeRuneTable
 } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 type PreviewPanelProps = Readonly<{
   runeTable: RuneTableStatus
@@ -49,14 +49,14 @@ export const PreviewPanel = ({ runeTable, run }: PreviewPanelProps) => {
         ) : null}
         <GaugeRow
           label={t`Taille`}
-          reading={t`${size.draft} px`}
+          reading={t({ message: `${size.draft} px` })}
           current={size.draft}
           min={runeTable.narrowest}
           max={runeTable.widest}
           step={runeTable.step}
           onChange={(width) => {
             size.setDraft(width)
-            sizeRuneTable(width).catch(ignore)
+            forget(sizeRuneTable(width))
           }}
           onCommit={(width) => {
             run(setRuneTableWidth(width))
@@ -64,14 +64,14 @@ export const PreviewPanel = ({ runeTable, run }: PreviewPanelProps) => {
         />
         <GaugeRow
           label={t`Transparence`}
-          reading={t`${veil.draft} %`}
+          reading={t({ message: `${veil.draft} %` })}
           current={veil.draft}
           min={0}
           max={runeTable.clearest}
           step={runeTable.veilStep}
           onChange={(transparency) => {
             veil.setDraft(transparency)
-            fadeRuneTable(transparency).catch(ignore)
+            forget(fadeRuneTable(transparency))
           }}
           onCommit={(transparency) => {
             run(setRuneTableTransparency(transparency))

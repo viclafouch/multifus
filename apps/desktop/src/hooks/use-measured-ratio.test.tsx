@@ -6,9 +6,13 @@ import { ignore } from '@/lib/utils'
 
 const WIDTH = 320
 
+const LOW = 640
+
+const HIGH = 1400
+
 const watchers: ResizeObserverCallback[] = []
 
-const disconnect = vi.fn()
+const disconnect = vi.fn<() => void>()
 
 class WatchingResizeObserver implements ResizeObserver {
   constructor(watch: ResizeObserverCallback) {
@@ -32,7 +36,12 @@ const RuneTable = ({ report }: RuneTableProps) => {
   return <div ref={table}>Tableau des runes</div>
 }
 
-const standing = (width: number, height: number) => {
+type StandingParams = Readonly<{
+  width: number
+  height: number
+}>
+
+const standing = ({ width, height }: StandingParams) => {
   return vi
     .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     .mockReturnValue(new DOMRect(0, 0, width, height))
@@ -54,8 +63,8 @@ describe('the shape the table says of itself', () => {
   })
 
   it('returns the height over the width, and not the height alone', () => {
-    const report = vi.fn()
-    const measured = standing(WIDTH, 640)
+    const report = vi.fn<(ratio: number) => void>()
+    const measured = standing({ width: WIDTH, height: LOW })
 
     render(<RuneTable report={report} />)
     measured.mockRestore()
@@ -64,8 +73,8 @@ describe('the shape the table says of itself', () => {
   })
 
   it('keeps quiet about a table nobody has laid yet', () => {
-    const report = vi.fn()
-    const measured = standing(0, 0)
+    const report = vi.fn<(ratio: number) => void>()
+    const measured = standing({ width: 0, height: 0 })
 
     render(<RuneTable report={report} />)
     measured.mockRestore()
@@ -76,25 +85,25 @@ describe('the shape the table says of itself', () => {
   it('measures again the table the gauge has just grown', () => {
     vi.stubGlobal('ResizeObserver', WatchingResizeObserver)
 
-    const report = vi.fn()
-    const narrow = standing(WIDTH, 640)
+    const report = vi.fn<(ratio: number) => void>()
+    const narrow = standing({ width: WIDTH, height: LOW })
 
     render(<RuneTable report={report} />)
     narrow.mockRestore()
 
-    const wide = standing(WIDTH * 2, 1400)
+    const wide = standing({ width: WIDTH * 2, height: HIGH })
 
     resize(new WatchingResizeObserver(ignore))
     wide.mockRestore()
 
-    expect(report).toHaveBeenLastCalledWith(1400 / (WIDTH * 2))
+    expect(report).toHaveBeenLastCalledWith(HIGH / (WIDTH * 2))
   })
 
   it('lets go of the observer on leaving', () => {
     vi.stubGlobal('ResizeObserver', WatchingResizeObserver)
 
-    const measured = standing(WIDTH, 640)
-    const { unmount } = render(<RuneTable report={vi.fn()} />)
+    const measured = standing({ width: WIDTH, height: LOW })
+    const { unmount } = render(<RuneTable report={ignore} />)
 
     unmount()
     measured.mockRestore()
