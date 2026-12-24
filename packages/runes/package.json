@@ -16,6 +16,6 @@
   "devDependencies": {
     "@viclafouch/tsconfig": "^1.0.0",
     "tsrs": "^7.1.0",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   }
 }
