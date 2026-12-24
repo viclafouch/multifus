@@ -2,14 +2,16 @@ packages:
   - apps/*
   - packages/*
 
-minimumReleaseAgeExclude:
-  - '@viclafouch/oxc-config@1.0.0-alpha.28'
+strictPeerDependencies: true
 
 trustPolicy: no-downgrade
 trustPolicyExcludePrune: true
+
 minimumReleaseAgeStrict: true
 minimumReleaseAgeExcludePrune: true
-strictPeerDependencies: true
+minimumReleaseAgeExclude:
+  - '@viclafouch/*'
+  - '@viclafouch/oxc-config@1.0.0-alpha.28'
 
 overrides:
   '@vitejs/plugin-react>oxc-transform-react:peer': '>=0.145'
