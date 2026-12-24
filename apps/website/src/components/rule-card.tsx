@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react'
-import type { Tint } from '@multifus/retro'
-import { cn } from '@multifus/retro'
+import { type Tint, cn } from '@multifus/retro'
 import type { Icon } from '@phosphor-icons/react'
 import { CheckIcon } from '@phosphor-icons/react/dist/ssr/Check'
 import { XIcon } from '@phosphor-icons/react/dist/ssr/X'

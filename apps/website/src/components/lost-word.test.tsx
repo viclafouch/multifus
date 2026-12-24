@@ -1,8 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
-import type { LostLevel } from '@/components/lost-word'
-import { LOST_PROMISE, LOST_TITLE, LostWord } from '@/components/lost-word'
+import {
+  type LostLevel,
+  LOST_PROMISE,
+  LOST_TITLE,
+  LostWord
+} from '@/components/lost-word'
 import { LANGUAGES, SOURCE_LANGUAGE } from '@/constants/languages'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
@@ -16,10 +20,6 @@ const show = (language: Language, level: LostLevel = 1) => {
 }
 
 describe('the word of the lost page', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it.each(LANGUAGES)('says in %s that the page does not exist', (language) => {
     show(language)
 
@@ -39,9 +39,7 @@ describe('the word of the lost page', () => {
   it.each(LANGUAGES)('gives the %s to the screen reader', (language) => {
     const { container } = show(language)
 
-    expect(container.querySelector('[lang]')?.getAttribute('lang')).toBe(
-      language
-    )
+    expect(container.innerHTML).toContain(`<div lang="${language}"`)
   })
 
   it.each(LANGUAGES)(

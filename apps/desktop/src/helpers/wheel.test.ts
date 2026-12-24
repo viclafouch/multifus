@@ -23,6 +23,47 @@ const numbersOf = (path: string) => {
 
 const RING = 100
 
+const INNER = 16
+
+const CLOSING_NUMBERS = 8
+
+const ARC = 'A'
+
+const SUBPATH = 'M'
+
+const occurrencesOf = (path: string, command: string) => {
+  return path.split(command).length - 1
+}
+
+const TEAM_SIZES = [
+  { count: 1 },
+  { count: 2 },
+  { count: 6 },
+  { count: 8 },
+  { count: 12 }
+] as const satisfies readonly Readonly<{ count: number }>[]
+
+const DIAMETERS = [
+  { diameter: 120 },
+  { diameter: 200 },
+  { diameter: 280 },
+  { diameter: 400 },
+  { diameter: 720 }
+] as const satisfies readonly Readonly<{ diameter: number }>[]
+
+const SIXTEEN_NINTHS = [
+  { width: 1280, height: 720 },
+  { width: 1512, height: 850.5 },
+  { width: 1920, height: 1080 },
+  { width: 3840, height: 2160 }
+] as const satisfies readonly Pick<Display, 'width' | 'height'>[]
+
+const READABLE_HEAD = 20
+
+const AIRY_SHARE = 0.9
+
+const WIDESCREEN_RATIO = 1.777_78
+
 describe('headPlace', () => {
   it('puts the first head at noon', () => {
     expect(headPlace({ index: 0, count: 4, ring: RING })).toStrictEqual({
@@ -35,41 +76,41 @@ describe('headPlace', () => {
     const right = headPlace({ index: 1, count: 4, ring: RING })
     const bottom = headPlace({ index: 2, count: 4, ring: RING })
 
-    expect(right.x).toBeCloseTo(100)
+    expect(right.x).toBeCloseTo(RING)
     expect(right.y).toBeCloseTo(0)
-    expect(bottom.y).toBeCloseTo(100)
+    expect(bottom.y).toBeCloseTo(RING)
   })
 
   it('loops the turn through the left', () => {
     const left = headPlace({ index: 3, count: 4, ring: RING })
 
-    expect(left.x).toBeCloseTo(-100)
+    expect(left.x).toBeCloseTo(-RING)
     expect(left.y).toBeCloseTo(0)
   })
 })
 
 describe('slicePath', () => {
   it('draws a whole ring for a single character', () => {
-    const path = slicePath({ index: 0, count: 1, inner: 16 })
+    const path = slicePath({ index: 0, count: 1, inner: INNER })
 
-    expect(path.split('M')).toHaveLength(3)
+    expect(occurrencesOf(path, SUBPATH)).toBe(2)
     expect(numbersOf(path)).toContain(DIAL_RADIUS)
-    expect(numbersOf(path)).toContain(16)
+    expect(numbersOf(path)).toContain(INNER)
   })
 
   it('draws a closed pie slice for each of the others', () => {
-    const path = slicePath({ index: 2, count: 8, inner: 16 })
+    const path = slicePath({ index: 2, count: 8, inner: INNER })
 
     expect(path.startsWith('M ')).toBe(true)
     expect(path.endsWith('Z')).toBe(true)
-    expect(path.split('A')).toHaveLength(3)
+    expect(occurrencesOf(path, ARC)).toBe(2)
   })
 
   it('leaves a slit between two neighboring slices', () => {
-    const first = slicePath({ index: 0, count: 4, inner: 16 })
-    const second = slicePath({ index: 1, count: 4, inner: 16 })
+    const first = slicePath({ index: 0, count: 4, inner: INNER })
+    const second = slicePath({ index: 1, count: 4, inner: INNER })
 
-    const [, endX] = numbersOf(first).slice(-8)
+    const [, endX] = numbersOf(first).slice(-CLOSING_NUMBERS)
     const [startX] = numbersOf(second)
 
     expect(startX).not.toBe(endX)
@@ -77,7 +118,7 @@ describe('slicePath', () => {
 
   it('writes short numbers, without a trail of floating point', () => {
     for (const number of numbersOf(
-      slicePath({ index: 1, count: 3, inner: 16 })
+      slicePath({ index: 1, count: 3, inner: INNER })
     )) {
       expect(String(number)).not.toContain('e-')
     }
@@ -102,8 +143,8 @@ describe('dialShape', () => {
   })
 
   it('keeps the head and its nickname inside their slice', () => {
-    for (const count of [1, 2, 6, 8, 12]) {
-      for (const diameter of [120, 200, 280, 400, 720]) {
+    for (const { count } of TEAM_SIZES) {
+      for (const { diameter } of DIAMETERS) {
         const shape = dialShape({ diameter, deadZone: DEAD_ZONE, count })
         const band = (diameter / 2) * (1 - DEAD_ZONE)
 
@@ -164,10 +205,10 @@ describe('drawnWheel', () => {
   })
 
   it('keeps the example readable on every screen, alone as with eight', () => {
-    for (const width of [1280, 1512, 1920, 3840]) {
+    for (const { width, height } of SIXTEEN_NINTHS) {
       for (const count of [DEMO_FEWEST, DEMO_USUAL, WIDEST_TEAM]) {
         const drawn = drawnWheel({
-          screen: { ...LAPTOP, width, height: (width * 9) / 16 },
+          screen: { ...LAPTOP, width, height },
           size: GAUGE,
           boxWidth: BOX
         })
@@ -177,7 +218,7 @@ describe('drawnWheel', () => {
           count
         })
 
-        expect(shape.head).toBeGreaterThan(20)
+        expect(shape.head).toBeGreaterThan(READABLE_HEAD)
         expect(shape.label).toBeGreaterThanOrEqual(LABEL_SMALLEST)
       }
     }
@@ -190,7 +231,7 @@ describe('drawnWheel', () => {
       boxWidth: BOX
     })
 
-    expect(wide.drawnDiameter).toBeLessThan((BOX / wide.ratio) * 0.9)
+    expect(wide.drawnDiameter).toBeLessThan((BOX / wide.ratio) * AIRY_SHARE)
   })
 
   it('follows the box the plate gives it, once measured', () => {
@@ -214,6 +255,6 @@ describe('drawnWheel', () => {
   it('takes a sixteen ninths while the system has named no screen', () => {
     const drawn = drawnWheel({ screen: null, size: GAUGE, boxWidth: BOX })
 
-    expect(drawn.ratio).toBeCloseTo(16 / 9)
+    expect(drawn.ratio).toBeCloseTo(WIDESCREEN_RATIO)
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import type { WheelStep } from '@/@types/wheel'
-import { pending, wheelSliceOf } from '@/test-doubles'
+import { decorOf, pending, textsOf, wheelSliceOf } from '@/test-doubles'
 
 const bridge = {
   wheelStep: vi.fn(),
@@ -31,9 +31,7 @@ const stepOf = (fields: Partial<WheelStep> = {}): WheelStep => {
 const stopListening = () => {}
 
 const namesOf = () => {
-  return [...document.querySelectorAll('.wheel-name')].map((name) => {
-    return name.textContent
-  })
+  return textsOf('.wheel-name')
 }
 
 const show = async (step: WheelStep) => {
@@ -45,7 +43,7 @@ const show = async (step: WheelStep) => {
   render(<WheelWindow />)
 
   await waitFor(() => {
-    expect(document.querySelector('svg')).not.toBeNull()
+    expect(decorOf('svg')).not.toHaveLength(0)
   })
 }
 
@@ -76,7 +74,7 @@ describe('the wheel', () => {
   it('lights the aimed slice', async () => {
     await show(stepOf({ slices: TEAM, hovered: 1 }))
 
-    const lit = [...document.querySelectorAll('.wheel-slice')].map((slice) => {
+    const lit = decorOf('.wheel-slice').map((slice) => {
       return slice.hasAttribute('data-hovered')
     })
 
@@ -86,7 +84,7 @@ describe('the wheel', () => {
   it('writes nothing at the center while one character is left', async () => {
     await show(stepOf({ slices: TEAM }))
 
-    expect(document.querySelector('p')).toBeNull()
+    expect(screen.queryByText('Personne de connecté')).toBeNull()
   })
 
   it('opens saying so when nobody is online', async () => {

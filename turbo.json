@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "stream",
+  "globalPassThroughEnv": ["CI", "TAURI_DEV_HOST", "TZ"],
   "tasks": {
     "build": {
       "outputs": ["dist/**", ".output/**", ".vercel/**"]
@@ -9,10 +10,19 @@
       "inputs": ["$TURBO_DEFAULT$", "../desktop/CHANGELOG.*.md"],
       "outputs": ["dist/**", ".output/**", ".vercel/**"]
     },
-    "typecheck": {},
-    "test": {},
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"]
+    },
     "i18n:check": {},
-    "check:web": {},
+    "check:web": {
+      "dependsOn": ["transit"]
+    },
     "check:rust": {
       "dependsOn": ["build"]
     }

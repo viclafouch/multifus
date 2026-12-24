@@ -1,6 +1,6 @@
 import { FolderOpen } from 'lucide-react'
 import { Button } from '@multifus/retro'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 type RevealButtonProps = Readonly<{
   label: string
@@ -9,7 +9,7 @@ type RevealButtonProps = Readonly<{
 
 export const RevealButton = ({ label, onReveal }: RevealButtonProps) => {
   const handleClick = () => {
-    onReveal().catch(ignore)
+    forget(onReveal())
   }
 
   return (

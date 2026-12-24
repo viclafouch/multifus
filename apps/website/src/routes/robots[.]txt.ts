@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { HOST } from '@/constants/host'
+import { HOST } from '@/env'
 
 const ROBOTS = `User-agent: *
 Allow: /

@@ -8,13 +8,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:web": "pnpm run typecheck && pnpm run test"
+    "check:web": "pnpm run test"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "@viclafouch/tsconfig": "^1.0.0",
+    "tsrs": "^7.1.0",
     "vitest": "^5.0.0"
   }
 }

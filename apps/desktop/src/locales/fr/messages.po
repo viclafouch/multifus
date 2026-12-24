@@ -23,12 +23,12 @@ msgid "{0, plural, one {# entrée} other {# entrées}}"
 msgstr "{0, plural, one {# entrée} other {# entrées}}"
 
 #. placeholder {0}: event.minutes
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{0, plural, one {# minute} other {# minutes}}"
 msgstr "{0, plural, one {# minute} other {# minutes}}"
 
 #. placeholder {0}: outcome.windows
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{0, plural, one {Agrandir les fenêtres, depuis {surface} : demandé à un client.} other {Agrandir les fenêtres, depuis {surface} : demandé à # clients.}}"
 msgstr "{0, plural, one {Agrandir les fenêtres, depuis {surface} : demandé à un client.} other {Agrandir les fenêtres, depuis {surface} : demandé à # clients.}}"
 
@@ -46,15 +46,15 @@ msgstr "{0} px"
 msgid "{blocked, plural, one {# réglage n’est pas en place} other {# réglages ne sont pas en place}}"
 msgstr "{blocked, plural, one {# réglage n’est pas en place} other {# réglages ne sont pas en place}}"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{combination} en doublon avec {label}, donc inerte"
 msgstr "{combination} en doublon avec {label}, donc inerte"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{combination} illisible ({detail})"
 msgstr "{combination} illisible ({detail})"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{combination} refusé ({detail})"
 msgstr "{combination} refusé ({detail})"
 
@@ -66,19 +66,19 @@ msgstr "{connected, plural, one {# connecté} other {# connectés}}"
 msgid "{draft} px"
 msgstr "{draft} px"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : {nickname} au premier plan."
 msgstr "{label} : {nickname} au premier plan."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : {nickname} exclu."
 msgstr "{label} : {nickname} exclu."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : {nickname} n’est pas encore dans le roster."
 msgstr "{label} : {nickname} n’est pas encore dans le roster."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : {nickname} réintégré."
 msgstr "{label} : {nickname} réintégré."
 
@@ -86,31 +86,31 @@ msgstr "{label} : {nickname} réintégré."
 msgid "{label} : homme ou femme ?"
 msgstr "{label} : homme ou femme ?"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : ignoré, aucune fenêtre Dofus au premier plan."
 msgstr "{label} : ignoré, aucune fenêtre Dofus au premier plan."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : impossible de savoir quelle fenêtre est au premier plan ({detail})."
 msgstr "{label} : impossible de savoir quelle fenêtre est au premier plan ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : la fenêtre de {nickname} a disparu."
 msgstr "{label} : la fenêtre de {nickname} a disparu."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : le système a refusé de ramener {nickname} au premier plan ({detail})."
 msgstr "{label} : le système a refusé de ramener {nickname} au premier plan ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : personne dans le défilement."
 msgstr "{label} : personne dans le défilement."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : vous êtes déjà sur {nickname}."
 msgstr "{label} : vous êtes déjà sur {nickname}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{label} : vous n’en avez pas encore choisi un."
 msgstr "{label} : vous n’en avez pas encore choisi un."
 
@@ -122,7 +122,7 @@ msgstr "{label} femme"
 msgid "{label} homme"
 msgstr "{label} homme"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{label} pour {nickname}"
 msgstr "{label} pour {nickname}"
 
@@ -134,7 +134,7 @@ msgstr "{names} n’a pas de sexe : il ne bougera pas."
 msgid "{names} n’ont pas de sexe : ils ne bougeront pas."
 msgstr "{names} n’ont pas de sexe : ils ne bougeront pas."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{nickname} : message privé relayé sur le téléphone."
 msgstr "{nickname} : message privé relayé sur le téléphone."
 
@@ -146,27 +146,27 @@ msgstr "{nickname} comme personnage principal"
 msgid "{nickname} dans le défilement et l’AutoFocus"
 msgstr "{nickname} dans le défilement et l’AutoFocus"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} devient votre personnage principal."
 msgstr "{nickname} devient votre personnage principal."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} est assigné comme {label}."
 msgstr "{nickname} est assigné comme {label}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} est assigné comme femme."
 msgstr "{nickname} est assigné comme femme."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} est assigné comme homme."
 msgstr "{nickname} est assigné comme homme."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{nickname} est connecté."
 msgstr "{nickname} est connecté."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} est marqué en {label}."
 msgstr "{nickname} est marqué en {label}."
 
@@ -178,23 +178,23 @@ msgstr "{nickname} est posé."
 msgid "{nickname} est pris."
 msgstr "{nickname} est pris."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} est relayé."
 msgstr "{nickname} est relayé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} exclu."
 msgstr "{nickname} exclu."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{nickname} n’est plus connecté."
 msgstr "{nickname} n’est plus connecté."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} n’est plus relayé."
 msgstr "{nickname} n’est plus relayé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} n’est plus votre personnage principal."
 msgstr "{nickname} n’est plus votre personnage principal."
 
@@ -202,11 +202,11 @@ msgstr "{nickname} n’est plus votre personnage principal."
 msgid "{nickname} passe en position {rank}."
 msgstr "{nickname} passe en position {rank}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} réintégré."
 msgstr "{nickname} réintégré."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "{nickname} retiré du roster."
 msgstr "{nickname} retiré du roster."
 
@@ -230,47 +230,47 @@ msgstr "{stepCount, plural, one {# petite étape vous attend} other {# petites �
 msgid "{subject} : {detail}"
 msgstr "{subject} : {detail}"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : aucune fenêtre à ramener."
 msgstr "{subject} : aucune fenêtre à ramener."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : c’est en place."
 msgstr "{subject} : c’est en place."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : ce n’est plus en place, le jeu ne vous appellera pas."
 msgstr "{subject} : ce n’est plus en place, le jeu ne vous appellera pas."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : ce type est désactivé, rien n’a été fait."
 msgstr "{subject} : ce type est désactivé, rien n’a été fait."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : corps de la notification illisible, rien n’a été fait."
 msgstr "{subject} : corps de la notification illisible, rien n’a été fait."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : fenêtre ramenée au premier plan en {took}."
 msgstr "{subject} : fenêtre ramenée au premier plan en {took}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : fenêtre réduite, laissée où elle est."
 msgstr "{subject} : fenêtre réduite, laissée où elle est."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : le système a refusé le passage au premier plan ({detail})."
 msgstr "{subject} : le système a refusé le passage au premier plan ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : personnage exclu, sa fenêtre reste où elle est."
 msgstr "{subject} : personnage exclu, sa fenêtre reste où elle est."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{subject} : type non reconnu, rien n’a été fait."
 msgstr "{subject} : type non reconnu, rien n’a été fait."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "{work} a échoué brutalement, et a repris ({detail})."
 msgstr "{work} a échoué brutalement, et a repris ({detail})."
 
@@ -364,19 +364,19 @@ msgstr "Agrandir les clients à leur ouverture"
 msgid "Agrandir les fenêtres"
 msgstr "Agrandir les fenêtres"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Agrandir les fenêtres, depuis {surface} : aucun client Dofus ouvert."
 msgstr "Agrandir les fenêtres, depuis {surface} : aucun client Dofus ouvert."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Agrandir les fenêtres, depuis {surface} : aucun client n’a accepté."
 msgstr "Agrandir les fenêtres, depuis {surface} : aucun client n’a accepté."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Agrandir les fenêtres, depuis {surface} : l’autorisation manque."
 msgstr "Agrandir les fenêtres, depuis {surface} : l’autorisation manque."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Agrandir les fenêtres, depuis {surface} : lecture des fenêtres impossible ({detail})."
 msgstr "Agrandir les fenêtres, depuis {surface} : lecture des fenêtres impossible ({detail})."
 
@@ -384,11 +384,11 @@ msgstr "Agrandir les fenêtres, depuis {surface} : lecture des fenêtres impossi
 msgid "Agrandissement de la fenêtre d’un client impossible"
 msgstr "Agrandissement de la fenêtre d’un client impossible"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Agrandissement des fenêtres au lancement activé."
 msgstr "Agrandissement des fenêtres au lancement activé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Agrandissement des fenêtres au lancement désactivé."
 msgstr "Agrandissement des fenêtres au lancement désactivé."
 
@@ -492,7 +492,7 @@ msgstr "Aucun personnage connecté"
 msgid "Aucune"
 msgstr "Aucune"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "aucune combinaison"
 msgstr "aucune combinaison"
 
@@ -528,23 +528,23 @@ msgstr "AutoFocus"
 msgid "AutoFocus : {autoFocus}, réveil des réduites {minimized}"
 msgstr "AutoFocus : {autoFocus}, réveil des réduites {minimized}"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "AutoFocus activé depuis {surface}."
 msgstr "AutoFocus activé depuis {surface}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "AutoFocus allumé, Multifus écoute, et rien ne lui est parvenu depuis {held}."
 msgstr "AutoFocus allumé, Multifus écoute, et rien ne lui est parvenu depuis {held}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "AutoFocus désactivé depuis {surface}."
 msgstr "AutoFocus désactivé depuis {surface}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "AutoFocus, type {label} activé."
 msgstr "AutoFocus, type {label} activé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "AutoFocus, type {label} désactivé."
 msgstr "AutoFocus, type {label} désactivé."
 
@@ -552,19 +552,19 @@ msgstr "AutoFocus, type {label} désactivé."
 msgid "Autorisation : {granted}, écoute {listening}"
 msgstr "Autorisation : {granted}, écoute {listening}"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Autorisation accordée : les fenêtres sont lisibles."
 msgstr "Autorisation accordée : les fenêtres sont lisibles."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Autorisation demandée : accordée."
 msgstr "Autorisation demandée : accordée."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Autorisation demandée : le système n’a pas pu répondre ({failure})."
 msgstr "Autorisation demandée : le système n’a pas pu répondre ({failure})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Autorisation demandée : pas encore accordée, ce qui est normal dans la seconde qui suit."
 msgstr "Autorisation demandée : pas encore accordée, ce qui est normal dans la seconde qui suit."
 
@@ -572,7 +572,7 @@ msgstr "Autorisation demandée : pas encore accordée, ce qui est normal dans la
 msgid "Autorisation manquante"
 msgstr "Autorisation manquante"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Autorisation refusée : les fenêtres ne peuvent pas être lues."
 msgstr "Autorisation refusée : les fenêtres ne peuvent pas être lues."
 
@@ -600,15 +600,15 @@ msgstr "Avis envoyé : un personnage relayé s’est déconnecté."
 msgid "Avis envoyé : une déconnexion, et plus personne de relayé connecté."
 msgstr "Avis envoyé : une déconnexion, et plus personne de relayé connecté."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Barre système : {nickname} au premier plan."
 msgstr "Barre système : {nickname} au premier plan."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Barre système : la fenêtre de {nickname} a disparu."
 msgstr "Barre système : la fenêtre de {nickname} a disparu."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Barre système : le système a refusé de ramener {nickname} au premier plan ({detail})."
 msgstr "Barre système : le système a refusé de ramener {nickname} au premier plan ({detail})."
 
@@ -748,7 +748,7 @@ msgstr "Classe"
 msgid "Classe à choisir"
 msgstr "Classe à choisir"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Classe retirée à {nickname}."
 msgstr "Classe retirée à {nickname}."
 
@@ -852,11 +852,11 @@ msgstr "Configuration : {path}"
 msgid "Configuration illisible et impossible à déplacer, le prochain enregistrement l’écrasera"
 msgstr "Configuration illisible et impossible à déplacer, le prochain enregistrement l’écrasera"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Configuration non chargée, Multifus est reparti sur ses réglages par défaut ({detail}). Fichier mis de côté : {quarantined}"
 msgstr "Configuration non chargée, Multifus est reparti sur ses réglages par défaut ({detail}). Fichier mis de côté : {quarantined}"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Configuration non chargée, Multifus est reparti sur ses réglages par défaut ({detail}). Rien n’a été déplacé."
 msgstr "Configuration non chargée, Multifus est reparti sur ses réglages par défaut ({detail}). Rien n’a été déplacé."
 
@@ -904,7 +904,7 @@ msgstr "Copiez le code du robot, collez-le ci-dessous"
 msgid "Couleur"
 msgstr "Couleur"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Couleur retirée à {nickname}."
 msgstr "Couleur retirée à {nickname}."
 
@@ -981,7 +981,7 @@ msgstr "Demander l’autorisation"
 msgid "Demandez un robot à BotFather"
 msgstr "Demandez un robot à BotFather"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Démarrage avec la session actif, enregistrement réécrit."
 msgstr "Démarrage avec la session actif, enregistrement réécrit."
 
@@ -989,7 +989,7 @@ msgstr "Démarrage avec la session actif, enregistrement réécrit."
 msgid "Démarrage avec la session impossible"
 msgstr "Démarrage avec la session impossible"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Démarrage avec la session inactif, aucun enregistrement."
 msgstr "Démarrage avec la session inactif, aucun enregistrement."
 
@@ -1028,11 +1028,11 @@ msgstr "Déplacement rapide : le système avait cessé de transmettre les clics,
 msgid "Déplacement rapide : personne dans le défilement, le clic n’a nulle part où aller."
 msgstr "Déplacement rapide : personne dans le défilement, le clic n’a nulle part où aller."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Déplacement rapide allumé depuis {from}."
 msgstr "Déplacement rapide allumé depuis {from}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Déplacement rapide éteint depuis {from}."
 msgstr "Déplacement rapide éteint depuis {from}."
 
@@ -1096,11 +1096,11 @@ msgstr "Écran {rank}"
 msgid "Écran impossible à tenir éveillé, la session peut se verrouiller"
 msgstr "Écran impossible à tenir éveillé, la session peut se verrouiller"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Écran relâché : plus aucun personnage relayé n’est connecté."
 msgstr "Écran relâché : plus aucun personnage relayé n’est connecté."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Écran tenu éveillé : il y a des messages privés à écouter."
 msgstr "Écran tenu éveillé : il y a des messages privés à écouter."
 
@@ -1164,15 +1164,15 @@ msgstr "Entrez en jeu, et vos personnages se posent ici tout seuls."
 msgid "Enutrof"
 msgstr "Enutrof"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Envoi des messages privés activé depuis {surface}."
 msgstr "Envoi des messages privés activé depuis {surface}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Envoi du texte des messages privés activé."
 msgstr "Envoi du texte des messages privés activé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Envoi du texte des messages privés désactivé."
 msgstr "Envoi du texte des messages privés désactivé."
 
@@ -1509,15 +1509,15 @@ msgstr "La réponse à un raccourci"
 msgid "La roue"
 msgstr "La roue"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "La roue : la fenêtre de {nickname} a disparu."
 msgstr "La roue : la fenêtre de {nickname} a disparu."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "La roue : le système a refusé de ramener {nickname} devant ({detail})."
 msgstr "La roue : le système a refusé de ramener {nickname} devant ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "La roue a ramené {nickname} devant."
 msgstr "La roue a ramené {nickname} devant."
 
@@ -1558,7 +1558,7 @@ msgstr "La tête de classe est coupée dans les Paramètres : le client garde so
 msgid "La vérification a échoué : {detail}"
 msgstr "La vérification a échoué : {detail}"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "La version {version} est disponible."
 msgstr "La version {version} est disponible."
 
@@ -1594,7 +1594,7 @@ msgstr "Lancez Dofus et connectez un personnage. Recevez ensuite un message priv
 msgid "Lancez le jeu"
 msgstr "Lancez le jeu"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Langue de Multifus : {label}."
 msgstr "Langue de Multifus : {label}."
 
@@ -1857,15 +1857,15 @@ msgstr "Message privé"
 msgid "Messages privés"
 msgstr "Messages privés"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Messages privés : le trousseau du système a refusé le code du robot ({detail})."
 msgstr "Messages privés : le trousseau du système a refusé le code du robot ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Messages privés : Telegram a refusé la requête ({detail})."
 msgstr "Messages privés : Telegram a refusé la requête ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Messages privés : Telegram n’a pas répondu ({detail})."
 msgstr "Messages privés : Telegram n’a pas répondu ({detail})."
 
@@ -1918,11 +1918,11 @@ msgstr "Montrer le fichier du journal"
 msgid "Multifus"
 msgstr "Multifus"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Multifus {version} a démarré sur {system}, au démarrage de la session."
 msgstr "Multifus {version} a démarré sur {system}, au démarrage de la session."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Multifus {version} a démarré sur {system}, lancé à la main."
 msgstr "Multifus {version} a démarré sur {system}, lancé à la main."
 
@@ -2062,7 +2062,7 @@ msgstr "Ne pas déranger"
 msgid "Ne plus en faire votre personnage principal"
 msgstr "Ne plus en faire votre personnage principal"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "non attribué"
 msgstr "non attribué"
 
@@ -2071,11 +2071,11 @@ msgstr "non attribué"
 msgid "Note"
 msgstr "Note"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Note illisible et impossible à déplacer : elle ne sera pas écrasée, et rien de ce qui est écrit ne sera enregistré ({detail})."
 msgstr "Note illisible et impossible à déplacer : elle ne sera pas écrasée, et rien de ce qui est écrit ne sera enregistré ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Note illisible, les notes repartent vides ({detail}). Fichier mis de côté : {setAside}"
 msgstr "Note illisible, les notes repartent vides ({detail}). Fichier mis de côté : {setAside}"
 
@@ -2096,7 +2096,7 @@ msgstr "Notez ici ce que vous ne voulez pas oublier."
 msgid "Notification impossible à lire"
 msgstr "Notification impossible à lire"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Notification pour {nickname}"
 msgstr "Notification pour {nickname}"
 
@@ -2136,11 +2136,11 @@ msgstr "Options"
 msgid "Orange"
 msgstr "Orange"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Ordre du défilement : {order}."
 msgstr "Ordre du défilement : {order}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Ordre du défilement modifié, roster vide."
 msgstr "Ordre du défilement modifié, roster vide."
 
@@ -2209,11 +2209,11 @@ msgctxt "l’application de réglages de Windows, et non un écran de Multifus"
 msgid "Paramètres"
 msgstr "Paramètres"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Partage des statistiques d’usage activé."
 msgstr "Partage des statistiques d’usage activé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Partage des statistiques d’usage désactivé."
 msgstr "Partage des statistiques d’usage désactivé."
 
@@ -2315,11 +2315,11 @@ msgstr "Principal"
 msgid "Prospection"
 msgstr "Prospection"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Pseudo seul dans le titre des fenêtres activé."
 msgstr "Pseudo seul dans le titre des fenêtres activé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Pseudo seul dans le titre des fenêtres désactivé."
 msgstr "Pseudo seul dans le titre des fenêtres désactivé."
 
@@ -2357,31 +2357,31 @@ msgstr "Ra"
 msgid "Raccourci"
 msgstr "Raccourci"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : ignoré, aucune fenêtre Dofus au premier plan."
 msgstr "Raccourci de {nickname} : ignoré, aucune fenêtre Dofus au premier plan."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : il n’est plus dans le roster."
 msgstr "Raccourci de {nickname} : il n’est plus dans le roster."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : impossible de savoir quelle fenêtre est au premier plan ({detail})."
 msgstr "Raccourci de {nickname} : impossible de savoir quelle fenêtre est au premier plan ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : le système a refusé de le ramener au premier plan ({detail})."
 msgstr "Raccourci de {nickname} : le système a refusé de le ramener au premier plan ({detail})."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : sa fenêtre a disparu."
 msgstr "Raccourci de {nickname} : sa fenêtre a disparu."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : sa fenêtre passe au premier plan."
 msgstr "Raccourci de {nickname} : sa fenêtre passe au premier plan."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Raccourci de {nickname} : vous y êtes déjà."
 msgstr "Raccourci de {nickname} : vous y êtes déjà."
 
@@ -2389,7 +2389,7 @@ msgstr "Raccourci de {nickname} : vous y êtes déjà."
 msgid "Raccourcis"
 msgstr "Raccourcis"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-run-lines.ts
 msgid "Raccourcis : {bound}."
 msgstr "Raccourcis : {bound}."
 
@@ -2527,11 +2527,11 @@ msgstr "Retrait…"
 msgid "Retrouvez tout ce qui suit dans la barre de gauche."
 msgstr "Retrouvez tout ce qui suit dans la barre de gauche."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Réveil des fenêtres réduites activé depuis {surface}."
 msgstr "Réveil des fenêtres réduites activé depuis {surface}."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Réveil des fenêtres réduites désactivé depuis {surface}."
 msgstr "Réveil des fenêtres réduites désactivé depuis {surface}."
 
@@ -2644,7 +2644,7 @@ msgstr "Sexe"
 msgid "Sexe à choisir"
 msgstr "Sexe à choisir"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Sexe retiré à {nickname}."
 msgstr "Sexe retiré à {nickname}."
 
@@ -2733,11 +2733,11 @@ msgstr "Terminer"
 msgid "Terre"
 msgstr "Terre"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Tête de classe dans la barre des tâches activée."
 msgstr "Tête de classe dans la barre des tâches activée."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Tête de classe dans la barre des tâches désactivée."
 msgstr "Tête de classe dans la barre des tâches désactivée."
 
@@ -2806,11 +2806,11 @@ msgstr "Un autre logiciel peut déjà prendre ces touches. Multifus les accepte,
 msgid "Un bouton par personnage dans la barre des tâches"
 msgstr "Un bouton par personnage dans la barre des tâches"
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Un bouton par personnage dans la barre des tâches activé."
 msgstr "Un bouton par personnage dans la barre des tâches activé."
 
-#: src/helpers/journal.ts
+#: src/helpers/journal-action-lines.ts
 msgid "Un bouton par personnage dans la barre des tâches désactivé."
 msgstr "Un bouton par personnage dans la barre des tâches désactivé."
 

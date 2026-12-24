@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro'
 import { IS_APPLE } from '@/constants/keyboard'
-import type { Question } from '@/constants/questions'
-import { QUESTION_PAGES } from '@/constants/questions'
+import { type Question, QUESTION_PAGES } from '@/constants/questions'
 import { pageWay } from '@/helpers/onboarding'
 import { quoted, systemWords } from '@/helpers/wording'
 

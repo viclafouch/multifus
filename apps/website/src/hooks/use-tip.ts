@@ -12,6 +12,21 @@ type Spot = Readonly<{
   wide: number
 }>
 
+const spotOn = (anchor: HTMLElement): Spot => {
+  const box = anchor.getBoundingClientRect()
+  const wide = Math.min(TIP_WIDE, window.innerWidth - TIP_EDGE * 2)
+  const middle = box.left + box.width / 2
+
+  return {
+    left: Math.min(
+      Math.max(middle, TIP_EDGE + wide / 2),
+      window.innerWidth - TIP_EDGE - wide / 2
+    ),
+    top: box.top,
+    wide
+  }
+}
+
 export const useTip = () => {
   const [spot, setSpot] = React.useState<Spot | null>(null)
   const leaving = React.useRef<number | null>(null)
@@ -52,21 +67,6 @@ export const useTip = () => {
     if (leaving.current !== null) {
       window.clearTimeout(leaving.current)
       leaving.current = null
-    }
-  }
-
-  const spotOn = (anchor: HTMLElement): Spot => {
-    const box = anchor.getBoundingClientRect()
-    const wide = Math.min(TIP_WIDE, window.innerWidth - TIP_EDGE * 2)
-    const middle = box.left + box.width / 2
-
-    return {
-      left: Math.min(
-        Math.max(middle, TIP_EDGE + wide / 2),
-        window.innerWidth - TIP_EDGE - wide / 2
-      ),
-      top: box.top,
-      wide
     }
   }
 

@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Display } from '@/@types/display'
 import { wheelDisplay } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 export const useWheelDisplay = () => {
   const [screen, setScreen] = React.useState<Display | null>(null)
@@ -9,11 +9,15 @@ export const useWheelDisplay = () => {
   React.useEffect(() => {
     let isLive = true
 
-    wheelDisplay().then((found) => {
+    const read = async () => {
+      const found = await wheelDisplay()
+
       if (isLive) {
         setScreen(found)
       }
-    }, ignore)
+    }
+
+    forget(read())
 
     return () => {
       isLive = false

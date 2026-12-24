@@ -18,7 +18,9 @@ import { PAGES } from '@/constants/pages'
 import { QUESTIONS } from '@/constants/questions'
 import { QUESTIONS_TITLE } from '@/constants/wording'
 
-export const MacScreen = ({ page }: PageScreenProps) => {
+type MacScreenProps = PageScreenProps
+
+export const MacScreen = ({ page }: MacScreenProps) => {
   const { i18n } = useLingui()
   const { kin } = PAGES[page]
   const body = PAGE_BODIES[page]

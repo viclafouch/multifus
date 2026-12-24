@@ -1,6 +1,6 @@
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 
 const motion = vi.hoisted(() => {
   return { isStill: false }
@@ -43,14 +43,8 @@ const Field = ({ going }: FieldProps) => {
   )
 }
 
-const placeOf = (container: HTMLElement, name: string) => {
-  const place = container.querySelector<HTMLElement>(`[data-place="${name}"]`)
-
-  if (place === null) {
-    throw new Error(`${name} is not on the field`)
-  }
-
-  return place
+const placeOf = (name: string) => {
+  return screen.getByText(name)
 }
 
 describe('useGlide', () => {
@@ -59,38 +53,38 @@ describe('useGlide', () => {
   })
 
   it('takes out of the flow the one who leaves, at the place it held', () => {
-    const { container, rerender } = render(<Field going={[]} />)
+    const { rerender } = render(<Field going={[]} />)
 
     rerender(<Field going={['Bravo']} />)
 
-    expect(placeOf(container, 'Bravo').style.position).toBe('absolute')
+    expect(placeOf('Bravo').style.position).toBe('absolute')
   })
 
   it('leaves in the flow those who stay', () => {
-    const { container, rerender } = render(<Field going={[]} />)
+    const { rerender } = render(<Field going={[]} />)
 
     rerender(<Field going={['Bravo']} />)
 
-    expect(placeOf(container, 'Alpha').style.position).toBe('')
-    expect(placeOf(container, 'Charlie').style.position).toBe('')
+    expect(placeOf('Alpha').style.position).toBe('')
+    expect(placeOf('Charlie').style.position).toBe('')
   })
 
   it('puts back in the flow the one who comes back', () => {
-    const { container, rerender } = render(<Field going={[]} />)
+    const { rerender } = render(<Field going={[]} />)
 
     rerender(<Field going={['Bravo']} />)
     rerender(<Field going={[]} />)
 
-    expect(placeOf(container, 'Bravo').style.position).toBe('')
+    expect(placeOf('Bravo').style.position).toBe('')
   })
 
   it('touches nothing when the motion is refused', () => {
     motion.isStill = true
 
-    const { container, rerender } = render(<Field going={[]} />)
+    const { rerender } = render(<Field going={[]} />)
 
     rerender(<Field going={['Bravo']} />)
 
-    expect(placeOf(container, 'Bravo').style.position).toBe('')
+    expect(placeOf('Bravo').style.position).toBe('')
   })
 })

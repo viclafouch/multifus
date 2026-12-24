@@ -1,52 +1,55 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, renderHook } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { useEscape } from '@/hooks/use-escape'
 
-const strike = (key: string) => {
-  fireEvent.keyDown(window, { key })
+const strike = async (key: string) => {
+  const user = userEvent.setup()
+
+  await user.keyboard(key)
 }
 
 describe('the Escape key', () => {
-  it('answers while it is listened to', () => {
-    const close = vi.fn()
+  it('answers while it is listened to', async () => {
+    const close = vi.fn<() => void>()
 
     renderHook(() => {
       useEscape(true, close)
     })
 
-    strike('Escape')
+    await strike('{Escape}')
 
     expect(close).toHaveBeenCalledExactlyOnceWith()
   })
 
-  it('does not answer to the other keys', () => {
-    const close = vi.fn()
+  it('does not answer to the other keys', async () => {
+    const close = vi.fn<() => void>()
 
     renderHook(() => {
       useEscape(true, close)
     })
 
-    strike('Enter')
-    strike('a')
+    await strike('{Enter}')
+    await strike('a')
 
     expect(close).not.toHaveBeenCalled()
   })
 
-  it('keeps quiet when nobody listens', () => {
-    const close = vi.fn()
+  it('keeps quiet when nobody listens', async () => {
+    const close = vi.fn<() => void>()
 
     renderHook(() => {
       useEscape(false, close)
     })
 
-    strike('Escape')
+    await strike('{Escape}')
 
     expect(close).not.toHaveBeenCalled()
   })
 
-  it('calls the last function it got, without wiring itself again', () => {
-    const first = vi.fn()
-    const second = vi.fn()
+  it('calls the last function it got, without wiring itself again', async () => {
+    const first = vi.fn<() => void>()
+    const second = vi.fn<() => void>()
     const { rerender } = renderHook(
       ({ close }: { close: () => void }) => {
         useEscape(true, close)
@@ -55,20 +58,20 @@ describe('the Escape key', () => {
     )
 
     rerender({ close: second })
-    strike('Escape')
+    await strike('{Escape}')
 
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledExactlyOnceWith()
   })
 
-  it('lets go of the key on leaving', () => {
-    const close = vi.fn()
+  it('lets go of the key on leaving', async () => {
+    const close = vi.fn<() => void>()
     const { unmount } = renderHook(() => {
       useEscape(true, close)
     })
 
     unmount()
-    strike('Escape')
+    await strike('{Escape}')
 
     expect(close).not.toHaveBeenCalled()
   })

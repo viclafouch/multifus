@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { i18n } from '@lingui/core'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { AutoFocusSwitch, NotificationKind } from '@/@types/notification'
 import {
   APPLE_AGENT,
@@ -93,35 +94,43 @@ describe('the AutoFocus screen', () => {
   })
 
   it('turns AutoFocus on when the master switch is moved', async () => {
+    const user = userEvent.setup()
+
     await show({ isEnabled: false })
 
-    fireEvent.click(switchNamed('Activer l’AutoFocus'))
+    await user.click(switchNamed('Activer l’AutoFocus'))
 
     expect(bridge.setAutoFocusEnabled).toHaveBeenCalledWith(true)
   })
 
   it('turns AutoFocus off when the master switch is moved again', async () => {
+    const user = userEvent.setup()
+
     await show({ isEnabled: true })
 
-    fireEvent.click(switchNamed('Activer l’AutoFocus'))
+    await user.click(switchNamed('Activer l’AutoFocus'))
 
     expect(bridge.setAutoFocusEnabled).toHaveBeenCalledWith(false)
   })
 
   it('cuts an event when its row is unchecked', async () => {
+    const user = userEvent.setup()
+
     const kinds = await show()
 
-    fireEvent.click(switchNamed(i18n._(kinds.combat.label)))
+    await user.click(switchNamed(i18n._(kinds.combat.label)))
 
     expect(bridge.setAutoFocus).toHaveBeenCalledWith('combat', false)
   })
 
   it('turns an event back on when its row is checked again', async () => {
+    const user = userEvent.setup()
+
     const kinds = await show({
       switches: [{ kind: 'perceptor', enabled: false }]
     })
 
-    fireEvent.click(switchNamed(i18n._(kinds.perceptor.label)))
+    await user.click(switchNamed(i18n._(kinds.perceptor.label)))
 
     expect(bridge.setAutoFocus).toHaveBeenCalledWith('perceptor', true)
   })
@@ -144,17 +153,21 @@ describe('the AutoFocus screen', () => {
   })
 
   it('lets the events be set even with AutoFocus off', async () => {
+    const user = userEvent.setup()
+
     const kinds = await show({ isEnabled: false })
 
-    fireEvent.click(switchNamed(i18n._(kinds.trade.label)))
+    await user.click(switchNamed(i18n._(kinds.trade.label)))
 
     expect(bridge.setAutoFocus).toHaveBeenCalledWith('trade', false)
   })
 
   it('goes and gets the minimized windows when it is asked to', async () => {
+    const user = userEvent.setup()
+
     await show({ wakesMinimized: false })
 
-    fireEvent.click(switchNamed('Aller chercher les fenêtres réduites'))
+    await user.click(switchNamed('Aller chercher les fenêtres réduites'))
 
     expect(bridge.setWakesMinimized).toHaveBeenCalledWith(true)
   })

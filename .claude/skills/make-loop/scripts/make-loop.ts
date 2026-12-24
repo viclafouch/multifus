@@ -3,8 +3,10 @@ import { execFile } from 'node:child_process'
 import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, extname, join, resolve } from 'node:path'
+import process from 'node:process'
 import { parseArgs, promisify } from 'node:util'
 
+// oxlint-disable-next-line typescript/strict-void-return -- util.promisify picks execFile's custom promisified form, not the callback overload the rule compares against
 const execFileAsync = promisify(execFile)
 
 const USAGE = `make-loop <source> [options]
@@ -34,40 +36,88 @@ const DEFAULT_CRF = 22
 const DEFAULT_QUALITY = 50
 const CENTISECONDS_PER_SECOND = 100
 const MILLISECONDS_PER_SECOND = 1000
+const MAX_OUTPUT_BYTES = 67_108_864
+const BYTES_PER_KILOBYTE = 1000
+const BYTES_PER_MEGABYTE = 1_000_000
+
+type ShapeDescription = Readonly<{
+  extension: string
+  name: string
+  tools: readonly string[]
+}>
+
 const SHAPES = {
   video: { extension: 'mp4', name: 'H.264 muet', tools: [] },
   gif: { extension: 'gif', name: 'gif', tools: ['gifski'] },
   webp: { extension: 'webp', name: 'webp animé', tools: ['img2webp'] }
+} as const satisfies Record<string, ShapeDescription>
+
+type Shape = keyof typeof SHAPES
+
+const matchIsShape = (value: string): value is Shape => {
+  return Object.hasOwn(SHAPES, value)
 }
 
-const run = async (command, args) => {
+const messageOf = (error: unknown) => {
+  return error instanceof Error ? error.message : String(error)
+}
+
+const reasonOf = (error: unknown) => {
+  return error instanceof Error &&
+    'stderr' in error &&
+    typeof error.stderr === 'string' &&
+    error.stderr !== ''
+    ? error.stderr
+    : messageOf(error)
+}
+
+const run = async (command: string, args: readonly string[]) => {
   try {
-    return await execFileAsync(command, args, { maxBuffer: 1 << 26 })
-  } catch (cause) {
-    throw new Error(`${command} a échoué : ${cause.stderr || cause.message}`, {
-      cause
+    return await execFileAsync(command, args, { maxBuffer: MAX_OUTPUT_BYTES })
+  } catch (error) {
+    throw new Error(`${command} a échoué : ${reasonOf(error)}`, {
+      cause: error
     })
   }
 }
 
-const requireTools = async (shape) => {
-  const missing = []
-  const needed = ['ffmpeg', 'ffprobe', ...SHAPES[shape].tools]
+const matchIsInstalled = async (tool: string) => {
+  try {
+    await execFileAsync('which', [tool])
 
-  for (const tool of needed) {
-    try {
-      await execFileAsync('which', [tool])
-    } catch {
-      missing.push(tool)
-    }
+    return true
+  } catch {
+    return false
   }
+}
+
+const requireTools = async (shape: Shape) => {
+  const needed = ['ffmpeg', 'ffprobe', ...SHAPES[shape].tools]
+  const installed = await Promise.all(needed.map(matchIsInstalled))
+  const missing = needed.filter((_, index) => {
+    return !installed[index]
+  })
 
   if (missing.length > 0) {
     throw new Error(`${missing.join(' et ')} : brew install ffmpeg gifski webp`)
   }
 }
 
-const probe = async (source) => {
+type ProbedStream = Readonly<{ width: number; height: number }>
+
+const matchIsRecord = (value: unknown): value is Record<string, unknown> => {
+  return typeof value === 'object' && value !== null
+}
+
+const matchIsProbedStream = (value: unknown): value is ProbedStream => {
+  return (
+    matchIsRecord(value) &&
+    typeof value.width === 'number' &&
+    typeof value.height === 'number'
+  )
+}
+
+const probe = async (source: string) => {
   const { stdout } = await run('ffprobe', [
     '-v',
     'error',
@@ -82,25 +132,28 @@ const probe = async (source) => {
     source
   ])
 
-  const { streams, format } = JSON.parse(stdout)
-  const stream = streams?.[0]
+  const report: unknown = JSON.parse(stdout)
+  const { streams, format } = matchIsRecord(report) ? report : {}
+  const stream: unknown = Array.isArray(streams) ? streams[0] : undefined
 
-  if (!stream) {
+  if (!matchIsProbedStream(stream)) {
     throw new Error(`aucune piste vidéo dans ${source}`)
   }
 
   return {
     width: stream.width,
     height: stream.height,
-    duration: Number(format.duration)
+    duration: matchIsRecord(format) ? Number(format.duration) : Number.NaN
   }
 }
 
-const toEven = (value) => {
+const toEven = (value: number) => {
   return Math.round(value / 2) * 2
 }
 
-const cropTo = ({ width, height, aspect }) => {
+type CropToParams = ProbedStream & Readonly<{ aspect: string | null }>
+
+const cropTo = ({ width, height, aspect }: CropToParams) => {
   if (aspect === null) {
     return { width, height, ratio: width / height }
   }
@@ -118,7 +171,13 @@ const cropTo = ({ width, height, aspect }) => {
     : { width: toEven(width), height: toEven(width / ratio), ratio }
 }
 
-const cutFrom = ({ source, start, kept }) => {
+type CutFromParams = Readonly<{
+  source: string
+  start: number
+  kept: number
+}>
+
+const cutFrom = ({ source, start, kept }: CutFromParams) => {
   return [
     '-y',
     '-v',
@@ -132,7 +191,22 @@ const cutFrom = ({ source, start, kept }) => {
   ]
 }
 
-const renderVideo = async ({ source, filters, start, kept, crf, output }) => {
+type WithFramesParams = CutFromParams & Readonly<{ filters: string }>
+
+type RenderVideoParams = WithFramesParams &
+  Readonly<{
+    crf: number
+    output: string
+  }>
+
+const renderVideo = async ({
+  source,
+  filters,
+  start,
+  kept,
+  crf,
+  output
+}: RenderVideoParams) => {
   await run('ffmpeg', [
     ...cutFrom({ source, start, kept }),
     '-vf',
@@ -154,7 +228,10 @@ const renderVideo = async ({ source, filters, start, kept, crf, output }) => {
   ])
 }
 
-const withFrames = async ({ source, filters, start, kept }, render) => {
+const withFrames = async (
+  { source, filters, start, kept }: WithFramesParams,
+  render: (frames: readonly string[]) => Promise<void>
+) => {
   const folder = await mkdtemp(join(tmpdir(), 'make-loop-'))
 
   try {
@@ -177,6 +254,13 @@ const withFrames = async ({ source, filters, start, kept }, render) => {
   }
 }
 
+type RenderWebpParams = WithFramesParams &
+  Readonly<{
+    framesPerSecond: number
+    quality: number
+    output: string
+  }>
+
 const renderWebp = async ({
   source,
   filters,
@@ -185,7 +269,7 @@ const renderWebp = async ({
   framesPerSecond,
   quality,
   output
-}) => {
+}: RenderWebpParams) => {
   await withFrames({ source, filters, start, kept }, async (frames) => {
     await run('img2webp', [
       '-loop',
@@ -204,6 +288,13 @@ const renderWebp = async ({
   })
 }
 
+type RenderGifParams = WithFramesParams &
+  Readonly<{
+    framesPerSecond: number
+    width: number
+    output: string
+  }>
+
 const renderGif = async ({
   source,
   filters,
@@ -212,7 +303,7 @@ const renderGif = async ({
   framesPerSecond,
   width,
   output
-}) => {
+}: RenderGifParams) => {
   await withFrames({ source, filters, start, kept }, async (frames) => {
     await run('gifski', [
       '--fps',
@@ -223,7 +314,6 @@ const renderGif = async ({
       '100',
       '--lossy-quality',
       '100',
-      // Sans --width, gifski rabote la sortie à environ 800 × 600.
       '--width',
       String(width),
       '-o',
@@ -233,22 +323,37 @@ const renderGif = async ({
   })
 }
 
-const defaultOutput = (source, shape) => {
+const defaultOutput = (source: string, shape: Shape) => {
   const name = basename(new URL(source, 'file:///').pathname)
   const stem = name.slice(0, name.length - extname(name).length)
 
   return resolve(`${stem}.${SHAPES[shape].extension}`)
 }
 
-const formatWeight = (bytes) => {
-  const scale = bytes < 1_000_000 ? 1_000 : 1_000_000
-  const unit = bytes < 1_000_000 ? 'Ko' : 'Mo'
+const formatWeight = (bytes: number) => {
+  const scale =
+    bytes < BYTES_PER_MEGABYTE ? BYTES_PER_KILOBYTE : BYTES_PER_MEGABYTE
+  const unit = bytes < BYTES_PER_MEGABYTE ? 'Ko' : 'Mo'
   const written = new Intl.NumberFormat('fr-FR', {
     maximumFractionDigits: 1
   }).format(bytes / scale)
 
   return `${written} ${unit}`
 }
+
+type ConvertParams = Readonly<{
+  source: string
+  output: string
+  shape: Shape
+  width: number | null
+  framesPerSecond: number
+  aspect: string | null
+  crf: number
+  quality: number
+  start: number
+  seconds: number
+  dropEnd: number
+}>
 
 const convert = async ({
   source,
@@ -262,7 +367,7 @@ const convert = async ({
   start,
   seconds,
   dropEnd
-}) => {
+}: ConvertParams) => {
   const origin = await probe(source)
   const left = origin.duration - start - dropEnd
   const kept = Math.min(left, seconds)
@@ -311,8 +416,6 @@ const convert = async ({
     case 'video':
       await renderVideo({ source, filters, start, kept, crf, output })
       break
-    default:
-      throw new Error(`--as ne connaît pas « ${shape} »`)
   }
 
   const { size } = await stat(output)
@@ -348,7 +451,7 @@ const main = async () => {
 
   const shape = values.as ?? 'video'
 
-  if (!Object.hasOwn(SHAPES, shape)) {
+  if (!matchIsShape(shape)) {
     throw new Error(
       `--as se lit « ${Object.keys(SHAPES).join(' » ou « ')} », pas « ${shape} »`
     )
@@ -396,7 +499,9 @@ const main = async () => {
   )
 }
 
-main().catch((error) => {
-  process.stderr.write(`${error.message}\n`)
+try {
+  await main()
+} catch (error) {
+  process.stderr.write(`${messageOf(error)}\n`)
   process.exitCode = 1
-})
+}

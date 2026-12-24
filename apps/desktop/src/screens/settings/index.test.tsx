@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Clients } from '@/@types/snapshot'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ignore } from '@/lib/utils'
@@ -70,7 +71,9 @@ const show = async ({
     </TooltipProvider>
   )
 
-  await screen.findByRole('button', { name: 'Agrandir les fenêtres' })
+  expect(
+    await screen.findByRole('button', { name: 'Agrandir les fenêtres' })
+  ).not.toBeNull()
 
   return shown
 }
@@ -165,9 +168,11 @@ describe('the settings screen', () => {
   })
 
   it('enlarges the clients in one click', async () => {
+    const user = userEvent.setup()
+
     await show({ agent: WINDOWS_AGENT })
 
-    fireEvent.click(maximizeButton())
+    await user.click(maximizeButton())
 
     expect(bridge.maximizeAllClients).toHaveBeenCalledWith()
   })
@@ -210,17 +215,23 @@ describe('the settings screen', () => {
   })
 
   it('starts Multifus at boot when the switch is moved', async () => {
+    const user = userEvent.setup()
+
     await show({ agent: WINDOWS_AGENT })
 
-    fireEvent.click(switchNamed('Lancer Multifus au démarrage de l’ordinateur'))
+    await user.click(
+      switchNamed('Lancer Multifus au démarrage de l’ordinateur')
+    )
 
     expect(bridge.setStartAtLogin).toHaveBeenCalledWith(true)
   })
 
   it('enlarges the clients when they open when the switch is moved', async () => {
+    const user = userEvent.setup()
+
     await show({ agent: WINDOWS_AGENT })
 
-    fireEvent.click(switchNamed('Agrandir les clients à leur ouverture'))
+    await user.click(switchNamed('Agrandir les clients à leur ouverture'))
 
     expect(bridge.setMaximizeOnLaunch).toHaveBeenCalledWith(true)
   })
@@ -241,17 +252,21 @@ describe('the settings screen', () => {
   })
 
   it('stops the measuring when the switch is moved', async () => {
+    const user = userEvent.setup()
+
     await show({ agent: APPLE_AGENT })
 
-    fireEvent.click(switchNamed('Partager des statistiques d’usage'))
+    await user.click(switchNamed('Partager des statistiques d’usage'))
 
     expect(bridge.setShareStats).toHaveBeenCalledWith(false)
   })
 
   it('cuts the class head when the switch is moved, on Windows', async () => {
+    const user = userEvent.setup()
+
     await show({ agent: WINDOWS_AGENT })
 
-    fireEvent.click(switchNamed('La tête de classe dans la barre des tâches'))
+    await user.click(switchNamed('La tête de classe dans la barre des tâches'))
 
     expect(bridge.setPaintPortraits).toHaveBeenCalledWith(false)
   })

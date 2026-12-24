@@ -49,12 +49,15 @@ describe('the monsters haunting the background', () => {
   })
 
   it.each(PAGE_IDS)('never stacks two monsters of %s', (page) => {
-    const rows = hauntsOf(page).map(({ rise }) => {
-      return rise
-    })
+    const rows = hauntsOf(page)
 
-    for (const [rank, row] of rows.slice(1).entries()) {
-      expect(row - rows[rank]).toBeGreaterThanOrEqual(ROWS_CLEARING_A_MONSTER)
+    for (const [rank, { rise }] of rows.slice(1).entries()) {
+      const above = rows[rank]?.rise
+
+      expect(above).toBeDefined()
+      expect(rise - Number(above)).toBeGreaterThanOrEqual(
+        ROWS_CLEARING_A_MONSTER
+      )
     }
   })
 

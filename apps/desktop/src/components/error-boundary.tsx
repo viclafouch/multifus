@@ -6,7 +6,7 @@ import { EmptyState, EmptyStateMark } from '@/components/layout/empty-state'
 import { useShowWhenPainted } from '@/hooks/use-show-when-painted'
 import { revealJournal, screenStopped } from '@/lib/multifus'
 import { reloadScreen } from '@/lib/reload'
-import { errorMessage, ignore } from '@/lib/utils'
+import { errorMessage, forget } from '@/lib/utils'
 
 type ErrorBoundaryProps = Readonly<{
   children: React.ReactNode
@@ -20,18 +20,18 @@ export class ErrorBoundary extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
-  state: ErrorBoundaryState = { message: null }
+  override state: ErrorBoundaryState = { message: null }
 
   static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
     return { message: errorMessage(error) }
   }
 
   // oxlint-disable-next-line class-methods-use-this -- React only calls componentDidCatch on the instance
-  componentDidCatch(error: unknown) {
-    screenStopped(errorMessage(error)).catch(ignore)
+  override componentDidCatch(error: unknown) {
+    forget(screenStopped(errorMessage(error)))
   }
 
-  render() {
+  override render() {
     const { message } = this.state
 
     if (message === null) {
@@ -81,7 +81,7 @@ const CrashScreen = ({ message }: CrashScreenProps) => {
           variant="slate"
           size="sm"
           onClick={() => {
-            revealJournal().catch(ignore)
+            forget(revealJournal())
           }}
         >
           {t`Montrer le fichier du journal`}

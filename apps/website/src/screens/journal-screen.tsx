@@ -16,7 +16,9 @@ const NOTHING_YET = msg`La première version de Multifus n’est pas encore publ
 
 const RAIL_FLOOR = 2
 
-export const JournalScreen = ({ page }: PageScreenProps) => {
+type JournalScreenProps = PageScreenProps
+
+export const JournalScreen = ({ page }: JournalScreenProps) => {
   const { i18n } = useLingui()
   const language = useLanguage()
   const releases = releasesOf(__CHANGELOG__[language])

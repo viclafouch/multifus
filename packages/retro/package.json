@@ -11,8 +11,7 @@
     "./assets/*": "./src/assets/*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check:web": "pnpm run typecheck"
+    "typecheck": "tsrs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -23,7 +22,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.0",
-    "typescript": "^7.0.2"
+    "@viclafouch/tsconfig": "^1.0.0",
+    "tsrs": "^7.1.0"
   },
   "peerDependencies": {
     "@fontsource/bebas-neue": "^5.3.0",

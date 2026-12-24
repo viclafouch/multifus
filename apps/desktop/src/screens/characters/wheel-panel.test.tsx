@@ -1,14 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ShortcutBinding } from '@/@types/shortcuts'
 import type { WheelSize } from '@/@types/wheel'
 import { DEMO_FEWEST, DEMO_USUAL } from '@/constants/wheel'
 import {
   APPLE_AGENT,
   WINDOWS_AGENT,
+  decorOf,
   displayOf,
+  itemAt,
   pending,
   speakFrench,
+  textsOf,
   wheelSizeOf
 } from '@/test-doubles'
 
@@ -61,13 +65,11 @@ const show = async ({
 
   render(<WheelPanel wheel={size} shortcuts={shortcuts} run={() => {}} />)
 
-  await screen.findByText(HEADER_LINE)
+  expect(await screen.findByText(HEADER_LINE)).not.toBeNull()
 }
 
 const namesOf = () => {
-  return [...document.querySelectorAll('.wheel-name')].map((name) => {
-    return name.textContent
-  })
+  return textsOf('.wheel-name')
 }
 
 const gaugeUnder = (label: string) => {
@@ -126,14 +128,20 @@ describe('the plate of the characters wheel', () => {
   })
 
   it('follows the gauge while it is touched, and records only once released', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    gauge().focus()
-    fireEvent.keyDown(gauge(), { key: 'ArrowRight' })
+    act(() => {
+      gauge().focus()
+    })
+    await user.keyboard('{ArrowRight}')
 
-    await screen.findByText('420 px')
+    expect(await screen.findByText('420 px')).not.toBeNull()
 
-    expect(bridge.setWheelDiameter).toHaveBeenCalledWith(420)
+    expect(bridge.setWheelDiameter).toHaveBeenCalledWith(
+      SIZE.diameter + SIZE.step
+    )
   })
 
   it('draws six example characters, the way it is most often played', async () => {
@@ -147,61 +155,74 @@ describe('the plate of the characters wheel', () => {
   })
 
   it('brings the preview down to the player alone', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    crowd().focus()
+    act(() => {
+      crowd().focus()
+    })
 
-    for (let step = DEMO_USUAL; step > DEMO_FEWEST; step -= 1) {
-      fireEvent.keyDown(crowd(), { key: 'ArrowLeft' })
-    }
+    await user.keyboard(`{ArrowLeft>${DEMO_USUAL - DEMO_FEWEST}/}`)
 
-    await screen.findByText(String(DEMO_FEWEST))
+    expect(await screen.findByText(String(DEMO_FEWEST))).not.toBeNull()
 
-    expect(namesOf()).toStrictEqual([SIZE.demo[0].nickname])
+    expect(namesOf()).toStrictEqual([SIZE.demo[0]?.nickname])
     expect(bridge.setWheelDiameter).not.toHaveBeenCalled()
   })
 
   it('brings the preview up to the team of eight', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    crowd().focus()
+    act(() => {
+      crowd().focus()
+    })
 
-    for (let step = DEMO_USUAL; step < SIZE.demo.length; step += 1) {
-      fireEvent.keyDown(crowd(), { key: 'ArrowRight' })
-    }
+    await user.keyboard(`{ArrowRight>${SIZE.demo.length - DEMO_USUAL}/}`)
 
-    await screen.findByText(String(SIZE.demo.length))
+    expect(await screen.findByText(String(SIZE.demo.length))).not.toBeNull()
 
     expect(namesOf()).toHaveLength(SIZE.demo.length)
   })
 
   it('lights the slice the mouse hovers', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    const slices = [...document.querySelectorAll('.wheel-slice')]
+    const slices = decorOf('.wheel-slice')
 
-    fireEvent.pointerEnter(slices[1])
+    await user.hover(itemAt(slices, 1))
 
-    expect(slices[1].hasAttribute('data-hovered')).toBe(true)
-    expect(slices[0].hasAttribute('data-hovered')).toBe(false)
+    expect(slices[1]?.hasAttribute('data-hovered')).toBe(true)
+    expect(slices[0]?.hasAttribute('data-hovered')).toBe(false)
   })
 
   it('lays the real wheel on the button, with the world of the gauge', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Voir en vrai' }))
+    await user.click(screen.getByRole('button', { name: 'Voir en vrai' }))
 
     expect(bridge.previewWheel).toHaveBeenCalledWith(DEMO_USUAL)
   })
 
   it('takes into the real wheel the number the gauge shows', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    crowd().focus()
-    fireEvent.keyDown(crowd(), { key: 'ArrowRight' })
+    act(() => {
+      crowd().focus()
+    })
+    await user.keyboard('{ArrowRight}')
 
-    await screen.findByText(String(DEMO_USUAL + 1))
-    fireEvent.click(screen.getByRole('button', { name: 'Voir en vrai' }))
+    expect(await screen.findByText(String(DEMO_USUAL + 1))).not.toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Voir en vrai' }))
 
     expect(bridge.previewWheel).toHaveBeenCalledWith(DEMO_USUAL + 1)
   })
@@ -210,9 +231,7 @@ describe('the plate of the characters wheel', () => {
     it('says the wheel stays hidden there, on a Mac', async () => {
       await show({ agent: APPLE_AGENT })
 
-      expect(
-        screen.getByText(FULL_SCREEN_LINE).closest('.note-warning')
-      ).not.toBeNull()
+      expect(textsOf('.note-warning').join('')).toContain(FULL_SCREEN_LINE)
     })
 
     it('says nothing on Windows', async () => {

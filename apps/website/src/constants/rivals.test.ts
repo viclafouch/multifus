@@ -17,9 +17,15 @@ const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/u
 
 const LOST_BY_MULTIFUS = 2
 
+const MOST_RIVALS = 5
+
+const FEWEST_ROWS = 10
+
+const MOST_ROWS = 14
+
 describe('the table of the comparison', () => {
   it('holds no more than five rivals', () => {
-    expect(RIVAL_IDS.length).toBeLessThanOrEqual(5)
+    expect(RIVAL_IDS.length).toBeLessThanOrEqual(MOST_RIVALS)
   })
 
   it('lists exactly the rivals the table carries', () => {
@@ -44,8 +50,8 @@ describe('the table of the comparison', () => {
   })
 
   it('holds between ten and fourteen rows', () => {
-    expect(TRAIT_IDS.length).toBeGreaterThanOrEqual(10)
-    expect(TRAIT_IDS.length).toBeLessThanOrEqual(14)
+    expect(TRAIT_IDS.length).toBeGreaterThanOrEqual(FEWEST_ROWS)
+    expect(TRAIT_IDS.length).toBeLessThanOrEqual(MOST_ROWS)
   })
 
   it('lists exactly the rows the table carries', () => {

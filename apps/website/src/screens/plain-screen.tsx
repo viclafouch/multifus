@@ -5,7 +5,9 @@ import { PageKin } from '@/components/page-kin'
 import { PAGES } from '@/constants/pages'
 import { FOLD_ANCHOR } from '@/constants/site'
 
-export const PlainScreen = ({ page }: PageScreenProps) => {
+type PlainScreenProps = PageScreenProps
+
+export const PlainScreen = ({ page }: PlainScreenProps) => {
   const { kin } = PAGES[page]
 
   return (

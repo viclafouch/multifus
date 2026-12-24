@@ -1,5 +1,6 @@
 export { cn } from './cn'
-export { Button, buttonVariants, type ButtonLook } from './components/button'
+export { Button } from './components/button'
+export { buttonVariants, type ButtonLook } from './components/button-variants'
 export { Cross } from './components/cross'
 export { Curtain } from './components/curtain'
 export { Flag, type FlagLanguage } from './components/flag'

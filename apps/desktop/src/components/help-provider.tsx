@@ -1,8 +1,7 @@
 import React from 'react'
 import type { Snapshot } from '@/@types/snapshot'
 import { HealthDialog } from '@/components/health-dialog'
-import type { HelpDialog } from '@/components/help-context'
-import { HelpContext } from '@/components/help-context'
+import { type HelpDialog, HelpContext } from '@/components/help-context'
 import { QuestionsDialog } from '@/components/questions-dialog'
 import type { HealthSubject } from '@/helpers/health'
 

@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { RuneTableStatus } from '@/@types/rune'
 import type { ShortcutBinding } from '@/@types/shortcuts'
 import {
   APPLE_AGENT,
   WINDOWS_AGENT,
+  itemAt,
   pending,
   snapshotOf,
-  speakFrench
+  speakFrench,
+  textsOf
 } from '@/test-doubles'
 
 const bridge = {
@@ -26,6 +29,8 @@ vi.mock(import('@/lib/multifus'), () => {
 })
 
 const RUNE_TABLE: RuneTableStatus = snapshotOf().runeTable
+
+const ONE_STEP_WIDER = RUNE_TABLE.width + RUNE_TABLE.step
 
 const FULL_SCREEN_LINE =
   'Le tableau ne s’affiche pas sur un client en plein écran. Forgez dans une fenêtre agrandie.'
@@ -123,15 +128,19 @@ describe('the rune table screen', () => {
   })
 
   it('pushes the size to the preview while it is touched, and records it once released', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    gauge().focus()
-    fireEvent.keyDown(gauge(), { key: 'ArrowRight' })
+    act(() => {
+      gauge().focus()
+    })
+    await user.keyboard('{ArrowRight}')
 
-    await screen.findByText('440 px')
+    expect(await screen.findByText('440 px')).not.toBeNull()
 
-    expect(bridge.sizeRuneTable).toHaveBeenCalledWith(440)
-    expect(bridge.setRuneTableWidth).toHaveBeenCalledWith(440)
+    expect(bridge.sizeRuneTable).toHaveBeenCalledWith(ONE_STEP_WIDER)
+    expect(bridge.setRuneTableWidth).toHaveBeenCalledWith(ONE_STEP_WIDER)
   })
 
   it('carries the transparency gauge, from the full table to the ghost table', async () => {
@@ -144,18 +153,26 @@ describe('the rune table screen', () => {
   })
 
   it('lightens the table while it is touched, and records it only once released', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    veil().focus()
-    fireEvent.keyDown(veil(), { key: 'ArrowRight' })
+    act(() => {
+      veil().focus()
+    })
+    await user.keyboard('{ArrowRight}')
 
-    await screen.findByText('5 %')
+    expect(await screen.findByText('5 %')).not.toBeNull()
 
-    expect(bridge.fadeRuneTable).toHaveBeenCalledWith(5)
-    expect(bridge.setRuneTableTransparency).toHaveBeenCalledWith(5)
+    expect(bridge.fadeRuneTable).toHaveBeenCalledWith(RUNE_TABLE.veilStep)
+    expect(bridge.setRuneTableTransparency).toHaveBeenCalledWith(
+      RUNE_TABLE.veilStep
+    )
   })
 
   it('carries the switch of the other characters, off at the start', async () => {
+    const user = userEvent.setup()
+
     await show()
 
     const everywhere = screen.getByRole('switch', {
@@ -164,15 +181,17 @@ describe('the rune table screen', () => {
 
     expect(everywhere.getAttribute('aria-checked')).toBe('false')
 
-    fireEvent.click(everywhere)
+    await user.click(everywhere)
 
     expect(bridge.setRuneTableEverywhere).toHaveBeenCalledWith(true)
   })
 
   it('turns off the switch that is on', async () => {
+    const user = userEvent.setup()
+
     await show({ runeTable: { ...RUNE_TABLE, everywhere: true } })
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('switch', {
         name: 'Afficher sur tous les personnages connectés'
       })
@@ -182,20 +201,24 @@ describe('the rune table screen', () => {
   })
 
   it('lays the real table on the button, and does not offer a second one', async () => {
+    const user = userEvent.setup()
+
     await show()
 
     const posers = screen.getAllByRole('button', { name: 'Voir en vrai' })
 
-    fireEvent.click(posers[0])
+    await user.click(itemAt(posers, 0))
 
     expect(bridge.previewRuneTable).toHaveBeenCalledExactlyOnceWith()
     expect(posers).toHaveLength(1)
   })
 
   it('brings back the table pushed off the screen to the corner of the client', async () => {
+    const user = userEvent.setup()
+
     await show()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remettre' }))
+    await user.click(screen.getByRole('button', { name: 'Remettre' }))
 
     expect(bridge.recallRuneTable).toHaveBeenCalledExactlyOnceWith()
   })
@@ -204,9 +227,7 @@ describe('the rune table screen', () => {
     it('stands inside the preview plate, on a Mac', async () => {
       await show({ agent: APPLE_AGENT })
 
-      expect(
-        screen.getByText(FULL_SCREEN_LINE).closest('.note-warning')
-      ).not.toBeNull()
+      expect(textsOf('.note-warning').join('')).toContain(FULL_SCREEN_LINE)
     })
 
     it('says nothing on Windows', async () => {

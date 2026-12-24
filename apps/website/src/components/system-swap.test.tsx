@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
 import type { SystemId } from '@/@types/system'
 import { SystemSwap } from '@/components/system-swap'
@@ -33,6 +33,7 @@ const shotOf = (system: SystemId, language: Language = 'fr') => {
 }
 
 const layerOf = (system: SystemId) => {
+  // oxlint-disable-next-line testing-library/no-node-access -- the layer that fades has no role, and its class is what the test reads
   return shotOf(system).parentElement
 }
 
@@ -43,10 +44,6 @@ const besides = (shown: SystemId) => {
 }
 
 describe('the two shots the download page swaps', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it('holds one shot per system, whichever is shown', () => {
     show({ language: 'fr', shown: 'macos' })
 

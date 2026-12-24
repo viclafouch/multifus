@@ -1,7 +1,17 @@
 import React from 'react'
 import type { Clients } from '@/@types/snapshot'
 import { clients, onClients, watchClients } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
+
+const closeOnceOpened = async (opened: Promise<() => void>) => {
+  try {
+    const stop = await opened
+
+    stop()
+  } finally {
+    forget(watchClients(false))
+  }
+}
 
 export const useClients = () => {
   const [counted, setCounted] = React.useState<Clients | null>(null)
@@ -15,7 +25,7 @@ export const useClients = () => {
       }
     }
 
-    const opened = (async () => {
+    const open = async () => {
       const stop = await onClients(remember)
 
       await watchClients(true)
@@ -23,21 +33,16 @@ export const useClients = () => {
       remember(await clients())
 
       return stop
-    })()
+    }
 
-    opened.catch(ignore)
+    const opened = open()
+
+    forget(opened)
 
     return () => {
       isLive = false
 
-      opened
-        .then((stop) => {
-          stop()
-        }, ignore)
-        .finally(() => {
-          watchClients(false).catch(ignore)
-        })
-        .catch(ignore)
+      forget(closeOnceOpened(opened))
     }
   }, [])
 

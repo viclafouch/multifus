@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Button, type ButtonLook } from '@multifus/retro'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 type LinkButtonProps = Readonly<{
   label: string
@@ -16,7 +16,7 @@ export const LinkButton = ({
   size = 'sm'
 }: LinkButtonProps) => {
   const handleClick = () => {
-    onOpen().catch(ignore)
+    forget(onOpen())
   }
 
   return (

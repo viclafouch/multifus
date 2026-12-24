@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
 import { SiteFooter } from '@/components/site-footer'
 import { PROJECT_LINKS } from '@/constants/elsewhere'
@@ -23,10 +23,6 @@ const show = (language: Language) => {
 }
 
 describe('the site footer', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it.each(LANGUAGES)('leads to every page of the site in %s', (language) => {
     show(language)
 

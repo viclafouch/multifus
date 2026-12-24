@@ -14,7 +14,24 @@ const ICNS_FILE = join(
 
 const BLOCK_HEADER_SIZE = 8
 
-const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex')
+
+const FOUR_BYTES = 4
+
+const PNG_BODY_AT = 8
+
+const HEADER_AT = {
+  bitDepth: 8,
+  colorType: 9,
+  interlace: 12
+} as const satisfies Record<string, number>
+
+const ROW_FILTERS = {
+  sub: 1,
+  up: 2,
+  average: 3,
+  paeth: 4
+} as const satisfies Record<string, number>
 
 const ARGB_SIGNATURE = Buffer.from('ARGB', 'ascii')
 
@@ -34,19 +51,18 @@ const LITERAL_CEILING = 128
 
 const RUN_BIAS = 125
 
-const CHANNELS_OF_COLOR_TYPE: Record<number, number> = {
-  0: 1,
-  2: 3,
-  4: 2,
-  6: 4
-}
+type ColorLayout = Readonly<{
+  type: number
+  channels: number
+  alphaAt: number | null
+}>
 
-const ALPHA_OF_COLOR_TYPE: Record<number, number | null> = {
-  0: null,
-  2: null,
-  4: 1,
-  6: 3
-}
+const COLOR_LAYOUTS = [
+  { type: 0, channels: 1, alphaAt: null },
+  { type: 2, channels: 3, alphaAt: null },
+  { type: 4, channels: 2, alphaAt: 1 },
+  { type: 6, channels: 4, alphaAt: 3 }
+] as const satisfies readonly ColorLayout[]
 
 const DRAWN_SLOTS = 10
 
@@ -60,14 +76,14 @@ const blocksOf = (icns: Buffer) => {
   let at = BLOCK_HEADER_SIZE
 
   while (at + BLOCK_HEADER_SIZE <= icns.length) {
-    const size = icns.readUInt32BE(at + 4)
+    const size = icns.readUInt32BE(at + FOUR_BYTES)
 
     if (size < BLOCK_HEADER_SIZE) {
       break
     }
 
     found.push({
-      kind: icns.toString('ascii', at, at + 4),
+      kind: icns.toString('ascii', at, at + FOUR_BYTES),
       body: icns.subarray(at + BLOCK_HEADER_SIZE, at + size)
     })
 
@@ -90,6 +106,33 @@ const paethOf = (left: number, above: number, corner: number) => {
   return toAbove <= toCorner ? above : corner
 }
 
+type GuessParams = Readonly<{
+  filter: number
+  left: number
+  above: number
+  corner: number
+}>
+
+const guessOf = ({ filter, left, above, corner }: GuessParams) => {
+  switch (filter) {
+    case ROW_FILTERS.sub: {
+      return left
+    }
+    case ROW_FILTERS.up: {
+      return above
+    }
+    case ROW_FILTERS.average: {
+      return Math.floor((left + above) / 2)
+    }
+    case ROW_FILTERS.paeth: {
+      return paethOf(left, above, corner)
+    }
+    default: {
+      return 0
+    }
+  }
+}
+
 type UnfilterParams = Readonly<{
   filtered: Buffer
   stride: number
@@ -101,44 +144,38 @@ const unfiltered = ({ filtered, stride, bytesPerPixel }: UnfilterParams) => {
   const raw = Buffer.alloc(rows * stride)
 
   for (let row = 0; row < rows; row += 1) {
-    const kind = filtered[row * (stride + 1)]
+    const filter = filtered.readUInt8(row * (stride + 1))
     const from = row * (stride + 1) + 1
     const to = row * stride
 
     for (let at = 0; at < stride; at += 1) {
-      const value = filtered[from + at]
-      const left = at >= bytesPerPixel ? raw[to + at - bytesPerPixel] : 0
-      const above = row > 0 ? raw[to - stride + at] : 0
+      const value = filtered.readUInt8(from + at)
+      const left =
+        at >= bytesPerPixel ? raw.readUInt8(to + at - bytesPerPixel) : 0
+      const above = row > 0 ? raw.readUInt8(to - stride + at) : 0
       const corner =
         row > 0 && at >= bytesPerPixel
-          ? raw[to - stride + at - bytesPerPixel]
+          ? raw.readUInt8(to - stride + at - bytesPerPixel)
           : 0
+      const guess = guessOf({ filter, left, above, corner })
 
-      switch (kind) {
-        case 1: {
-          raw[to + at] = (value + left) & BYTE_MASK
-          break
-        }
-        case 2: {
-          raw[to + at] = (value + above) & BYTE_MASK
-          break
-        }
-        case 3: {
-          raw[to + at] = (value + Math.floor((left + above) / 2)) & BYTE_MASK
-          break
-        }
-        case 4: {
-          raw[to + at] = (value + paethOf(left, above, corner)) & BYTE_MASK
-          break
-        }
-        default: {
-          raw[to + at] = value
-        }
-      }
+      raw.writeUInt8((value + guess) & BYTE_MASK, to + at)
     }
   }
 
   return raw
+}
+
+const layoutOf = (colorType: number) => {
+  const layout = COLOR_LAYOUTS.find(({ type }) => {
+    return type === colorType
+  })
+
+  if (layout === undefined) {
+    throw new Error(`no PNG color type is numbered ${colorType}`)
+  }
+
+  return layout
 }
 
 const clearPixelsOfPng = (png: Buffer) => {
@@ -150,18 +187,22 @@ const clearPixelsOfPng = (png: Buffer) => {
 
   while (at + CHUNK_OVERHEAD <= png.length) {
     const length = png.readUInt32BE(at)
-    const kind = png.toString('ascii', at + 4, at + 8)
-    const body = png.subarray(at + 8, at + 8 + length)
+    const kind = png.toString('ascii', at + FOUR_BYTES, at + PNG_BODY_AT)
+    const body = png.subarray(at + PNG_BODY_AT, at + PNG_BODY_AT + length)
 
     if (kind === 'IHDR') {
       width = body.readUInt32BE(0)
-      channels = CHANNELS_OF_COLOR_TYPE[body[9]] ?? 0
-      alphaAt = ALPHA_OF_COLOR_TYPE[body[9]] ?? null
+      const layout = layoutOf(body.readUInt8(HEADER_AT.colorType))
 
-      expect(body[8], 'the icon is drawn at eight bits a channel').toBe(
-        EIGHT_BITS
+      ;({ channels, alphaAt } = layout)
+
+      expect(
+        body[HEADER_AT.bitDepth],
+        'the icon is drawn at eight bits a channel'
+      ).toBe(EIGHT_BITS)
+      expect(body[HEADER_AT.interlace], 'the icon is not interlaced').toBe(
+        NO_INTERLACE
       )
-      expect(body[12], 'the icon is not interlaced').toBe(NO_INTERLACE)
     }
 
     if (kind === 'IDAT') {
@@ -198,7 +239,7 @@ const runLengthDecoded = (packed: Buffer, wanted: number) => {
   let written = 0
 
   while (written < wanted && read < packed.length) {
-    const control = packed[read]
+    const control = packed.readUInt8(read)
 
     read += 1
 
@@ -212,7 +253,7 @@ const runLengthDecoded = (packed: Buffer, wanted: number) => {
       continue
     }
 
-    raw.fill(packed[read], written, written + control - RUN_BIAS)
+    raw.fill(packed.readUInt8(read), written, written + control - RUN_BIAS)
     written += control - RUN_BIAS
     read += 1
   }
@@ -237,24 +278,30 @@ const clearPixelsOfArgb = (block: Buffer, pixels: number) => {
   return clear
 }
 
-const ARGB_SIDES: Record<string, number> = {
-  ic04: 16,
-  ic05: 32
-}
+const ARGB_SIDES = new Map(
+  Object.entries({ ic04: 16, ic05: 32 } as const satisfies Record<
+    string,
+    number
+  >)
+)
 
 const clearPixelsOf = ({ kind, body }: Block) => {
   if (body.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
     return clearPixelsOfPng(body)
   }
 
-  const side = ARGB_SIDES[kind]
+  const side = ARGB_SIDES.get(kind)
+
+  if (side === undefined) {
+    throw new Error(`${kind} is neither a PNG nor a slot of a known side`)
+  }
 
   return clearPixelsOfArgb(body, side * side)
 }
 
 describe('the macOS icon', () => {
   const slots = blocksOf(readFileSync(ICNS_FILE)).filter(({ kind }) => {
-    return kind in ARGB_SIDES || kind.startsWith('ic')
+    return ARGB_SIDES.has(kind) || kind.startsWith('ic')
   })
 
   it('carries every slot draw:icon draws', () => {

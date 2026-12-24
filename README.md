@@ -68,7 +68,7 @@ packages/
 pnpm install    # also installs the git hook that replays the CI checks
 pnpm dev:app    # runs the desktop application
 pnpm dev:site   # runs the website
-pnpm check      # formatting, lints and tests, both languages, every workspace
+pnpm check      # formatting, lints, types and tests, both languages, every workspace
 ```
 
 ## Licence

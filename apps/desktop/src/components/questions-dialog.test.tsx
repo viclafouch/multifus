@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { Snapshot } from '@/@types/snapshot'
 import { QUESTIONS } from '@/constants/questions'
+import type { MapName } from '@/constants/world'
 import {
   APPLE_AGENT,
   WINDOWS_AGENT,
@@ -46,8 +49,8 @@ const show = async ({ agent = WINDOWS_AGENT }: ShowParams = {}) => {
     await import('@/components/map-navigation-provider')
   const { HelpSection } = await import('@/screens/settings/help-section')
 
-  const run = vi.fn()
-  const goToMap = vi.fn()
+  const run = vi.fn<(action: Promise<Snapshot>) => void>()
+  const goToMap = vi.fn<(map: MapName) => void>()
 
   render(
     <MapNavigationProvider onGo={goToMap}>
@@ -61,15 +64,19 @@ const show = async ({ agent = WINDOWS_AGENT }: ShowParams = {}) => {
 }
 
 const openQuestions = async (params: ShowParams = {}) => {
+  const user = userEvent.setup()
+
   const shown = await show(params)
 
-  fireEvent.click(screen.getByRole('button', { name: 'Ouvrir' }))
+  await user.click(screen.getByRole('button', { name: 'Ouvrir' }))
 
   return shown
 }
 
-const ask = (asked: string) => {
-  fireEvent.click(screen.getByRole('button', { name: asked }))
+const ask = async (asked: string) => {
+  const user = userEvent.setup()
+
+  await user.click(screen.getByRole('button', { name: asked }))
 }
 
 describe('the frequent questions', () => {
@@ -99,7 +106,7 @@ describe('the frequent questions', () => {
       screen.queryByText(/un réglage a pu changer sans le dire/u)
     ).toBeNull()
 
-    ask(ASKED[1])
+    await ask(ASKED[1])
 
     expect(
       screen.getByText(/un réglage a pu changer sans le dire/u)
@@ -109,8 +116,8 @@ describe('the frequent questions', () => {
   it('keeps only one answer open at a time', async () => {
     await openQuestions()
 
-    ask(ASKED[1])
-    ask(ASKED[3])
+    await ask(ASKED[1])
+    await ask(ASKED[3])
 
     expect(
       screen.queryByText(/un réglage a pu changer sans le dire/u)
@@ -121,11 +128,13 @@ describe('the frequent questions', () => {
   })
 
   it('leads to the system settings when the answer is there', async () => {
+    const user = userEvent.setup()
+
     await openQuestions()
 
-    ask(ASKED[0])
+    await ask(ASKED[0])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Ouvrir Notifications' })
     )
 
@@ -135,7 +144,7 @@ describe('the frequent questions', () => {
   it('hands over no panel on Mac, where the banner is to be kept', async () => {
     await openQuestions({ agent: APPLE_AGENT })
 
-    ask(ASKED[0])
+    await ask(ASKED[0])
 
     expect(screen.getByText(/c’est elle qui prévient Multifus/u)).not.toBeNull()
     expect(
@@ -144,11 +153,13 @@ describe('the frequent questions', () => {
   })
 
   it('takes you to the Shortcuts map and closes behind it', async () => {
+    const user = userEvent.setup()
+
     const { goToMap } = await openQuestions()
 
-    ask(ASKED[3])
+    await ask(ASKED[3])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Aller aux Raccourcis' })
     )
 
@@ -157,11 +168,13 @@ describe('the frequent questions', () => {
   })
 
   it('starts the setup again from the answer', async () => {
+    const user = userEvent.setup()
+
     const { run } = await openQuestions()
 
-    ask(ASKED[1])
+    await ask(ASKED[1])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Revoir la mise en route' })
     )
 
@@ -171,19 +184,23 @@ describe('the frequent questions', () => {
   })
 
   it('closes the dialog to show the setting that enlarges', async () => {
+    const user = userEvent.setup()
+
     await openQuestions()
 
-    ask(ASKED[2])
+    await ask(ASKED[2])
 
-    fireEvent.click(screen.getByRole('button', { name: 'Voir le réglage' }))
+    await user.click(screen.getByRole('button', { name: 'Voir le réglage' }))
 
     expect(screen.queryByText(ASKED[2])).toBeNull()
   })
 
   it('closes on the cross', async () => {
+    const user = userEvent.setup()
+
     await openQuestions()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await user.click(screen.getByRole('button', { name: 'Fermer' }))
 
     expect(screen.queryByText(ASKED[3])).toBeNull()
   })

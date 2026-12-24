@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import type { AskId, AskLine } from '@/@types/ask'
 import type { Language } from '@/@types/language'
 import { LANGUAGES } from '@/constants/languages'
@@ -8,6 +8,7 @@ import { PAGE_QUESTIONS, QUESTIONS } from '@/constants/questions'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import { FaqScreen } from '@/screens/faq-screen'
+import { decorOf } from '@/test-decor'
 import { showAt } from '@/test-router'
 
 const show = (language: Language) => {
@@ -22,7 +23,7 @@ const show = (language: Language) => {
 }
 
 const rowsOf = () => {
-  return [...document.querySelectorAll('details[data-ask]')]
+  return screen.getAllByRole('group')
 }
 
 const marksOf = (ask: AskId) => {
@@ -52,10 +53,6 @@ const EVERY_STRESSED = EVERY_MARK.filter((mark) => {
 })
 
 describe('the screen of the faq', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it('shows the questions the page announces, in the same order', () => {
     show('fr')
 
@@ -69,8 +66,8 @@ describe('the screen of the faq', () => {
   it.each(LANGUAGES)('asks each one in %s', (language) => {
     show(language)
 
-    const asked = rowsOf().map((row) => {
-      return row.querySelector('summary')?.textContent
+    const asked = decorOf('summary').map((summary) => {
+      return summary.textContent
     })
 
     expect(asked).toStrictEqual(
@@ -96,8 +93,12 @@ describe('the screen of the faq', () => {
   it('answers each question with at least one line', () => {
     show('fr')
 
-    for (const row of rowsOf()) {
-      expect(row.querySelector('.answer')?.textContent).not.toBe('')
+    const answers = decorOf('.answer')
+
+    expect(answers).toHaveLength(PAGE_QUESTIONS.faq.length)
+
+    for (const answer of answers) {
+      expect(answer.textContent).not.toBe('')
     }
   })
 
@@ -105,7 +106,7 @@ describe('the screen of the faq', () => {
     show('fr')
 
     const written = new Set(
-      [...document.querySelectorAll('.answer a')].map((link) => {
+      decorOf('.answer a').map((link) => {
         return link.getAttribute('href')
       })
     )
@@ -118,9 +119,7 @@ describe('the screen of the faq', () => {
   it('stresses the words an answer asks to stress', () => {
     show('fr')
 
-    expect(document.querySelectorAll('.answer strong')).toHaveLength(
-      EVERY_STRESSED.length
-    )
+    expect(decorOf('.answer strong')).toHaveLength(EVERY_STRESSED.length)
   })
 
   it('leaves no markup of its own in the text it shows', () => {

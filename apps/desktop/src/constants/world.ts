@@ -49,3 +49,5 @@ export const MAP_NAMES = {
   settings: msg`Paramètres`,
   about: msg`À propos`
 } as const satisfies Record<MapName, Phrase>
+
+export const LEAVE_MS = 300

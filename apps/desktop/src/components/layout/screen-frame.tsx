@@ -20,6 +20,7 @@ export const ScreenFrame = ({
   return (
     <div
       ref={ref}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `fieldset` brings its own min-width, the drawn screen must render as a plain box
       role="group"
       aria-label={label}
       style={{ aspectRatio: ratio }}

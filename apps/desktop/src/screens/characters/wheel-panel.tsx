@@ -55,7 +55,7 @@ export const WheelPanel = ({ wheel, shortcuts, run }: WheelPanelProps) => {
         />
         <GaugeRow
           label={t`Taille`}
-          reading={t`${draft} px`}
+          reading={t({ message: `${draft} px` })}
           current={draft}
           min={wheel.smallest}
           max={wheel.widest}

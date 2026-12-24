@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Display } from '@/@types/display'
 import type { Onboarding } from '@/@types/onboarding'
 import type { Character } from '@/@types/roster'
@@ -42,7 +43,9 @@ export function pending(): Promise<never> {
   return new Promise(() => {})
 }
 
-const LATE_DIALOG_WAIT_MS = OPENING_WAIT_MS + 800
+const LATE_DIALOG_MARGIN_MS = 800
+
+const LATE_DIALOG_WAIT_MS = OPENING_WAIT_MS + LATE_DIALOG_MARGIN_MS
 
 export const findLateDialog = () => {
   return screen.findByRole('dialog', {}, { timeout: LATE_DIALOG_WAIT_MS })
@@ -77,14 +80,80 @@ export type Combination = {
   readonly metaKey?: boolean
 }
 
-export const strike = (field: HTMLElement, combination: Combination) => {
-  fireEvent.keyDown(field, { key: combination.code, ...combination })
+const heldBy = ({ ctrlKey, altKey, shiftKey, metaKey }: Combination) => {
+  return [
+    ctrlKey === true ? 'Control' : null,
+    altKey === true ? 'Alt' : null,
+    shiftKey === true ? 'Shift' : null,
+    metaKey === true ? 'Meta' : null
+  ].filter((modifier) => {
+    return modifier !== null
+  })
 }
 
-export const keyCapsOf = (field: HTMLElement) => {
-  return [...field.querySelectorAll('kbd')].map((keyCap) => {
-    return keyCap.textContent
+export const strike = async (field: HTMLElement, combination: Combination) => {
+  const user = userEvent.setup()
+  const held = heldBy(combination)
+
+  const pressed = held.map((modifier) => {
+    return `{${modifier}>}`
   })
+  const released = held.map((modifier) => {
+    return `{/${modifier}}`
+  })
+
+  act(() => {
+    field.focus()
+  })
+  await user.keyboard(
+    [...pressed, `[${combination.code}]`, ...released].join('')
+  )
+}
+
+export const itemAt = <Item>(items: readonly Item[], rank: number) => {
+  const item = items[rank]
+
+  if (item === undefined) {
+    throw new Error(`nothing stands at rank ${rank}`)
+  }
+
+  return item
+}
+
+export const decorOf = (selector: string, root: ParentNode = document) => {
+  // oxlint-disable-next-line testing-library/no-node-access -- the decor stays out of the accessibility tree, so no query reaches it
+  return [...root.querySelectorAll(selector)]
+}
+
+export const textsOf = (selector: string, root?: ParentNode) => {
+  return decorOf(selector, root).map((drawn) => {
+    return drawn.textContent
+  })
+}
+
+export const keyCapsOf = (field?: HTMLElement) => {
+  return textsOf('kbd', field)
+}
+
+type Point = Readonly<{
+  x: number
+  y: number
+}>
+
+const onScreen = ({ x, y }: Point) => {
+  return { x, y, screenX: x, screenY: y }
+}
+
+export const pressAt = (target: Element, point: Point) => {
+  return { keys: '[MouseLeft>]', target, coords: onScreen(point) }
+}
+
+export const dragTo = (target: Element, point: Point) => {
+  return { target, coords: onScreen(point) }
+}
+
+export const releaseAt = (target: Element, point: Point) => {
+  return { keys: '[/MouseLeft]', target, coords: onScreen(point) }
 }
 
 const BLANK_SCREEN: Display = {

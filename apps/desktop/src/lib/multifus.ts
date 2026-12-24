@@ -294,7 +294,6 @@ export const note = async () => {
   return invoke<JSONContent | null>('note')
 }
 
-// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- Tiptap declares JSONContent mutable all the way down, and the bridge only hands it on
 export const writeNote = async (written: JSONContent) => {
   return invoke<null>('write_note', { note: written })
 }

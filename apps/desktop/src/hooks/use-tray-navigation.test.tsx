@@ -8,7 +8,7 @@ const rust = vi.hoisted(() => {
   return {
     asked: null as TrayHandler | null,
     open: null as (() => void) | null,
-    unlisten: vi.fn()
+    unlisten: vi.fn<() => void>()
   }
 })
 

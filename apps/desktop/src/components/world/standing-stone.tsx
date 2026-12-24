@@ -2,14 +2,13 @@ import React from 'react'
 import { plural, t } from '@lingui/core/macro'
 import type { Character } from '@/@types/roster'
 import { Head } from '@/components/world/head'
+import { LEAVE_MS } from '@/constants/world'
 import { useAlreadyLanded } from '@/hooks/use-already-landed'
 import { useGlide } from '@/hooks/use-glide'
 import { useLingering } from '@/hooks/use-lingering'
 
 const ONE_ROW = 4
 const TWO_ROWS = 8
-
-export const LEAVE_MS = 300
 
 type StandingStoneProps = Readonly<{
   characters: readonly Character[]

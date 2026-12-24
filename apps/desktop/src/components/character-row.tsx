@@ -73,7 +73,7 @@ export const CharacterRow = ({
         ref={handleRef}
         variant="bare"
         size="icon-tight"
-        aria-label={t`Déplacer ${nickname} dans le défilement`}
+        aria-label={t({ message: `Déplacer ${nickname} dans le défilement` })}
         className="cursor-grab touch-none text-muted-foreground/30 group-hover:text-muted-foreground/70 active:cursor-grabbing"
       >
         <GripVertical strokeWidth={1.75} />

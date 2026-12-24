@@ -5,7 +5,7 @@ description: Fabrique la boucle sans son qu'une capture d'écran doit devenir, e
 
 # Une capture en boucle
 
-`make-loop.mjs` fait le rendu, et `node .claude/skills/make-loop/make-loop.mjs --help` dit ses options. Ce fichier dit ce qu'il faut décider avant de le lancer, parce que le script ne devine ni le format, ni la largeur, ni le recadrage.
+`make-loop.ts` fait le rendu, et `node .claude/skills/make-loop/scripts/make-loop.ts --help` dit ses options. Ce fichier dit ce qu'il faut décider avant de le lancer, parce que le script ne devine ni le format, ni la largeur, ni le recadrage.
 
 ## Les étapes
 
@@ -22,7 +22,7 @@ description: Fabrique la boucle sans son qu'une capture d'écran doit devenir, e
 Le script rétrécit, il n'agrandit pas : une capture plus étroite que la largeur
 d'arrivée donne une plaque molle, et rien ne la rattrape.
 
-`node .claude/skills/make-loop/frame-dofus.mjs` règle chaque fenêtre de Dofus à
+`node .claude/skills/make-loop/scripts/frame-dofus.ts` règle chaque fenêtre de Dofus à
 702 × 560 points et dit les deux sélections à donner à l'enregistreur, 700 × 410
 points chacune. C'est la taille des boucles déjà posées, et elle tient d'une
 vidéo à l'autre : une fenêtre plus grande montre le jeu à une autre échelle, et
@@ -42,6 +42,6 @@ le recadrage 16:9 jette la ligne même qu'elle montre.
 
 **Jamais de son.** Le script retire la piste audio, et le lecteur joue en sourdine : c'est cette paire qui autorise iOS à démarrer la lecture sans un geste de l'utilisateur. Une piste audio, même vide, la lui refuse.
 
-**gifski, jamais `palettegen`.** La chaîne `palettegen`/`paletteuse` de ffmpeg, palette neuve à chaque image, rend un fichier dix fois plus lourd pour le même œil : 127 Mo là où gifski en fait 12. Le script n'appelle ffmpeg que pour sortir les images.
+**gifski, jamais `palettegen`.** La chaîne `palettegen`/`paletteuse` de ffmpeg, palette neuve à chaque image, rend un fichier dix fois plus lourd pour le même œil : 127 Mo là où gifski en fait 12. Le script n'appelle ffmpeg que pour sortir les images, et il donne toujours `--width` à gifski, qui raboterait sinon la sortie à environ 800 × 600.
 
 **Une capture du jeu est une image d'Ankama.** Elle se pose dans `packages/ankama`, que la licence du dépôt exclut, et nulle part ailleurs.

@@ -1,7 +1,7 @@
 import React from 'react'
+import { loadMaps } from '@/lib/maps'
 import { windowPainted } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
-import { loadMaps } from '@/screens/deferred-map'
+import { forget } from '@/lib/utils'
 
 const matchIsDrawn = (image: HTMLImageElement) => {
   return getComputedStyle(image).opacity !== '0'
@@ -10,14 +10,22 @@ const matchIsDrawn = (image: HTMLImageElement) => {
 const showOnceSettled = async () => {
   await document.fonts.ready
 
-  const decodings = Array.from(document.images)
+  const decodings = [...document.images]
     .filter(matchIsDrawn)
-    .map((image) => {
-      return image.decode().catch(ignore)
+    .map(async (image) => {
+      return image.decode()
     })
 
-  await Promise.all(decodings)
+  await Promise.allSettled(decodings)
   await windowPainted()
+}
+
+const showThenLoadMaps = async () => {
+  try {
+    await showOnceSettled()
+  } finally {
+    await loadMaps()
+  }
 }
 
 export const useShowWhenPainted = (isReady: boolean) => {
@@ -26,6 +34,6 @@ export const useShowWhenPainted = (isReady: boolean) => {
       return
     }
 
-    showOnceSettled().then(loadMaps, loadMaps).catch(ignore)
+    forget(showThenLoadMaps())
   }, [isReady])
 }

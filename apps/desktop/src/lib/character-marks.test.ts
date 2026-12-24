@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
+import type { Snapshot } from '@/@types/snapshot'
 import { characterMarks } from '@/lib/character-marks'
+import { ignore } from '@/lib/utils'
 import { snapshotOf } from '@/test-doubles'
 
 type Invoked = {
@@ -20,9 +22,9 @@ const listenIPC = () => {
   return invoked
 }
 
-const settled = async () => {
-  await new Promise((resolve) => {
-    setTimeout(resolve, 0)
+const settled = async (invoked: readonly Invoked[], count: number) => {
+  await vi.waitFor(() => {
+    expect(invoked).toHaveLength(count)
   })
 }
 
@@ -33,10 +35,10 @@ describe('the moves of a character', () => {
 
   it('gives its gender to the named character', async () => {
     const invoked = listenIPC()
-    const run = vi.fn()
+    const run = vi.fn<(action: Promise<Snapshot>) => void>()
 
     characterMarks({ run }).handleSetGender('Kanpaï', 'female')
-    await settled()
+    await settled(invoked, 1)
 
     expect(invoked).toStrictEqual([
       {
@@ -50,8 +52,8 @@ describe('the moves of a character', () => {
   it('gives its class, under the name Rust expects', async () => {
     const invoked = listenIPC()
 
-    characterMarks({ run: vi.fn() }).handleSetClass('Kanpaï', 'iop')
-    await settled()
+    characterMarks({ run: ignore }).handleSetClass('Kanpaï', 'iop')
+    await settled(invoked, 1)
 
     expect(invoked).toStrictEqual([
       { command: 'set_class', payload: { nickname: 'Kanpaï', class: 'iop' } }
@@ -60,11 +62,11 @@ describe('the moves of a character', () => {
 
   it('gives its color, and takes it away when it is null', async () => {
     const invoked = listenIPC()
-    const marks = characterMarks({ run: vi.fn() })
+    const marks = characterMarks({ run: ignore })
 
     marks.handleSetColor('Kanpaï', 'red')
     marks.handleSetColor('Kanpaï', null)
-    await settled()
+    await settled(invoked, 2)
 
     expect(invoked).toStrictEqual([
       { command: 'set_color', payload: { nickname: 'Kanpaï', color: 'red' } },
@@ -74,10 +76,10 @@ describe('the moves of a character', () => {
 
   it('removes the named character from the roster', async () => {
     const invoked = listenIPC()
-    const run = vi.fn()
+    const run = vi.fn<(action: Promise<Snapshot>) => void>()
 
     characterMarks({ run }).handleRemove('Kanpaï')
-    await settled()
+    await settled(invoked, 1)
 
     expect(invoked).toStrictEqual([
       { command: 'remove_character', payload: { nickname: 'Kanpaï' } }
@@ -87,13 +89,13 @@ describe('the moves of a character', () => {
 
   it('sets a portrait in two steps, the class then the gender', async () => {
     const invoked = listenIPC()
-    const run = vi.fn()
+    const run = vi.fn<(action: Promise<Snapshot>) => void>()
 
     characterMarks({ run }).handleSetPortrait('Kanpaï', {
       class: 'sadida',
       gender: 'female'
     })
-    await settled()
+    await settled(invoked, 2)
 
     expect(
       invoked.map((call) => {

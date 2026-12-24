@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Character } from '@/@types/roster'
 import { characterOf } from '@/test-doubles'
 
@@ -74,10 +75,12 @@ describe('the home screen', () => {
     expect(screen.getByText('2 connectés')).not.toBeNull()
   })
 
-  it('removes from the roster without asking anything, and without opening the card', () => {
+  it('removes from the roster without asking anything, and without opening the card', async () => {
+    const user = userEvent.setup()
+
     show([characterOf({ nickname: 'Bravo', online: false })])
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Retirer Bravo du roster' })
     )
 

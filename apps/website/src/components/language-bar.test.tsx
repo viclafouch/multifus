@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { cleanup, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
 import { LanguageBar } from '@/components/language-bar'
 import { LANGUAGE_NAMES, LANGUAGES } from '@/constants/languages'
@@ -20,10 +20,6 @@ const show = (current: Language) => {
 }
 
 describe('the language bar', () => {
-  afterEach(() => {
-    cleanup()
-  })
-
   it('lays the three flags, each language naming itself', () => {
     show('fr')
 

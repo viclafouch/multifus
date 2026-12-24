@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { i18n } from '@lingui/core'
 import { RUNE_FAMILY_IDS } from '@multifus/runes'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { RUNE_FAMILY_NAMES, TABLE_DRAWN_WIDTH } from '@/constants/runes'
-import { pending } from '@/test-doubles'
+import { dragTo, itemAt, pending, pressAt, releaseAt } from '@/test-doubles'
 
 const bridge = {
   moveRuneTable: vi.fn(pending),
@@ -24,8 +25,6 @@ vi.mock(import('@/lib/multifus'), () => {
 
 const { RuneTableWindow } = await import('@/screens/rune-table-window')
 
-const POINTER = 3
-
 const TABLE_HEIGHT = 647.4
 
 const LOOK = 0.4
@@ -44,22 +43,11 @@ const table = () => {
   return screen.getByRole('group', { name: 'Tableau des runes' })
 }
 
-const takenAt = (element: Element, screenX: number, screenY: number) => {
-  fireEvent.pointerDown(element, {
-    button: 0,
-    pointerId: POINTER,
-    screenX,
-    screenY
-  })
-}
+const START = { x: 200, y: 200 }
 
-const moveTo = (screenX: number, screenY: number) => {
-  fireEvent.pointerMove(table(), { pointerId: POINTER, screenX, screenY })
-}
+const AWAY = { x: 260, y: 240 }
 
-const letGo = (screenX: number, screenY: number) => {
-  fireEvent.pointerUp(table(), { pointerId: POINTER, screenX, screenY })
-}
+const ONE_PIXEL_AWAY = { x: 201, y: 200 }
 
 describe('the rune table laid on the game', () => {
   it('carries its title and the five families', () => {
@@ -99,51 +87,68 @@ describe('the rune table laid on the game', () => {
   })
 
   it('is grabbed by a number of the table as by an edge', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    const weight = screen.getAllByText('100')[0]
+    const weight = itemAt(screen.getAllByText('100'), 0)
 
-    takenAt(weight, 200, 200)
-    moveTo(260, 240)
+    await user.pointer([pressAt(weight, START), dragTo(table(), AWAY)])
 
     await waitFor(() => {
-      expect(bridge.moveRuneTable).toHaveBeenCalledWith(60, 40)
+      expect(bridge.moveRuneTable).toHaveBeenCalledWith(
+        AWAY.x - START.x,
+        AWAY.y - START.y
+      )
     })
   })
 
-  it('writes nothing on a clean click, without a pixel of drift', () => {
+  it('writes nothing on a clean click, without a pixel of drift', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    takenAt(table(), 200, 200)
-    moveTo(201, 200)
-    letGo(201, 200)
+    await user.pointer([
+      pressAt(table(), START),
+      dragTo(table(), ONE_PIXEL_AWAY),
+      releaseAt(table(), ONE_PIXEL_AWAY)
+    ])
 
     expect(bridge.moveRuneTable).not.toHaveBeenCalled()
     expect(bridge.runeTableSettled).not.toHaveBeenCalled()
   })
 
   it('records the place once the table is released', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    takenAt(table(), 200, 200)
-    moveTo(300, 200)
-    letGo(300, 200)
+    await user.pointer([
+      pressAt(table(), START),
+      dragTo(table(), AWAY),
+      releaseAt(table(), AWAY)
+    ])
 
     await waitFor(() => {
       expect(bridge.runeTableSettled).toHaveBeenCalledExactlyOnceWith()
     })
   })
 
-  it('closes on the cross, and the cross never moves it', () => {
+  it('closes on the cross, and the cross never moves it', async () => {
+    const user = userEvent.setup()
+
     show()
 
     const cross = screen.getByRole('button', {
       name: 'Fermer le tableau des runes'
     })
 
-    takenAt(cross, 200, 200)
-    moveTo(400, 400)
-    fireEvent.click(cross)
+    await user.pointer([
+      pressAt(cross, START),
+      dragTo(table(), AWAY),
+      releaseAt(table(), AWAY)
+    ])
+    await user.click(cross)
 
     expect(bridge.moveRuneTable).not.toHaveBeenCalled()
     expect(bridge.closeRuneTable).toHaveBeenCalledExactlyOnceWith()

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { TrailerPlate } from '@/components/trailer-plate'
 import { TRAILER, TRAILER_TITLE } from '@/constants/trailer'
 import { SPEAKERS } from '@/lib/i18n'
@@ -36,14 +36,13 @@ describe('the trailer plate', () => {
   })
 
   afterEach(() => {
-    cleanup()
     vi.restoreAllMocks()
   })
 
   it('shows the thumbnail alone while the page loads, without YouTube nor a play button of its own', () => {
-    const { container } = show()
+    show()
 
-    expect(container.querySelector('img')?.getAttribute('src')).toBe(
+    expect(screen.getByRole('presentation').getAttribute('src')).toBe(
       TRAILER.posters.fr.full.src
     )
     expect(screen.queryByRole('button')).toBeNull()
@@ -51,9 +50,9 @@ describe('the trailer plate', () => {
   })
 
   it('shows the French thumbnail YouTube shows before play, whatever the language of the page', () => {
-    const { container } = show('/en')
+    show('/en')
 
-    expect(container.querySelector('img')?.getAttribute('src')).toBe(
+    expect(screen.getByRole('presentation').getAttribute('src')).toBe(
       TRAILER.posters.fr.full.src
     )
   })

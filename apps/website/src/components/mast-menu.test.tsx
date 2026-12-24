@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Language } from '@/@types/language'
 import { MastMenu, MENU_OPEN, MENU_SHUT } from '@/components/mast-menu'
 import { ELSEWHERE_LINKS } from '@/constants/elsewhere'
@@ -14,9 +15,11 @@ import { showAt } from '@/test-router'
 
 class WatchedMedia extends EventTarget {
   matches = false
+  readonly media: string
 
-  constructor(readonly media: string) {
+  constructor(media: string) {
     super()
+    this.media = media
   }
 }
 
@@ -41,17 +44,13 @@ const show = (language: Language) => {
 }
 
 const drawerOf = () => {
-  const found = document.querySelector('dialog')
-
-  if (found === null) {
-    throw new Error('the drawer is not in the document')
-  }
-
-  return found
+  return screen.getByRole<HTMLDialogElement>('dialog', { hidden: true })
 }
 
-const openIn = (language: Language) => {
-  fireEvent.click(
+const openIn = async (language: Language) => {
+  const user = userEvent.setup()
+
+  await user.click(
     screen.getByRole('button', { name: SPEAKERS[language]._(MENU_OPEN) })
   )
 }
@@ -65,11 +64,12 @@ describe('the menu of the mast', () => {
   })
 
   afterEach(() => {
-    cleanup()
     vi.unstubAllGlobals()
   })
 
-  it('keeps the drawer shut until the menu button is pressed', () => {
+  it('keeps the drawer shut until the menu button is pressed', async () => {
+    const user = userEvent.setup()
+
     show('fr')
 
     const trigger = screen.getByRole('button', { name: 'Ouvrir le menu' })
@@ -77,30 +77,33 @@ describe('the menu of the mast', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(drawerOf().open).toBe(false)
 
-    fireEvent.click(trigger)
+    await user.click(trigger)
 
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(drawerOf().open).toBe(true)
   })
 
-  it.each(LANGUAGES)('leads to every page of the site in %s', (language) => {
-    show(language)
-    openIn(language)
+  it.each(LANGUAGES)(
+    'leads to every page of the site in %s',
+    async (language) => {
+      show(language)
+      await openIn(language)
 
-    const written = new Set(
-      screen.getAllByRole('link').map((link) => {
-        return link.getAttribute('href')
-      })
-    )
+      const written = new Set(
+        screen.getAllByRole('link').map((link) => {
+          return link.getAttribute('href')
+        })
+      )
 
-    for (const page of PAGE_IDS) {
-      expect(written.has(pathOf({ page, language }))).toBe(true)
+      for (const page of PAGE_IDS) {
+        expect(written.has(pathOf({ page, language }))).toBe(true)
+      }
     }
-  })
+  )
 
-  it.each(LANGUAGES)('leads outside the site in %s', (language) => {
+  it.each(LANGUAGES)('leads outside the site in %s', async (language) => {
     show(language)
-    openIn(language)
+    await openIn(language)
 
     for (const { href, name } of ELSEWHERE_LINKS) {
       const said = SPEAKERS[language]._(name)
@@ -116,9 +119,9 @@ describe('the menu of the mast', () => {
     }
   })
 
-  it('leaves the choice of language to the footer', () => {
+  it('leaves the choice of language to the footer', async () => {
     show('fr')
-    openIn('fr')
+    await openIn('fr')
 
     for (const language of LANGUAGES) {
       expect(
@@ -127,7 +130,7 @@ describe('the menu of the mast', () => {
     }
   })
 
-  it('marks the page being read inside the drawer', () => {
+  it('marks the page being read inside the drawer', async () => {
     showAt({
       at: pathOf({ page: 'ankama', language: 'fr' }),
       children: (
@@ -136,7 +139,7 @@ describe('the menu of the mast', () => {
         </I18nProvider>
       )
     })
-    openIn('fr')
+    await openIn('fr')
 
     expect(
       screen
@@ -145,10 +148,12 @@ describe('the menu of the mast', () => {
     ).toBe('page')
   })
 
-  it('shuts the drawer from its own button', () => {
+  it('shuts the drawer from its own button', async () => {
+    const user = userEvent.setup()
+
     show('fr')
-    openIn('fr')
-    fireEvent.click(
+    await openIn('fr')
+    await user.click(
       screen.getByRole('button', { name: SPEAKERS.fr._(MENU_SHUT) })
     )
 
@@ -160,36 +165,42 @@ describe('the menu of the mast', () => {
     ).toBe('false')
   })
 
-  it('shuts the drawer when a page of it is taken', () => {
+  it('shuts the drawer when a page of it is taken', async () => {
+    const user = userEvent.setup()
+
     show('fr')
-    openIn('fr')
-    fireEvent.click(
+    await openIn('fr')
+    await user.click(
       screen.getByRole('link', { name: SPEAKERS.fr._(PAGE_NAMES.ankama) })
     )
 
     expect(drawerOf().open).toBe(false)
   })
 
-  it('shuts the drawer on a press outside the sheet', () => {
-    show('fr')
-    openIn('fr')
+  it('shuts the drawer on a press outside the sheet', async () => {
+    const user = userEvent.setup()
 
-    fireEvent.click(drawerOf())
+    show('fr')
+    await openIn('fr')
+
+    await user.click(drawerOf())
 
     expect(drawerOf().open).toBe(false)
   })
 
-  it('leaves the drawer open on a press inside the sheet', () => {
+  it('leaves the drawer open on a press inside the sheet', async () => {
+    const user = userEvent.setup()
+
     show('fr')
-    openIn('fr')
-    fireEvent.click(screen.getByRole('navigation', { name: 'Le projet' }))
+    await openIn('fr')
+    await user.click(screen.getByRole('navigation', { name: 'Le projet' }))
 
     expect(drawerOf().open).toBe(true)
   })
 
-  it('shuts the drawer when the screen grows past the menu button', () => {
+  it('shuts the drawer when the screen grows past the menu button', async () => {
     show('fr')
-    openIn('fr')
+    await openIn('fr')
 
     expect(drawerOf().open).toBe(true)
 

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import type { Character } from '@/@types/roster'
-import { StandingStone, LEAVE_MS } from '@/components/world/standing-stone'
+import { StandingStone } from '@/components/world/standing-stone'
+import { LEAVE_MS } from '@/constants/world'
 import { characterOf } from '@/test-doubles'
 
 const ALPHA = characterOf({ nickname: 'Alpha' })

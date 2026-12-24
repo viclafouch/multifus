@@ -22,20 +22,9 @@ const loadImage = async (file: string, type: string) => {
   return `data:${type};base64,${bytes.toString('base64')}`
 }
 
-const loadDecors = async () => {
-  const drawn = await Promise.all(
-    Object.entries(OG_DECOR_FILES).map(async ([page, file]) => {
-      return [page, await loadImage(file, 'image/webp')] as const
-    })
-  )
-
-  return Object.fromEntries(drawn)
-}
-
 export const drawEveryCard = async () => {
-  const [fonts, decors, logo] = await Promise.all([
+  const [fonts, logo] = await Promise.all([
     loadFonts(resolve),
-    loadDecors(),
     loadImage(LOGO_FILE, 'image/png')
   ])
 
@@ -43,7 +32,8 @@ export const drawEveryCard = async () => {
 
   const drawings = LANGUAGES.flatMap((language) => {
     return PAGE_IDS.map(async (page) => {
-      const card = OgCard({ page, language, decor: decors[page], logo })
+      const decor = await loadImage(OG_DECOR_FILES[page], 'image/webp')
+      const card = OgCard({ page, language, decor, logo })
 
       const drawn = await render(card, {
         width: OG_WIDTH,

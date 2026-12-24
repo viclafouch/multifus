@@ -29,7 +29,7 @@ const UNANSWERED_GENDER = 'male'
 const askedWhich = (asked: Class) => {
   const label = i18n._(CLASS_LABELS[asked])
 
-  return t`${label} : homme ou femme ?`
+  return t({ message: `${label} : homme ou femme ?` })
 }
 
 type CharacterDialogProps = Readonly<{
@@ -200,7 +200,9 @@ const MarksStep = ({
                 <ClassThumbnail
                   label={label}
                   isCurrent={character.class === candidate}
-                  ariaLabel={t`Marquer ${nickname} comme ${label}`}
+                  ariaLabel={t({
+                    message: `Marquer ${nickname} comme ${label}`
+                  })}
                   onPick={() => {
                     onPickClass(candidate)
                   }}
@@ -219,7 +221,7 @@ const MarksStep = ({
           <li>
             <ClassThumbnail
               label={t`Aucune`}
-              ariaLabel={t`Retirer la classe de ${nickname}`}
+              ariaLabel={t({ message: `Retirer la classe de ${nickname}` })}
               onPick={() => {
                 onPickClass(null)
               }}
@@ -264,7 +266,9 @@ const GenderStep = ({ asked, onPickGender, onGoBack }: GenderStepProps) => {
               <Button
                 variant="bare"
                 aria-label={
-                  candidate === 'male' ? t`${label} homme` : t`${label} femme`
+                  candidate === 'male'
+                    ? t({ message: `${label} homme` })
+                    : t({ message: `${label} femme` })
                 }
                 className="h-auto flex-col gap-2 rounded-xl p-3 hover:bg-muted/60"
                 onClick={() => {

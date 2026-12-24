@@ -14,6 +14,10 @@ const SHORT_TYPE = 3
 
 const ENTRY_SIZE = 12
 
+const ENTRY_VALUE_AT = 8
+
+const FIRST_DIRECTORY_AT = 4
+
 const LITTLE_ENDIAN_MARK = 'II'
 
 type Size = Readonly<{
@@ -24,24 +28,24 @@ type Size = Readonly<{
 const sizesOf = (file: string): Size[] => {
   const bytes = readFileSync(file)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const littleEndian = bytes.toString('ascii', 0, 2) === LITTLE_ENDIAN_MARK
+  const isLittleEndian = bytes.toString('ascii', 0, 2) === LITTLE_ENDIAN_MARK
   const sizes: Size[] = []
-  let at = view.getUint32(4, littleEndian)
+  let at = view.getUint32(FIRST_DIRECTORY_AT, isLittleEndian)
 
   while (at !== 0) {
-    const entries = view.getUint16(at, littleEndian)
+    const entries = view.getUint16(at, isLittleEndian)
     const tagged = new Map<number, number>()
 
     for (let rank = 0; rank < entries; rank += 1) {
       const entry = at + 2 + rank * ENTRY_SIZE
-      const tag = view.getUint16(entry, littleEndian)
-      const type = view.getUint16(entry + 2, littleEndian)
+      const tag = view.getUint16(entry, isLittleEndian)
+      const type = view.getUint16(entry + 2, isLittleEndian)
 
       tagged.set(
         tag,
         type === SHORT_TYPE
-          ? view.getUint16(entry + 8, littleEndian)
-          : view.getUint32(entry + 8, littleEndian)
+          ? view.getUint16(entry + ENTRY_VALUE_AT, isLittleEndian)
+          : view.getUint32(entry + ENTRY_VALUE_AT, isLittleEndian)
       )
     }
 
@@ -50,7 +54,7 @@ const sizesOf = (file: string): Size[] => {
       height: tagged.get(IMAGE_LENGTH_TAG) ?? 0
     })
 
-    at = view.getUint32(at + 2 + entries * ENTRY_SIZE, littleEndian)
+    at = view.getUint32(at + 2 + entries * ENTRY_SIZE, isLittleEndian)
   }
 
   return sizes

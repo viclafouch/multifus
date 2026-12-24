@@ -19,7 +19,7 @@ export const MainToggle = ({ nickname, isMain, onToggle }: MainToggleProps) => {
       <TooltipTrigger
         render={<Button variant="glint" size="icon-tight" />}
         aria-pressed={isMain}
-        aria-label={t`${nickname} comme personnage principal`}
+        aria-label={t({ message: `${nickname} comme personnage principal` })}
         className="shrink-0"
         onClick={onToggle}
       >

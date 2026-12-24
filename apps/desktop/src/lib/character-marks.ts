@@ -6,6 +6,12 @@ type CharacterMarksParams = Readonly<{
   run: (action: Promise<Snapshot>) => void
 }>
 
+const setPortrait = async (nickname: string, portrait: Portrait) => {
+  await setClass(nickname, portrait.class)
+
+  return setGender(nickname, portrait.gender)
+}
+
 export const characterMarks = ({ run }: CharacterMarksParams) => {
   return {
     handleSetGender: (nickname: string, gender: Gender | null) => {
@@ -21,11 +27,7 @@ export const characterMarks = ({ run }: CharacterMarksParams) => {
       run(removeCharacter(nickname))
     },
     handleSetPortrait: (nickname: string, portrait: Portrait) => {
-      run(
-        setClass(nickname, portrait.class).then(() => {
-          return setGender(nickname, portrait.gender)
-        })
-      )
+      run(setPortrait(nickname, portrait))
     }
   }
 }

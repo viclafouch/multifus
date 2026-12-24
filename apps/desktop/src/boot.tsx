@@ -1,9 +1,8 @@
 import React from 'react'
-import type { Root } from 'react-dom/client'
-import ReactDOM from 'react-dom/client'
+import ReactDOM, { type Root } from 'react-dom/client'
 import { SOURCE_LANGUAGE, speak } from '@/lib/i18n'
 import { language } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 const matchIsReload = (event: KeyboardEvent) => {
   return (
@@ -41,5 +40,5 @@ export const mount = (page: string, screen: React.ReactNode) => {
   window.addEventListener('contextmenu', handleContextMenu)
   window.addEventListener('keydown', handleKeyDown)
 
-  speakThenShow(ReactDOM.createRoot(rootElement), screen).catch(ignore)
+  forget(speakThenShow(ReactDOM.createRoot(rootElement), screen))
 }

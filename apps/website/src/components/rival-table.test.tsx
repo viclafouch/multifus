@@ -1,13 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within
-} from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { RivalTable } from '@/components/rival-table'
 import {
   PEEK_TRAITS,
@@ -20,6 +14,8 @@ import { SPEAKERS } from '@/lib/i18n'
 import { HOVER } from '@/lib/media'
 
 const HALF_NOTE = 'Sur Mac, l’outil se dit lui-même en bêta.'
+
+const CELL_SIDE = 22
 
 const pixels = (written: string) => {
   return Number(written.replace('px', ''))
@@ -44,9 +40,18 @@ const show = (isPeek = false) => {
   )
 }
 
+const firstHalfCell = () => {
+  const [asked] = screen.getAllByRole('button')
+
+  if (asked === undefined) {
+    throw new Error('the table lays no half cell')
+  }
+
+  return asked
+}
+
 describe('the table of the comparison', () => {
   afterEach(() => {
-    cleanup()
     vi.unstubAllGlobals()
   })
 
@@ -84,7 +89,7 @@ describe('the table of the comparison', () => {
     })
     const [mine] = within(row).getAllByRole('img')
 
-    expect(mine.getAttribute('aria-label')).toBe('non')
+    expect(mine?.getAttribute('aria-label')).toBe('non')
   })
 
   it('says each cell in full words', () => {
@@ -115,54 +120,61 @@ describe('the table of the comparison', () => {
     ).toHaveLength(2)
   })
 
-  it('raises the bubble when the cursor lands on a half cell', () => {
+  it('raises the bubble when the cursor lands on a half cell', async () => {
+    const user = userEvent.setup()
+
     pointAt('cursor')
     show()
 
-    const asked = screen.getAllByRole('button')[0]
+    const asked = firstHalfCell()
 
     expect(screen.queryByRole('tooltip')).toBeNull()
 
-    fireEvent.mouseEnter(asked)
+    await user.hover(asked)
 
     expect(screen.getByRole('tooltip').textContent).toBe(HALF_NOTE)
 
-    vi.useFakeTimers()
-    fireEvent.mouseLeave(asked)
-    act(() => {
-      vi.runAllTimers()
+    await user.unhover(asked)
+
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).toBeNull()
     })
-    vi.useRealTimers()
-
-    expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
-  it('opens and shuts the bubble under a finger', () => {
+  it('opens and shuts the bubble under a finger', async () => {
+    const user = userEvent.setup()
+
     pointAt('finger')
     show()
 
-    const asked = screen.getAllByRole('button')[0]
+    const asked = firstHalfCell()
 
-    fireEvent.click(asked)
+    await user.click(asked)
 
     expect(screen.getByRole('tooltip').textContent).toBe(HALF_NOTE)
 
-    fireEvent.click(asked)
+    await user.click(asked)
 
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
-  it('keeps the bubble inside the screen near an edge', () => {
+  it('keeps the bubble inside the screen near an edge', async () => {
+    const user = userEvent.setup()
+
     pointAt('finger')
     show()
 
-    const asked = screen.getAllByRole('button')[0]
+    const asked = firstHalfCell()
 
     asked.getBoundingClientRect = () => {
-      return new DOMRect(window.innerWidth - 11, 40, 22, 22)
+      return DOMRect.fromRect({
+        x: window.innerWidth - CELL_SIDE / 2,
+        width: CELL_SIDE,
+        height: CELL_SIDE
+      })
     }
 
-    fireEvent.click(asked)
+    await user.click(asked)
 
     const bubble = screen.getByRole('tooltip')
     const wide = pixels(bubble.style.getPropertyValue('--tip-wide'))

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import type { ShortcutBinding } from '@/@types/shortcuts'
 import { useShortcutUndo } from '@/hooks/use-shortcut-undo'
+import { ignore } from '@/lib/utils'
 
 const NEXT = {
   action: 'next',
@@ -26,7 +27,7 @@ const rebound = (
 describe('useShortcutUndo', () => {
   it('offers nothing while no combination has moved', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     expect(result.current.undoFor(NEXT)).toBeNull()
@@ -34,7 +35,7 @@ describe('useShortcutUndo', () => {
 
   it('offers to take back the combination from before', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {
@@ -50,7 +51,7 @@ describe('useShortcutUndo', () => {
   })
 
   it('sets the combination from before back and removes the offer', () => {
-    const apply = vi.fn()
+    const apply = vi.fn<(accelerator: string | null) => void>()
     const { result } = renderHook(() => {
       return useShortcutUndo(apply)
     })
@@ -68,7 +69,7 @@ describe('useShortcutUndo', () => {
 
   it('offers nothing when the combination came back on its own', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {
@@ -80,7 +81,7 @@ describe('useShortcutUndo', () => {
 
   it('offers to take back a combination that has just been cleared', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {
@@ -94,7 +95,7 @@ describe('useShortcutUndo', () => {
 
   it('offers to take back an absence, when there was nothing before', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {
@@ -108,7 +109,7 @@ describe('useShortcutUndo', () => {
 
   it('holds one memory per action', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {
@@ -121,7 +122,7 @@ describe('useShortcutUndo', () => {
 
   it('forgets everything when the five keys of the first day come back', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {
@@ -137,7 +138,7 @@ describe('useShortcutUndo', () => {
 
   it('goes back only one notch after two changes in a row', () => {
     const { result } = renderHook(() => {
-      return useShortcutUndo(vi.fn())
+      return useShortcutUndo(ignore)
     })
 
     act(() => {

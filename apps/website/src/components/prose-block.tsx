@@ -1,6 +1,5 @@
 import React from 'react'
-import type { HeadingLevel } from '@/lib/heading'
-import { HEADING_TAGS } from '@/lib/heading'
+import { type HeadingLevel, HEADING_TAGS } from '@/lib/heading'
 
 type ProseBlockProps = Readonly<{
   level: Exclude<HeadingLevel, 1>

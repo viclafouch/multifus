@@ -40,7 +40,7 @@ const press = (init: KeyboardEventInit) => {
 describe('the boot of an entry point', () => {
   afterEach(async () => {
     await speak(SOURCE_LANGUAGE)
-    document.querySelector('#root')?.remove()
+    document.body.replaceChildren()
   })
 
   it('speaks the language Rust gives before rendering anything', async () => {
@@ -52,6 +52,7 @@ describe('the boot of an entry point', () => {
     await waitFor(() => {
       expect(screen.getByText('en')).not.toBeNull()
     })
+
     expect(document.documentElement.lang).toBe('en')
   })
 
@@ -64,6 +65,7 @@ describe('the boot of an entry point', () => {
     await waitFor(() => {
       expect(screen.getByText(SOURCE_LANGUAGE)).not.toBeNull()
     })
+
     expect(document.documentElement.lang).toBe(SOURCE_LANGUAGE)
   })
 

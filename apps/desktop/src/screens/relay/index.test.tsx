@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { PairingStatus, RelayStatus, TestStatus } from '@/@types/relay'
 import type { Character } from '@/@types/roster'
 import { screenSaverDelay } from '@/helpers/format'
-import { characterOf, pending } from '@/test-doubles'
+import { characterOf, decorOf, itemAt, pending } from '@/test-doubles'
 
 const bridge = {
   pairRelay: vi.fn(),
@@ -68,6 +69,8 @@ const relayedRows = () => {
   })
 }
 
+const TEN_MINUTES = 600
+
 describe('the private messages screen, while the phone is not linked', () => {
   const notPaired = { paired: false, ready: false }
 
@@ -98,21 +101,23 @@ describe('the private messages screen, while the phone is not linked', () => {
     )
   })
 
-  it('sends Rust the pasted code, once the connect button is clicked', () => {
+  it('sends Rust the pasted code, once the connect button is clicked', async () => {
+    const user = userEvent.setup()
+
     show({ relay: notPaired })
 
-    fireEvent.change(screen.getByLabelText('Code du robot'), {
-      target: { value: '  1234:abcd  ' }
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Connecter' }))
+    await user.type(screen.getByLabelText('Code du robot'), '  1234:abcd  ')
+    await user.click(screen.getByRole('button', { name: 'Connecter' }))
 
     expect(bridge.pairRelay).toHaveBeenCalledWith('  1234:abcd  ')
   })
 
-  it('lets an empty code leave, and it is Rust that refuses', () => {
+  it('lets an empty code leave, and it is Rust that refuses', async () => {
+    const user = userEvent.setup()
+
     show({ relay: notPaired })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Connecter' }))
+    await user.click(screen.getByRole('button', { name: 'Connecter' }))
 
     expect(bridge.pairRelay).toHaveBeenCalledWith('')
   })
@@ -159,11 +164,15 @@ describe('the private messages screen, while the phone is not linked', () => {
     )
   })
 
-  it('opens Telegram and BotFather without leaving the screen', () => {
+  it('opens Telegram and BotFather without leaving the screen', async () => {
+    const user = userEvent.setup()
+
     show({ relay: notPaired })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir Telegram Web' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir BotFather' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Ouvrir Telegram Web' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Ouvrir BotFather' }))
 
     expect(bridge.openRelayLink).toHaveBeenNthCalledWith(1, 'web')
     expect(bridge.openRelayLink).toHaveBeenNthCalledWith(2, 'botFather')
@@ -208,18 +217,22 @@ describe('the private messages screen, once the phone is linked', () => {
     expect(screen.getByText('Aucun personnage connecté')).not.toBeNull()
   })
 
-  it('starts the sending when the switch is moved', () => {
+  it('starts the sending when the switch is moved', async () => {
+    const user = userEvent.setup()
+
     show({ relay: { active: false } })
 
-    fireEvent.click(switchNamed('Messages privés sur le téléphone'))
+    await user.click(switchNamed('Messages privés sur le téléphone'))
 
     expect(bridge.setRelayActive).toHaveBeenCalledWith(true)
   })
 
-  it('cuts the sending when the switch is moved again', () => {
+  it('cuts the sending when the switch is moved again', async () => {
+    const user = userEvent.setup()
+
     show({ relay: { active: true } })
 
-    fireEvent.click(switchNamed('Messages privés sur le téléphone'))
+    await user.click(switchNamed('Messages privés sur le téléphone'))
 
     expect(bridge.setRelayActive).toHaveBeenCalledWith(false)
   })
@@ -264,10 +277,12 @@ describe('the private messages screen, once the phone is linked', () => {
     ).toBe('true')
   })
 
-  it('removes the bot on request', () => {
+  it('removes the bot on request', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer ce robot' }))
+    await user.click(screen.getByRole('button', { name: 'Retirer ce robot' }))
 
     expect(bridge.unpairRelay).toHaveBeenCalledWith()
   })
@@ -282,10 +297,12 @@ describe('the private messages screen, once the phone is linked', () => {
 })
 
 describe('the private messages screen, the test message', () => {
-  it('leaves on request', () => {
+  it('leaves on request', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Envoyer un essai' }))
+    await user.click(screen.getByRole('button', { name: 'Envoyer un essai' }))
 
     expect(bridge.testRelay).toHaveBeenCalledWith()
   })
@@ -293,11 +310,9 @@ describe('the private messages screen, the test message', () => {
   it('says nothing while no test has left', () => {
     show({ relay: { test: { kind: 'idle' } } })
 
-    expect(
-      screen
-        .getByRole('button', { name: 'Envoyer un essai' })
-        .getAttribute('aria-describedby')
-    ).toBeNull()
+    const testButton = screen.getByRole('button', { name: 'Envoyer un essai' })
+
+    expect(testButton.getAttribute('aria-describedby')).toBeNull()
   })
 
   it('invites to look at the phone once the test has left', () => {
@@ -376,24 +391,30 @@ describe('the private messages screen, the relayed characters', () => {
       ]
     })
 
-    const [alpha, bravo] = relayedRows()
+    const rows = relayedRows()
 
-    expect(alpha.querySelector('.stripe')?.classList).toContain('tint-violet')
-    expect(bravo.querySelector('.stripe')).toBeNull()
+    expect(decorOf('.stripe', itemAt(rows, 0))[0]?.classList).toContain(
+      'tint-violet'
+    )
+    expect(decorOf('.stripe', itemAt(rows, 1))).toHaveLength(0)
   })
 
-  it('relays a character when its row is checked', () => {
+  it('relays a character when its row is checked', async () => {
+    const user = userEvent.setup()
+
     show({ characters: [characterOf({ nickname: 'Alpha', relayed: false })] })
 
-    fireEvent.click(switchNamed('Relayer Alpha'))
+    await user.click(switchNamed('Relayer Alpha'))
 
     expect(bridge.setRelayed).toHaveBeenCalledWith('Alpha', true)
   })
 
-  it('stops relaying a character when its row is unchecked', () => {
+  it('stops relaying a character when its row is unchecked', async () => {
+    const user = userEvent.setup()
+
     show({ characters: [characterOf({ nickname: 'Alpha' })] })
 
-    fireEvent.click(switchNamed('Relayer Alpha'))
+    await user.click(switchNamed('Relayer Alpha'))
 
     expect(bridge.setRelayed).toHaveBeenCalledWith('Alpha', false)
   })
@@ -431,10 +452,12 @@ describe('the private messages screen, the relayed characters', () => {
 })
 
 describe('the private messages screen, the rest of the screen', () => {
-  it('stops sending the text of the message when it is unchecked', () => {
+  it('stops sending the text of the message when it is unchecked', async () => {
+    const user = userEvent.setup()
+
     show({ relay: { sendBody: true } })
 
-    fireEvent.click(switchNamed('Recevoir ce que le joueur a écrit'))
+    await user.click(switchNamed('Recevoir ce que le joueur a écrit'))
 
     expect(bridge.setSendBody).toHaveBeenCalledWith(false)
   })
@@ -458,7 +481,7 @@ describe('the private messages screen, the rest of the screen', () => {
   it('warns when the screen saver can stop everything', () => {
     show({ relay: { screenSaver: { kind: 'after', seconds: 600 } } })
 
-    const delay = screenSaverDelay(600)
+    const delay = screenSaverDelay(TEN_MINUTES)
     const warning = `Multifus garde l’écran allumé, mais votre écran de veille démarre après ${delay} et verrouille l’ordinateur. Multifus n’entend plus le jeu, et vous ne recevez plus rien. Réglez-le sur Jamais.`
 
     expect(
@@ -467,10 +490,12 @@ describe('the private messages screen, the rest of the screen', () => {
     expect(screen.getByText(warning)).not.toBeNull()
   })
 
-  it('leads to the explanation of the Telegram bot', () => {
+  it('leads to the explanation of the Telegram bot', async () => {
+    const user = userEvent.setup()
+
     show()
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'À quoi sert un robot Telegram ?' })
     )
 

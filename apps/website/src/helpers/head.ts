@@ -1,6 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core'
 import type { PageId } from '@/@types/page'
-import { HOST } from '@/constants/host'
 import { LANGUAGES, OPEN_GRAPH_LOCALES } from '@/constants/languages'
 import { OG_HEIGHT, OG_IMAGE, OG_WIDTH } from '@/constants/og'
 import { AUTHOR_HANDLE, FOLD_ANCHOR } from '@/constants/site'
@@ -10,9 +9,9 @@ import {
   PAGE_PROMISES,
   PAGE_TITLES
 } from '@/constants/wording'
+import { HOST } from '@/env'
 import { addressOf, ogAddressOf } from '@/helpers/address'
-import type { PathParams } from '@/helpers/page'
-import { alternateRefsOf } from '@/helpers/page'
+import { type PathParams, alternateRefsOf } from '@/helpers/page'
 import { scriptOf } from '@/helpers/schema'
 import { SPEAKERS } from '@/lib/i18n'
 

@@ -16,6 +16,9 @@ const warmed = () => {
 
   const SpyImage = function SpyImage(this: { src: string }) {
     Object.defineProperty(this, 'src', {
+      get() {
+        return asked.at(-1) ?? ''
+      },
       set(source: string) {
         asked.push(source)
       }

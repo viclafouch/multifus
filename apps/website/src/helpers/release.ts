@@ -1,4 +1,4 @@
-import * as zod from 'zod'
+import { z } from 'zod'
 import type { SystemId } from '../@types/system.ts'
 import { REPOSITORY_PATH } from '../constants/site.ts'
 
@@ -11,18 +11,18 @@ const SYSTEM_EXTENSIONS = {
   windows: '.exe'
 } as const satisfies Record<SystemId, string>
 
-const ASSET = zod.object({
-  name: zod.string(),
-  browser_download_url: zod.url()
+const ASSET = z.object({
+  name: z.string(),
+  browser_download_url: z.url()
 })
 
-const RELEASE = zod.object({
-  tag_name: zod.string(),
-  published_at: zod.iso.datetime(),
-  assets: zod.array(ASSET)
+const RELEASE = z.object({
+  tag_name: z.string(),
+  published_at: z.iso.datetime(),
+  assets: z.array(ASSET)
 })
 
-type Asset = zod.infer<typeof ASSET>
+type Asset = z.infer<typeof ASSET>
 
 const VERSION_PREFIX = /^v/u
 

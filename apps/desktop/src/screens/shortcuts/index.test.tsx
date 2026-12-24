@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { i18n } from '@lingui/core'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Character } from '@/@types/roster'
 import type {
   ShortcutAction,
@@ -8,7 +9,13 @@ import type {
   ShortcutStatus
 } from '@/@types/shortcuts'
 import { SHORTCUT_ACTIONS } from '@/constants/shortcuts'
-import { characterOf, keyCapsOf, pending, strike } from '@/test-doubles'
+import {
+  characterOf,
+  decorOf,
+  keyCapsOf,
+  pending,
+  strike
+} from '@/test-doubles'
 
 const bridge = {
   setShortcut: vi.fn(),
@@ -114,10 +121,12 @@ describe('the shortcuts screen, the eight actions', () => {
     expect(screen.getAllByText('au maintien')).toHaveLength(1)
   })
 
-  it('opens the capture only on the clicked row', () => {
+  it('opens the capture only on the clicked row', async () => {
+    const user = userEvent.setup()
+
     show({ shortcuts: all })
 
-    fireEvent.click(fieldOf('next'))
+    await user.click(fieldOf('next'))
 
     expect(screen.getAllByText('Appuyez sur vos touches')).toHaveLength(1)
     expect(
@@ -125,11 +134,13 @@ describe('the shortcuts screen, the eight actions', () => {
     ).not.toBeNull()
   })
 
-  it('closes the previous row when another one is opened', () => {
+  it('closes the previous row when another one is opened', async () => {
+    const user = userEvent.setup()
+
     show({ shortcuts: all })
 
-    fireEvent.click(fieldOf('next'))
-    fireEvent.click(fieldOf('walk'))
+    await user.click(fieldOf('next'))
+    await user.click(fieldOf('walk'))
 
     expect(screen.getAllByText('Appuyez sur vos touches')).toHaveLength(1)
     expect(
@@ -137,11 +148,17 @@ describe('the shortcuts screen, the eight actions', () => {
     ).not.toBeNull()
   })
 
-  it('sets the hit combination and closes the capture', () => {
+  it('sets the hit combination and closes the capture', async () => {
+    const user = userEvent.setup()
+
     show({ shortcuts: all })
 
-    fireEvent.click(fieldOf('next'))
-    strike(fieldOf('next'), { code: 'KeyN', ctrlKey: true, shiftKey: true })
+    await user.click(fieldOf('next'))
+    await strike(fieldOf('next'), {
+      code: 'KeyN',
+      ctrlKey: true,
+      shiftKey: true
+    })
 
     expect(bridge.setShortcut).toHaveBeenCalledWith(
       'next',
@@ -150,11 +167,13 @@ describe('the shortcuts screen, the eight actions', () => {
     expect(screen.queryByText('Appuyez sur vos touches')).toBeNull()
   })
 
-  it('clears the combination on Backspace', () => {
+  it('clears the combination on Backspace', async () => {
+    const user = userEvent.setup()
+
     show({ shortcuts: [shortcut('walk', { accelerator: 'Alt+KeyW' })] })
 
-    fireEvent.click(fieldOf('walk'))
-    fireEvent.keyDown(fieldOf('walk'), { key: 'Backspace', code: 'Backspace' })
+    await user.click(fieldOf('walk'))
+    await strike(fieldOf('walk'), { code: 'Backspace' })
 
     expect(bridge.setShortcut).toHaveBeenCalledWith('walk', null)
   })
@@ -195,11 +214,17 @@ describe('the shortcuts screen, the undo', () => {
     })
   ]
 
-  it('offers to put the previous keys back, once the new one is set', () => {
+  it('offers to put the previous keys back, once the new one is set', async () => {
+    const user = userEvent.setup()
+
     const answered = show({ shortcuts: before })
 
-    fireEvent.click(fieldOf('walk'))
-    strike(fieldOf('walk'), { code: 'KeyW', ctrlKey: true, shiftKey: true })
+    await user.click(fieldOf('walk'))
+    await strike(fieldOf('walk'), {
+      code: 'KeyW',
+      ctrlKey: true,
+      shiftKey: true
+    })
     answered({ shortcuts: after })
 
     const undo = screen.getByRole('button', {
@@ -209,14 +234,20 @@ describe('the shortcuts screen, the undo', () => {
     expect(keyCapsOf(undo)).toStrictEqual(['Alt', 'W'])
   })
 
-  it('puts the previous keys back, and offers nothing more', () => {
+  it('puts the previous keys back, and offers nothing more', async () => {
+    const user = userEvent.setup()
+
     const answered = show({ shortcuts: before })
 
-    fireEvent.click(fieldOf('walk'))
-    strike(fieldOf('walk'), { code: 'KeyW', ctrlKey: true, shiftKey: true })
+    await user.click(fieldOf('walk'))
+    await strike(fieldOf('walk'), {
+      code: 'KeyW',
+      ctrlKey: true,
+      shiftKey: true
+    })
     answered({ shortcuts: after })
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', {
         name: 'Remettre les touches d’avant pour Déplacement rapide'
       })
@@ -243,11 +274,17 @@ describe('the shortcuts screen, the undo', () => {
     ).toBeNull()
   })
 
-  it('offers to put no key back when there was none', () => {
+  it('offers to put no key back when there was none', async () => {
+    const user = userEvent.setup()
+
     const answered = show({ shortcuts: [shortcut('walk')] })
 
-    fireEvent.click(fieldOf('walk'))
-    strike(fieldOf('walk'), { code: 'KeyW', ctrlKey: true, shiftKey: true })
+    await user.click(fieldOf('walk'))
+    await strike(fieldOf('walk'), {
+      code: 'KeyW',
+      ctrlKey: true,
+      shiftKey: true
+    })
     answered({ shortcuts: after })
 
     expect(
@@ -267,25 +304,33 @@ describe('the shortcuts screen, the original keys', () => {
     ).toBeNull()
   })
 
-  it('offers to put everything back as soon as a key has moved', () => {
+  it('offers to put everything back as soon as a key has moved', async () => {
+    const user = userEvent.setup()
+
     show({
       shortcuts: [shortcut('walk'), shortcut('next', { isDefault: false })]
     })
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Remettre les touches d’origine' })
     )
 
     expect(bridge.resetShortcuts).toHaveBeenCalledWith()
   })
 
-  it('forgets the undos when everything is put back to the original', () => {
+  it('forgets the undos when everything is put back to the original', async () => {
+    const user = userEvent.setup()
+
     const answered = show({
       shortcuts: [shortcut('walk', { accelerator: 'Alt+KeyW' })]
     })
 
-    fireEvent.click(fieldOf('walk'))
-    strike(fieldOf('walk'), { code: 'KeyW', ctrlKey: true, shiftKey: true })
+    await user.click(fieldOf('walk'))
+    await strike(fieldOf('walk'), {
+      code: 'KeyW',
+      ctrlKey: true,
+      shiftKey: true
+    })
     answered({
       shortcuts: [
         shortcut('walk', {
@@ -295,7 +340,7 @@ describe('the shortcuts screen, the original keys', () => {
       ]
     })
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole('button', { name: 'Remettre les touches d’origine' })
     )
 
@@ -382,10 +427,10 @@ describe('the shortcuts screen, one character one key', () => {
       ]
     })
 
-    const stripes = [...document.querySelectorAll('.stripe')]
+    const stripes = decorOf('.stripe')
 
     expect(stripes).toHaveLength(1)
-    expect(stripes[0].classList).toContain('tint-earth')
+    expect(stripes[0]?.classList).toContain('tint-earth')
   })
 
   it('says where the characters come from when the roster is empty', () => {
@@ -407,11 +452,13 @@ describe('the shortcuts screen, one character one key', () => {
     ).toBeNull()
   })
 
-  it('sets the hit key on the character, and closes the capture', () => {
+  it('sets the hit key on the character, and closes the capture', async () => {
+    const user = userEvent.setup()
+
     show({ characters: [ALPHA] })
 
-    fireEvent.click(fieldOfCharacter('Alpha'))
-    strike(fieldOfCharacter('Alpha'), {
+    await user.click(fieldOfCharacter('Alpha'))
+    await strike(fieldOfCharacter('Alpha'), {
       code: 'F1',
       ctrlKey: true,
       shiftKey: true
@@ -424,23 +471,24 @@ describe('the shortcuts screen, one character one key', () => {
     expect(screen.queryByText('Appuyez sur vos touches')).toBeNull()
   })
 
-  it('clears the key of a character on Backspace', () => {
+  it('clears the key of a character on Backspace', async () => {
+    const user = userEvent.setup()
+
     show({ characters: [characterOf({ shortcut: 'F1' })] })
 
-    fireEvent.click(fieldOfCharacter('Alpha'))
-    fireEvent.keyDown(fieldOfCharacter('Alpha'), {
-      key: 'Backspace',
-      code: 'Backspace'
-    })
+    await user.click(fieldOfCharacter('Alpha'))
+    await strike(fieldOfCharacter('Alpha'), { code: 'Backspace' })
 
     expect(bridge.setCharacterShortcut).toHaveBeenCalledWith('Alpha', null)
   })
 
-  it('opens the capture only on the clicked row, actions included', () => {
+  it('opens the capture only on the clicked row, actions included', async () => {
+    const user = userEvent.setup()
+
     show({ shortcuts: [shortcut('next')], characters: [ALPHA] })
 
-    fireEvent.click(fieldOf('next'))
-    fireEvent.click(fieldOfCharacter('Alpha'))
+    await user.click(fieldOf('next'))
+    await user.click(fieldOfCharacter('Alpha'))
 
     expect(screen.getAllByText('Appuyez sur vos touches')).toHaveLength(1)
     expect(

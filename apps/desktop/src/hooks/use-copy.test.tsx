@@ -13,6 +13,8 @@ const { useCopy } = await import('@/hooks/use-copy')
 
 const FEEDBACK_DURATION = 2000
 
+const ALMOST_THE_FEEDBACK = 1900
+
 describe('useCopy', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -69,13 +71,13 @@ describe('useCopy', () => {
       result.current.copy('123456:jeton')
     })
     act(() => {
-      vi.advanceTimersByTime(FEEDBACK_DURATION - 100)
+      vi.advanceTimersByTime(ALMOST_THE_FEEDBACK)
     })
     await act(async () => {
       result.current.copy('123456:jeton')
     })
     act(() => {
-      vi.advanceTimersByTime(FEEDBACK_DURATION - 100)
+      vi.advanceTimersByTime(ALMOST_THE_FEEDBACK)
     })
 
     expect(result.current.hasCopied).toBe(true)

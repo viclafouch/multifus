@@ -1,6 +1,6 @@
 import React from 'react'
 import { screenStopped } from '@/lib/multifus'
-import { errorMessage, ignore } from '@/lib/utils'
+import { errorMessage, forget } from '@/lib/utils'
 
 type QuietBoundaryProps = Readonly<{
   children: React.ReactNode
@@ -14,18 +14,18 @@ export class QuietBoundary extends React.Component<
   QuietBoundaryProps,
   QuietBoundaryState
 > {
-  state: QuietBoundaryState = { hasStopped: false }
+  override state: QuietBoundaryState = { hasStopped: false }
 
   static getDerivedStateFromError(): QuietBoundaryState {
     return { hasStopped: true }
   }
 
   // oxlint-disable-next-line class-methods-use-this -- React only calls componentDidCatch on the instance
-  componentDidCatch(error: unknown) {
-    screenStopped(errorMessage(error)).catch(ignore)
+  override componentDidCatch(error: unknown) {
+    forget(screenStopped(errorMessage(error)))
   }
 
-  render() {
+  override render() {
     return this.state.hasStopped ? null : this.props.children
   }
 }

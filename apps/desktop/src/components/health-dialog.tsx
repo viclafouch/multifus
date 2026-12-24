@@ -12,8 +12,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import type { HealthSubject } from '@/helpers/health'
-import { healthReport } from '@/helpers/health'
+import { type HealthSubject, healthReport } from '@/helpers/health'
 import { useHealthCheck } from '@/hooks/use-health-check'
 
 type HealthDialogProps = HealthSubject &

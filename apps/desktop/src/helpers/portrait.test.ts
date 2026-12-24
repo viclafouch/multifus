@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { CLASSES, CLASS_PORTRAITS } from '@/constants/classes'
 import { portraitFor } from '@/helpers/portrait'
 
+const EVERY_PORTRAIT_COUNT = 24
+
 describe('portraitFor', () => {
   it('gives the portrait of a class crossed with a sex', () => {
     expect(portraitFor({ class: 'iop', gender: 'male' })).toBe(
@@ -26,7 +28,7 @@ describe('portraitFor', () => {
       ]
     })
 
-    expect(portraits.filter(Boolean)).toHaveLength(24)
-    expect(new Set(portraits).size).toBe(24)
+    expect(portraits.filter(Boolean)).toHaveLength(EVERY_PORTRAIT_COUNT)
+    expect(new Set(portraits).size).toBe(EVERY_PORTRAIT_COUNT)
   })
 })

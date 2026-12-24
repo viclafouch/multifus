@@ -30,7 +30,7 @@ import {
   dismissConfigProblem,
   revealQuarantinedConfig
 } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 import { ClearingScreen } from '@/screens/clearing'
 import { DeferredMap } from '@/screens/deferred-map'
 import { OnboardingGuide } from '@/screens/onboarding/guide'
@@ -93,7 +93,7 @@ export const App = () => {
                     problem={snapshot.config.problem}
                     quarantined={quarantinedPath(snapshot.config.problem)}
                     onReveal={() => {
-                      revealQuarantinedConfig().catch(ignore)
+                      forget(revealQuarantinedConfig())
                     }}
                     onDismiss={() => {
                       run(dismissConfigProblem())

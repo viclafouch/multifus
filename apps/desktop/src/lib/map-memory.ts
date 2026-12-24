@@ -1,5 +1,4 @@
-import type { MapName } from '@/constants/world'
-import { CLEARING, MAP_NAMES } from '@/constants/world'
+import { type MapName, CLEARING, MAP_NAMES } from '@/constants/world'
 
 const MAP_KEY = 'multifus.map'
 

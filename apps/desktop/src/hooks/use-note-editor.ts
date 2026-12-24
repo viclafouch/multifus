@@ -4,10 +4,10 @@ import type { EditorEvents, JSONContent } from '@tiptap/core'
 import { useEditor } from '@tiptap/react'
 import { writeNote } from '@/lib/multifus'
 import { noteExtensions } from '@/lib/note'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 const handleUpdate = ({ editor }: EditorEvents['update']) => {
-  writeNote(editor.getJSON()).catch(ignore)
+  forget(writeNote(editor.getJSON()))
 }
 
 export const useNoteEditor = (written: JSONContent | null) => {

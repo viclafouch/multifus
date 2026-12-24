@@ -11,7 +11,9 @@ minimumReleaseAgeStrict: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@viclafouch/*'
-  - '@viclafouch/oxc-config@1.0.0-alpha.28'
+
+skills:
+  dirs: []
 
 overrides:
   '@vitejs/plugin-react>oxc-transform-react:peer': '>=0.145'

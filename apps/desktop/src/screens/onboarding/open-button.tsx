@@ -3,7 +3,7 @@ import { Button, type buttonVariants } from '@multifus/retro'
 import type { SystemPage } from '@/@types/onboarding'
 import { openLabel } from '@/helpers/wording'
 import { openSystemPage } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 type ButtonLook = VariantProps<typeof buttonVariants>
 
@@ -19,7 +19,7 @@ export const OpenButton = ({ page, variant, size }: OpenButtonProps) => {
       variant={variant}
       size={size}
       onClick={() => {
-        openSystemPage(page).catch(ignore)
+        forget(openSystemPage(page))
       }}
     >
       {openLabel(page)}

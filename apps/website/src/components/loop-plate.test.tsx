@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
 import { IDLE_AFTER } from '@multifus/retro'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { LoopPlate } from '@/components/loop-plate'
 import { PAGE_PROMISES } from '@/constants/wording'
 import { SPEAKERS } from '@/lib/i18n'
@@ -28,13 +29,18 @@ const show = () => {
   )
 }
 
+const loopShown = () => {
+  return screen.getByLabelText<HTMLVideoElement>(
+    SPEAKERS.fr._(PAGE_PROMISES.wheel)
+  )
+}
+
 describe('the loop plate', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', watchMotion)
   })
 
   afterEach(() => {
-    cleanup()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -50,46 +56,49 @@ describe('the loop plate', () => {
   it('says out loud what the loop shows', () => {
     spyOnPlayback()
 
-    const { container } = show()
+    show()
 
-    expect(container.querySelector('video')?.getAttribute('aria-label')).toBe(
-      SPEAKERS.fr._(PAGE_PROMISES.wheel)
-    )
+    expect(loopShown()).toBeInstanceOf(HTMLVideoElement)
   })
 
   it('stays in the page on iOS rather than going full screen', () => {
     spyOnPlayback()
 
-    const { container } = show()
-    const loop = container.querySelector('video')
+    show()
 
-    expect(loop?.hasAttribute('playsinline')).toBe(true)
-    expect(loop?.muted).toBe(true)
+    const loop = loopShown()
+
+    expect(loop.hasAttribute('playsinline')).toBe(true)
+    expect(loop.muted).toBe(true)
   })
 
-  it('offers the whole surface of the loop to the click, badge included', () => {
+  it('offers the whole surface of the loop to the click, badge included', async () => {
+    const user = userEvent.setup()
     const play = spyOnPlayback()
 
     show()
 
     const surface = screen.getByRole('button', { name: 'Lire' })
 
-    expect(surface.querySelector('svg')).not.toBeNull()
+    expect(surface.innerHTML).toContain('<svg')
 
-    surface.click()
+    await user.click(surface)
 
     expect(play).toHaveBeenCalledWith()
   })
 
-  it('sends the curtain to sleep once the pointer stops moving', () => {
-    vi.useFakeTimers()
+  it('sends the curtain to sleep once the pointer stops moving', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+
     spyOnPlayback()
 
     show()
 
-    screen.getByRole('button', { name: 'Lire' }).click()
+    await user.click(screen.getByRole('button', { name: 'Lire' }))
     vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false)
-    fireEvent.play(screen.getByLabelText(SPEAKERS.fr._(PAGE_PROMISES.wheel)))
+    fireEvent.play(loopShown())
 
     const surface = screen.getByRole('button', { name: 'Pause' })
 
@@ -99,7 +108,7 @@ describe('the loop plate', () => {
 
     expect(surface.hasAttribute('data-idle')).toBe(true)
 
-    fireEvent.pointerMove(surface)
+    await user.pointer({ target: surface, coords: { x: 1 } })
 
     expect(surface.hasAttribute('data-idle')).toBe(false)
 

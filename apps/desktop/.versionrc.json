@@ -3,15 +3,15 @@
     { "filename": "package.json", "type": "json" },
     {
       "filename": "src-tauri/tauri.conf.json",
-      "updater": "scripts/tauri-version.cjs"
+      "updater": "scripts/tauri-version.ts"
     },
     {
       "filename": "src-tauri/Cargo.toml",
-      "updater": "scripts/cargo-version.cjs"
+      "updater": "scripts/cargo-version.ts"
     },
     {
       "filename": "src-tauri/Cargo.lock",
-      "updater": "scripts/cargo-version.cjs"
+      "updater": "scripts/cargo-version.ts"
     }
   ],
   "types": [

@@ -16,8 +16,16 @@ export const usePlayer = ({ isStill, isAuto }: PlayerParams) => {
       setIsPlaying(element !== null && !element.paused)
     }
 
+    const tryToPlay = async () => {
+      try {
+        await element?.play()
+      } catch {
+        handlePlayback()
+      }
+    }
+
     const play = () => {
-      element?.play().catch(handlePlayback)
+      void tryToPlay()
     }
 
     element?.addEventListener('play', handlePlayback)
@@ -38,6 +46,14 @@ export const usePlayer = ({ isStill, isAuto }: PlayerParams) => {
     }
   }, [isStill, isAuto])
 
+  const resume = async (element: HTMLVideoElement) => {
+    try {
+      await element.play()
+    } catch {
+      setIsPlaying(false)
+    }
+  }
+
   const toggle = () => {
     const element = video.current
 
@@ -46,9 +62,7 @@ export const usePlayer = ({ isStill, isAuto }: PlayerParams) => {
     }
 
     if (element.paused) {
-      element.play().catch(() => {
-        setIsPlaying(false)
-      })
+      void resume(element)
 
       return
     }

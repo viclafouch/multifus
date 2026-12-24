@@ -9,11 +9,13 @@ import {
   loadFonts,
   limelightOf,
   loadPalette,
+  type Palette,
   RETRO_FONTS,
   threadOf,
   WORDMARK
 } from '@multifus/retro/draw'
-import { readConfig, TAURI_DIR } from './tauri.mjs'
+import CONFIG from '../src-tauri/tauri.conf.json' with { type: 'json' }
+import { TAURI_DIR } from './tauri.ts'
 
 const { resolve } = createRequire(import.meta.url)
 
@@ -51,7 +53,34 @@ const BMP_ROW_ALIGNMENT = 4
 
 const RGBA_CHANNELS = 4
 
-const bmpOf = ({ pixels, width, height }) => {
+const BMP_FIELD_AT = {
+  fileSize: 2,
+  pixels: 10,
+  infoSize: 14,
+  width: 18,
+  height: 22,
+  planes: 26,
+  depth: 28,
+  bodySize: 34
+} as const satisfies Record<string, number>
+
+const FLOOR_ALPHA = {
+  top: 0.55,
+  scene: 0.18,
+  middle: 0.3,
+  badge: 0.9,
+  bottom: 0.98
+} as const satisfies Record<string, number>
+
+const FRAME_ALPHA = 0.3
+
+type BmpOfParams = Readonly<{
+  pixels: Buffer
+  width: number
+  height: number
+}>
+
+const bmpOf = ({ pixels, width, height }: BmpOfParams) => {
   const stride =
     Math.ceil((width * BMP_CHANNELS) / BMP_ROW_ALIGNMENT) * BMP_ROW_ALIGNMENT
   const body = Buffer.alloc(stride * height)
@@ -64,28 +93,28 @@ const bmpOf = ({ pixels, width, height }) => {
       const from = read + column * RGBA_CHANNELS
       const to = write + column * BMP_CHANNELS
 
-      body[to] = pixels[from + 2]
-      body[to + 1] = pixels[from + 1]
-      body[to + 2] = pixels[from]
+      body.writeUInt8(pixels.readUInt8(from + 2), to)
+      body.writeUInt8(pixels.readUInt8(from + 1), to + 1)
+      body.writeUInt8(pixels.readUInt8(from), to + 2)
     }
   }
 
   const header = Buffer.alloc(BMP_HEADER_SIZE)
 
   header.write('BM', 0, 'ascii')
-  header.writeUInt32LE(BMP_HEADER_SIZE + body.length, 2)
-  header.writeUInt32LE(BMP_HEADER_SIZE, 10)
-  header.writeUInt32LE(BMP_INFO_SIZE, 14)
-  header.writeInt32LE(width, 18)
-  header.writeInt32LE(height, 22)
-  header.writeUInt16LE(BMP_PLANES, 26)
-  header.writeUInt16LE(BMP_DEPTH, 28)
-  header.writeUInt32LE(body.length, 34)
+  header.writeUInt32LE(BMP_HEADER_SIZE + body.length, BMP_FIELD_AT.fileSize)
+  header.writeUInt32LE(BMP_HEADER_SIZE, BMP_FIELD_AT.pixels)
+  header.writeUInt32LE(BMP_INFO_SIZE, BMP_FIELD_AT.infoSize)
+  header.writeInt32LE(width, BMP_FIELD_AT.width)
+  header.writeInt32LE(height, BMP_FIELD_AT.height)
+  header.writeUInt16LE(BMP_PLANES, BMP_FIELD_AT.planes)
+  header.writeUInt16LE(BMP_DEPTH, BMP_FIELD_AT.depth)
+  header.writeUInt32LE(body.length, BMP_FIELD_AT.bodySize)
 
   return Buffer.concat([header, body])
 }
 
-const sidebarCss = (ink) => {
+const sidebarCss = (ink: Palette) => {
   return `
     .sheet {
       position: relative;
@@ -112,7 +141,7 @@ const sidebarCss = (ink) => {
     }
 
     .floor {
-      background-image: linear-gradient(180deg, ${inkedWith(ink.iron, 0.55)} 0%, ${inkedWith(ink.iron, 0.18)} 22%, ${inkedWith(ink.iron, 0.3)} 46%, ${inkedWith(ink.iron, 0.9)} 72%, ${inkedWith(ink.iron, 0.98)} 100%);
+      background-image: linear-gradient(180deg, ${inkedWith(ink.iron, FLOOR_ALPHA.top)} 0%, ${inkedWith(ink.iron, FLOOR_ALPHA.scene)} 22%, ${inkedWith(ink.iron, FLOOR_ALPHA.middle)} 46%, ${inkedWith(ink.iron, FLOOR_ALPHA.badge)} 72%, ${inkedWith(ink.iron, FLOOR_ALPHA.bottom)} 100%);
     }
 
     .frame {
@@ -121,7 +150,7 @@ const sidebarCss = (ink) => {
       left: ${FRAME_INSET}px;
       width: ${SIDEBAR_WIDTH - FRAME_INSET * 2}px;
       height: ${SIDEBAR_HEIGHT - FRAME_INSET * 2}px;
-      border: 1px solid ${inkedWith(ink.band, 0.3)};
+      border: 1px solid ${inkedWith(ink.band, FRAME_ALPHA)};
       border-radius: ${FRAME_RADIUS}px;
     }
 
@@ -154,7 +183,12 @@ const sidebarCss = (ink) => {
   `
 }
 
-const sidebarHtml = ({ badge, decor }) => {
+type SidebarHtmlParams = Readonly<{
+  badge: string
+  decor: string
+}>
+
+const sidebarHtml = ({ badge, decor }: SidebarHtmlParams) => {
   return `
     <div class="sheet">
       <img class="layer decor" src="${decor}" />
@@ -167,7 +201,23 @@ const sidebarHtml = ({ badge, decor }) => {
   `
 }
 
-const plateOf = async ({ file, html, css, width, height, fonts }) => {
+type PlateOfParams = Readonly<{
+  file: string
+  html: string
+  css: string
+  width: number
+  height: number
+  fonts: Awaited<ReturnType<typeof loadFonts>>
+}>
+
+const plateOf = async ({
+  file,
+  html,
+  css,
+  width,
+  height,
+  fonts
+}: PlateOfParams) => {
   const pixels = await render(html, {
     width,
     height,
@@ -177,19 +227,18 @@ const plateOf = async ({ file, html, css, width, height, fonts }) => {
   })
 
   await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, bmpOf({ pixels, width, height }))
+  await writeFile(file, bmpOf({ pixels: Buffer.from(pixels), width, height }))
 }
 
 const drawSidebar = async () => {
-  const [config, ink, icon, scene, fonts] = await Promise.all([
-    readConfig(),
+  const [ink, icon, scene, fonts] = await Promise.all([
     loadPalette(resolve),
     readFile(APP_ICON),
     readFile(resolve(DECOR)),
     loadFonts(resolve)
   ])
 
-  const { sidebarImage } = config.bundle.windows.nsis
+  const { sidebarImage } = CONFIG.bundle.windows.nsis
   const badge = `data:image/png;base64,${icon.toString('base64')}`
   const decor = `data:image/webp;base64,${scene.toString('base64')}`
 

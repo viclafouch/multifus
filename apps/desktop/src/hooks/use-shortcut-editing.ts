@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Binding } from '@/@types/shortcuts'
 import { resumeShortcuts, suspendShortcuts } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget, ignore } from '@/lib/utils'
 
 export const useShortcutEditing = () => {
   const [binding, setBinding] = React.useState<Binding | null>(null)
@@ -11,10 +11,10 @@ export const useShortcutEditing = () => {
       return ignore
     }
 
-    suspendShortcuts().catch(ignore)
+    forget(suspendShortcuts())
 
     return () => {
-      resumeShortcuts().catch(ignore)
+      forget(resumeShortcuts())
     }
   }, [binding])
 

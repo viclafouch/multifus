@@ -3,10 +3,10 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Language } from '@/@types/language'
 import type { PageId } from '@/@types/page'
-import { HOST } from '@/constants/host'
 import { LANGUAGES } from '@/constants/languages'
 import { OG_IMAGE } from '@/constants/og'
 import { PAGES, PAGE_IDS } from '@/constants/pages'
+import { HOST } from '@/env'
 import {
   alternateRefsOf,
   everyPage,

@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Display } from '@/@types/display'
 import { bannerScreens } from '@/lib/multifus'
-import { ignore } from '@/lib/utils'
+import { forget } from '@/lib/utils'
 
 export const useBannerScreens = () => {
   const [screens, setScreens] = React.useState<readonly Display[]>([])
@@ -9,11 +9,15 @@ export const useBannerScreens = () => {
   React.useEffect(() => {
     let isLive = true
 
-    bannerScreens().then((found) => {
+    const read = async () => {
+      const found = await bannerScreens()
+
       if (isLive) {
         setScreens(found)
       }
-    }, ignore)
+    }
+
+    forget(read())
 
     return () => {
       isLive = false

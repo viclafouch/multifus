@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { WheelSlice } from '@/@types/wheel'
 import { WheelDial } from '@/components/wheel-dial'
-import { wheelSliceOf } from '@/test-doubles'
+import { decorOf, itemAt, textsOf, wheelSliceOf } from '@/test-doubles'
 
 const DEAD_ZONE = 0.32
+
+const SMALLEST = 280
+
+const WIDEST = 720
 
 type DrawParams = {
   readonly slices?: readonly WheelSlice[]
@@ -42,31 +47,30 @@ const draw = ({
 }
 
 const slicesOf = (container: HTMLElement) => {
-  return [...container.querySelectorAll('.wheel-slice')]
+  return decorOf('.wheel-slice', container)
 }
 
 const headWidthOf = (container: HTMLElement) => {
-  const head = container.querySelector<HTMLElement>('.wheel-head')
+  const style = decorOf('.wheel-head', container).at(0)?.getAttribute('style')
+  const width = /width: (?<pixels>[\d.]+)px/u.exec(style ?? '')?.groups?.pixels
 
-  return Number(head?.style.width.replace('px', '') ?? '0')
+  return Number(width ?? '0')
 }
 
 const namesOf = (container: HTMLElement) => {
-  return [...container.querySelectorAll('.wheel-name')].map((name) => {
-    return name.textContent
-  })
+  return textsOf('.wheel-name', container)
 }
 
 describe('the drawn wheel', () => {
   it('cuts the disc into as many slices as there are characters', () => {
-    expect(slicesOf(draw())).toHaveLength(3)
+    expect(slicesOf(draw())).toHaveLength(TEAM.length)
   })
 
   it('gives the whole disc to the only online character', () => {
-    const container = draw({ slices: [TEAM[0]] })
+    const container = draw({ slices: TEAM.slice(0, 1) })
 
     expect(slicesOf(container)).toHaveLength(1)
-    expect(slicesOf(container)[0].getAttribute('fill-rule')).toBe('evenodd')
+    expect(slicesOf(container)[0]?.getAttribute('fill-rule')).toBe('evenodd')
   })
 
   it('writes the nickname under each head', () => {
@@ -91,10 +95,10 @@ describe('the drawn wheel', () => {
     })
     const slices = slicesOf(container)
 
-    expect(slices[0].classList.contains('tint-sky')).toBe(true)
-    expect(slices[1].classList.contains('tint-pine')).toBe(true)
+    expect(slices[0]?.classList).toContain('tint-sky')
+    expect(slices[1]?.classList).toContain('tint-pine')
     expect(
-      [...slices[2].classList].some((name) => {
+      [...itemAt(slices, 2).classList].some((name) => {
         return name.startsWith('tint-')
       })
     ).toBe(false)
@@ -116,14 +120,12 @@ describe('the drawn wheel', () => {
         return slice.hasAttribute('data-hovered')
       })
     ).toStrictEqual([false, false])
-    expect(slices[0].classList.contains('tint-sky')).toBe(true)
-    expect(slices[1].classList.contains('tint-pine')).toBe(true)
+    expect(slices[0]?.classList).toContain('tint-sky')
+    expect(slices[1]?.classList).toContain('tint-pine')
   })
 
   it('puts the head of the front window at the center', () => {
-    const faces = draw().querySelectorAll('.wheel-face img')
-
-    expect(faces).toHaveLength(1)
+    expect(decorOf('.wheel-face img', draw())).toHaveLength(1)
   })
 
   it('leaves the center empty when you are on nobody', () => {
@@ -131,7 +133,7 @@ describe('the drawn wheel', () => {
       slices: [wheelSliceOf({ nickname: 'Alpha' })]
     })
 
-    expect(container.querySelectorAll('.wheel-face img')).toHaveLength(0)
+    expect(decorOf('.wheel-face img', container)).toHaveLength(0)
   })
 
   it('lights the aimed slice, and only it', () => {
@@ -143,46 +145,46 @@ describe('the drawn wheel', () => {
   })
 
   it('says nothing at the center while one character is left', () => {
-    expect(draw({ nobody: 'Personne' }).querySelector('p')).toBeNull()
+    draw({ nobody: 'Personne' })
+
+    expect(screen.queryByText('Personne')).toBeNull()
   })
 
   it('says at the center that there is nobody when the wheel is empty', () => {
-    const container = draw({ slices: [], nobody: 'Personne de connecté' })
+    draw({ slices: [], nobody: 'Personne de connecté' })
 
-    expect(container.querySelector('p')?.textContent).toBe(
-      'Personne de connecté'
-    )
+    expect(screen.getByText('Personne de connecté')).not.toBeNull()
   })
 
-  it('aims at the slice the mouse touches, and lets go when it leaves', () => {
-    const aimed = vi.fn()
+  it('aims at the slice the mouse touches, and lets go when it leaves', async () => {
+    const user = userEvent.setup()
+
+    const aimed = vi.fn<(hovered: number | null) => void>()
     const container = draw({ onAim: aimed })
 
-    fireEvent.pointerEnter(slicesOf(container)[1])
+    await user.hover(itemAt(slicesOf(container), 1))
 
     expect(aimed).toHaveBeenCalledWith(1)
 
-    const [svg] = container.querySelectorAll('svg')
-
-    fireEvent.pointerLeave(svg)
+    await user.unhover(itemAt(slicesOf(container), 1))
 
     expect(aimed).toHaveBeenCalledWith(null)
   })
 
   it('lights the nickname of the aimed slice, and only it', () => {
     const container = draw({ hovered: 1 })
-    const names = [...container.querySelectorAll('.wheel-name')]
+    const names = decorOf('.wheel-name', container)
 
-    expect(names[1].hasAttribute('data-hovered')).toBe(true)
-    expect(names[0].hasAttribute('data-hovered')).toBe(false)
+    expect(names[1]?.hasAttribute('data-hovered')).toBe(true)
+    expect(names[0]?.hasAttribute('data-hovered')).toBe(false)
   })
 
   it('grows the whole disc with the gauge', () => {
-    const small = headWidthOf(draw({ diameter: 280 }))
-    const wide = headWidthOf(draw({ diameter: 720 }))
+    const small = headWidthOf(draw({ diameter: SMALLEST }))
+    const wide = headWidthOf(draw({ diameter: WIDEST }))
 
     expect(small).toBeGreaterThan(0)
-    expect(wide / small).toBeCloseTo(720 / 280, 1)
+    expect(wide / small).toBeCloseTo(WIDEST / SMALLEST, 1)
   })
 
   it('tightens the heads when the whole team is there', () => {

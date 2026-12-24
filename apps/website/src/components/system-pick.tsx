@@ -23,6 +23,7 @@ export const SystemPick = ({ shown, onPick }: SystemPickProps) => {
 
   return (
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `fieldset` brings its own min-width, the pick must render as a plain box
       role="group"
       aria-label={i18n._(PICK_LABEL)}
       style={geometry}

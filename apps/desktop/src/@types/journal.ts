@@ -240,3 +240,8 @@ export type JournalEntry = {
   readonly at: number
   readonly event: JournalEvent
 }
+
+export type EventOf<Kind extends JournalEvent['kind']> = Extract<
+  JournalEvent,
+  { readonly kind: Kind }
+>

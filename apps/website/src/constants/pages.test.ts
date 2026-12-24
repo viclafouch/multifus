@@ -8,13 +8,15 @@ const SLUG_SHAPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 
 const HINT_LENGTH = 38
 
+const PAGE_COUNT = 15
+
 const WITHOUT_HOME = PAGE_IDS.filter((page) => {
   return page !== 'home'
 })
 
 describe('the table of the pages', () => {
   it('gives fifteen pages', () => {
-    expect(PAGE_IDS).toHaveLength(15)
+    expect(PAGE_IDS).toHaveLength(PAGE_COUNT)
   })
 
   it('lists exactly what the table carries', () => {

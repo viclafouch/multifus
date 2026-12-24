@@ -1,13 +1,9 @@
 import { useLingui } from '@lingui/react'
 import { cn } from '@multifus/retro'
 import type { PageId } from '@/@types/page'
-import {
-  HINGE_ENTRY,
-  HINGE_NAME,
-  HINGE_PANEL,
-  HingeTab
-} from '@/components/mast-hinge'
+import { HingeTab } from '@/components/mast-hinge'
 import { PageLink } from '@/components/page-link'
+import { HINGE_ENTRY, HINGE_NAME, HINGE_PANEL } from '@/constants/hinge'
 import { MENU_FEATURES } from '@/constants/pages'
 import { PAGE_PORTRAITS, PORTRAIT_SIDE } from '@/constants/portraits'
 import { FEATURES_TAB, MENU_HINTS, PAGE_NAMES } from '@/constants/wording'

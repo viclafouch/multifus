@@ -3,8 +3,19 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Color } from '@/@types/roster'
+import {
+  CONES_TO_LINEAR,
+  CONES_TO_OKLAB,
+  LINEAR_TO_CONES,
+  LINEAR_TO_RETINA,
+  type Matrix,
+  OKLAB_TO_CONES,
+  RETINA_TO_LINEAR,
+  type Triplet
+} from '@/constants/color-matrices.fixture'
 import { COLORS, COLOR_TINTS } from '@/constants/colors'
 import { COLOR_LABELS } from '@/constants/roster'
+import { itemAt } from '@/test-doubles'
 
 const RETRO_STYLES = '@multifus/retro/styles/'
 
@@ -38,15 +49,13 @@ const THEME = [
   .join('\n')
 
 const importsOf = (name: string) => {
-  const imported: string[] = []
-
-  for (const found of styleSheet(name).matchAll(
-    /@import '((?:\.\/|@multifus\/retro\/styles\/)[\w-]+\.css)'/gu
-  )) {
-    imported.push(found[1])
-  }
-
-  return imported
+  return [
+    ...styleSheet(name).matchAll(
+      /@import '((?:\.\/|@multifus\/retro\/styles\/)[\w-]+\.css)'/gu
+    )
+  ].flatMap(([, imported]) => {
+    return imported === undefined ? [] : [imported]
+  })
 }
 
 const SATELLITES = ['banner.css', 'wheel.css'] as const
@@ -68,10 +77,6 @@ const CHARACTER_RS = readFileSync(
   'utf8'
 )
 
-type Triplet = readonly [number, number, number]
-
-type Matrix = readonly [Triplet, Triplet, Triplet]
-
 const applied = (matrix: Matrix, vector: Triplet): Triplet => {
   const weighted = (row: Triplet) => {
     return row[0] * vector[0] + row[1] * vector[1] + row[2] * vector[2]
@@ -80,32 +85,33 @@ const applied = (matrix: Matrix, vector: Triplet): Triplet => {
   return [weighted(matrix[0]), weighted(matrix[1]), weighted(matrix[2])]
 }
 
-const OKLAB_TO_CONES: Matrix = [
-  [1, 0.3963377774, 0.2158037573],
-  [1, -0.1055613458, -0.0638541728],
-  [1, -0.0894841775, -1.291485548]
-]
+const HALF_TURN = 180
 
-const CONES_TO_LINEAR: Matrix = [
-  [4.0767416621, -3.3077115913, 0.2309699292],
-  [-1.2684380046, 2.6097574011, -0.3413193965],
-  [-0.0041960863, -0.7034186147, 1.707614701]
-]
+const CUBE = 3
 
-const LINEAR_TO_CONES: Matrix = [
-  [0.4122214708, 0.5363325363, 0.0514459929],
-  [0.2119034982, 0.6806995451, 0.1073969566],
-  [0.0883024619, 0.2817188376, 0.6299787005]
-]
+const BYTE = 255
 
-const CONES_TO_OKLAB: Matrix = [
-  [0.2104542553, 0.793617785, -0.0040720468],
-  [1.9779984951, -2.428592205, 0.4505937099],
-  [0.0259040371, 0.7827717662, -0.808675766]
-]
+const HEXADECIMAL = 16
+
+const SRGB = {
+  linearBelow: 0.0031308,
+  encodedLinearBelow: 0.04045,
+  slope: 12.92,
+  scale: 1.055,
+  offset: 0.055,
+  gamma: 2.4
+} as const satisfies Record<string, number>
+
+const LUMINANCE = {
+  red: 0.2126,
+  green: 0.7152,
+  blue: 0.0722
+} as const satisfies Record<string, number>
+
+const FLARE = 0.05
 
 const labOfOklch = ([lightness, chroma, hue]: Triplet): Triplet => {
-  const radians = (hue * Math.PI) / 180
+  const radians = (hue * Math.PI) / HALF_TURN
 
   return [lightness, chroma * Math.cos(radians), chroma * Math.sin(radians)]
 }
@@ -113,7 +119,11 @@ const labOfOklch = ([lightness, chroma, hue]: Triplet): Triplet => {
 const linearOfLab = (lab: Triplet): Triplet => {
   const raw = applied(OKLAB_TO_CONES, lab)
 
-  return applied(CONES_TO_LINEAR, [raw[0] ** 3, raw[1] ** 3, raw[2] ** 3])
+  return applied(CONES_TO_LINEAR, [
+    raw[0] ** CUBE,
+    raw[1] ** CUBE,
+    raw[2] ** CUBE
+  ])
 }
 
 const linearOf = (oklch: Triplet): Triplet => {
@@ -137,40 +147,30 @@ const held = (channel: number) => {
 const encoded = (channel: number) => {
   const kept = held(channel)
 
-  return kept <= 0.0031308 ? 12.92 * kept : 1.055 * kept ** (1 / 2.4) - 0.055
+  return kept <= SRGB.linearBelow
+    ? SRGB.slope * kept
+    : SRGB.scale * kept ** (1 / SRGB.gamma) - SRGB.offset
 }
 
 const decoded = (channel: number) => {
-  return channel <= 0.04045
-    ? channel / 12.92
-    : ((channel + 0.055) / 1.055) ** 2.4
+  return channel <= SRGB.encodedLinearBelow
+    ? channel / SRGB.slope
+    : ((channel + SRGB.offset) / SRGB.scale) ** SRGB.gamma
 }
 
 const rgbOf = (linear: Triplet): Triplet => {
   return [
-    Math.round(encoded(linear[0]) * 255),
-    Math.round(encoded(linear[1]) * 255),
-    Math.round(encoded(linear[2]) * 255)
+    Math.round(encoded(linear[0]) * BYTE),
+    Math.round(encoded(linear[1]) * BYTE),
+    Math.round(encoded(linear[2]) * BYTE)
   ]
 }
 
 const shownOf = (linear: Triplet): Triplet => {
   const [red, green, blue] = rgbOf(linear)
 
-  return [decoded(red / 255), decoded(green / 255), decoded(blue / 255)]
+  return [decoded(red / BYTE), decoded(green / BYTE), decoded(blue / BYTE)]
 }
-
-const LINEAR_TO_RETINA: Matrix = [
-  [17.8824, 43.5161, 4.11935],
-  [3.45565, 27.1554, 3.86714],
-  [0.0299566, 0.184309, 1.46709]
-]
-
-const RETINA_TO_LINEAR: Matrix = [
-  [0.080944, -0.130504, 0.116721],
-  [-0.0102485, 0.0540194, -0.113615],
-  [-0.000365294, -0.00412163, 0.693513]
-]
 
 const DEUTAN_FROM_LONG = 0.494207
 
@@ -207,9 +207,9 @@ const apart = (one: Triplet, other: Triplet) => {
 
 const luminance = (linear: Triplet) => {
   return (
-    0.2126 * held(linear[0]) +
-    0.7152 * held(linear[1]) +
-    0.0722 * held(linear[2])
+    LUMINANCE.red * held(linear[0]) +
+    LUMINANCE.green * held(linear[1]) +
+    LUMINANCE.blue * held(linear[2])
   )
 }
 
@@ -217,17 +217,18 @@ const contrast = (one: Triplet, other: Triplet) => {
   const first = luminance(one)
   const second = luminance(other)
 
-  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+  return (Math.max(first, second) + FLARE) / (Math.min(first, second) + FLARE)
 }
 
 const declaredValue = (name: string) => {
   const declaration = new RegExp(`--${name}:\\s*([^;]+);`, 'u').exec(THEME)
+  const value = declaration?.[1]
 
-  if (declaration === null) {
+  if (value === undefined) {
     throw new Error(`no sheet declares --${name}`)
   }
 
-  return declaration[1].trim()
+  return value.trim()
 }
 
 const declaredColor = (name: string): Triplet => {
@@ -242,10 +243,10 @@ const declaredColor = (name: string): Triplet => {
 }
 
 const linearOfHex = (hex: string): Triplet => {
+  const pairs = hex.match(/[\da-f]{2}/giu) ?? []
+
   const channel = (rank: number) => {
-    return decoded(
-      Number.parseInt(hex.slice(1 + rank * 2, 3 + rank * 2), 16) / 255
-    )
+    return decoded(Number.parseInt(itemAt(pairs, rank), HEXADECIMAL) / BYTE)
   }
 
   return [channel(0), channel(1), channel(2)]
@@ -253,10 +254,10 @@ const linearOfHex = (hex: string): Triplet => {
 
 const declaredLinear = (name: string): Triplet => {
   const value = declaredValue(name)
-  const borrowed = /^var\(--([a-z-]+)\)$/u.exec(value)
+  const borrowed = /^var\(--([a-z-]+)\)$/u.exec(value)?.[1]
 
-  if (borrowed !== null) {
-    return declaredLinear(borrowed[1])
+  if (borrowed !== undefined) {
+    return declaredLinear(borrowed)
   }
 
   if (value.startsWith('#')) {
@@ -266,6 +267,8 @@ const declaredLinear = (name: string): Triplet => {
   return linearOf(declaredColor(name))
 }
 
+const PERCENT = 100
+
 const share = (declaration: string) => {
   const found = new RegExp(declaration, 'u').exec(THEME)
 
@@ -273,7 +276,7 @@ const share = (declaration: string) => {
     throw new Error(`no sheet mixes ${declaration}`)
   }
 
-  return Number(found[1]) / 100
+  return Number(found[1]) / PERCENT
 }
 
 const SLICE_BLACK = share(String.raw`--slice-ink:[^;]*black ([\d.]+)%`)
@@ -316,6 +319,8 @@ const SLICES = WHEEL_TINTS.flatMap((one, index) => {
   })
 })
 
+const COLOR_COUNT = 12
+
 const SLICE_FLOOR = 0.06
 
 const NAME_FLOOR = 4.5
@@ -335,10 +340,9 @@ const RENDERED_DRIFT = 0.01
 const paintedIn = (source: string) => {
   const painted = new Map<string, Triplet>()
 
-  for (const match of source.matchAll(
+  for (const [, variant = '', red, green, blue] of source.matchAll(
     /Self::(\w+) => \[(\d+), (\d+), (\d+)\]/gu
   )) {
-    const [, variant, red, green, blue] = match
     const rgb: Triplet = [Number(red), Number(green), Number(blue)]
 
     painted.set(variant.toLowerCase(), rgb)
@@ -387,8 +391,8 @@ const PAIRS = COLORS.flatMap((one, index) => {
 
 describe('the palette of the characters', () => {
   it('carries the twelve colors of the theme, and not one more', () => {
-    expect(COLORS).toHaveLength(12)
-    expect(new Set(COLORS).size).toBe(12)
+    expect(COLORS).toHaveLength(COLOR_COUNT)
+    expect(new Set(COLORS).size).toBe(COLOR_COUNT)
     expect(Object.keys(COLOR_TINTS).toSorted(alphabetical)).toStrictEqual(
       COLORS.toSorted(alphabetical)
     )

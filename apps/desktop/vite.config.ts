@@ -13,10 +13,10 @@ const OLDEST_WEBVIEW = 'safari16.4'
 
 export default defineConfig({
   plugins: [
+    babel({ presets: [linguiTransformerBabelPreset()] }),
     react({ compiler: true }),
-    tailwindcss(),
     lingui({ failOnMissing: true, failOnCompileError: true }),
-    babel({ presets: [linguiTransformerBabelPreset()] })
+    tailwindcss()
   ],
 
   resolve: {
@@ -44,7 +44,7 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     host: isRemoteHost ? host : false,
-    hmr: isRemoteHost
+    ws: isRemoteHost
       ? {
           protocol: 'ws',
           host,
@@ -58,6 +58,7 @@ export default defineConfig({
 
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    globals: true,
     environment: 'jsdom',
     pool: 'vmThreads',
     globalSetup: ['./src/test-global-setup.ts'],

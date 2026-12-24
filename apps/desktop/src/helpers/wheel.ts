@@ -20,6 +20,8 @@ import { screenShape } from '@/helpers/display'
 
 const DECIMALS = 3
 
+const HALF_SLICE = 0.5
+
 const rounded = (value: number) => {
   return Number(value.toFixed(DECIMALS))
 }
@@ -57,9 +59,9 @@ export const slicePath = ({ index, count, inner }: SlicePathParams) => {
   }
 
   const rim = gapOf(outer)
-  const hub = Math.min(gapOf(inner), 0.5 / count)
-  const from = (index - 0.5) / count
-  const to = (index + 0.5) / count
+  const hub = Math.min(gapOf(inner), HALF_SLICE / count)
+  const from = (index - HALF_SLICE) / count
+  const to = (index + HALF_SLICE) / count
   const start = pointOf(outer, from + rim)
   const end = pointOf(outer, to - rim)
   const back = pointOf(inner, to - hub)

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Language } from '@/@types/language'
 import type { PageId } from '@/@types/page'
-import { HOST } from '@/constants/host'
 import { LANGUAGES } from '@/constants/languages'
 import { LOOP_FORMAT, LOOPS } from '@/constants/loops'
 import { PAGES, PAGE_IDS } from '@/constants/pages'
@@ -10,9 +9,9 @@ import { SYSTEM_SHOT_ALTS, SYSTEM_SHOTS } from '@/constants/shots'
 import { RELEASES } from '@/constants/site'
 import { SYSTEM_IDS } from '@/constants/systems'
 import { TRAILER, TRAILER_TITLE } from '@/constants/trailer'
+import { HOST } from '@/env'
 import type { PathParams } from '@/helpers/page'
-import type { SchemaNode } from '@/helpers/schema'
-import { graphOf, schemaOf, scriptOf } from '@/helpers/schema'
+import { type SchemaNode, graphOf, schemaOf, scriptOf } from '@/helpers/schema'
 import { SPEAKERS } from '@/lib/i18n'
 import { embedOf } from '@/lib/youtube'
 
@@ -105,6 +104,14 @@ const ABOUT_SOFTWARE = SILENT.filter((page) => {
   return page !== 'home' && page !== 'legal'
 })
 
+const addressesIn = (written: string) => {
+  return [...written.matchAll(/"([^"]+)":"([^"]*)"/gu)].flatMap(
+    ([, key = '', address = '']) => {
+      return ADDRESS_KEYS.has(key) ? [address] : []
+    }
+  )
+}
+
 describe('the software record', () => {
   it.each(WITH_SOFTWARE)('lands on %s', (page) => {
     expect(typesOf({ page, language: 'fr' })).toContain('SoftwareApplication')
@@ -139,6 +146,7 @@ describe('the software record', () => {
       language: 'fr',
       type: 'SoftwareApplication'
     })
+
     expect(software?.operatingSystem).toContain('macOS')
     expect(software?.operatingSystem).toContain('Windows')
   })
@@ -547,16 +555,13 @@ describe('the whole markup', () => {
   })
 
   it.each(PAGE_IDS)('writes only absolute addresses on %s', (page) => {
-    const written = JSON.stringify(schemaOf({ page, language: 'fr' }))
-    const addresses = [...written.matchAll(/"([^"]+)":"([^"]*)"/gu)].filter(
-      (found) => {
-        return ADDRESS_KEYS.has(found[1])
-      }
+    const addresses = addressesIn(
+      JSON.stringify(schemaOf({ page, language: 'fr' }))
     )
 
     expect(addresses.length).toBeGreaterThan(0)
 
-    for (const [, , address] of addresses) {
+    for (const address of addresses) {
       expect(address.startsWith('https://')).toBe(true)
     }
   })

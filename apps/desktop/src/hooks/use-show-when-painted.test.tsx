@@ -27,7 +27,7 @@ vi.mock(import('@/lib/multifus'), () => {
   }
 })
 
-vi.mock(import('@/screens/deferred-map'), () => {
+vi.mock(import('@/lib/maps'), () => {
   return {
     loadMaps: () => {
       rust.order.push('loadMaps')

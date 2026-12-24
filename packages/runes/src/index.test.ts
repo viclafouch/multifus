@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import type { RuneStatId } from './index.ts'
 import {
+  type RuneStatId,
   formatWeight,
   RUNE_FAMILY_IDS,
   RUNE_FAMILY_STATS,
   RUNE_STAT_IDS,
   RUNE_WEIGHTS
-} from './index.ts'
+} from './index'
+
+const FAMILY_COUNT = 5
+
+const STAT_COUNT = 20
 
 const PA_MULTIPLE = 3
 
@@ -31,8 +35,8 @@ const WITH_RA = RUNE_STAT_IDS.filter((stat) => {
 
 describe('the rune weights', () => {
   it('carries the twenty stats of the source, in five families', () => {
-    expect(RUNE_FAMILY_IDS).toHaveLength(5)
-    expect(RUNE_STAT_IDS).toHaveLength(20)
+    expect(RUNE_FAMILY_IDS).toHaveLength(FAMILY_COUNT)
+    expect(RUNE_STAT_IDS).toHaveLength(STAT_COUNT)
   })
 
   it('files each stat in one family, and in only one', () => {

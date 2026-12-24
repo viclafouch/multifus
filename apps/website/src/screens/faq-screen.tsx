@@ -35,7 +35,9 @@ const FAQ_MARKS = {
   money: CoinsIcon
 } as const satisfies Record<FaqAsk, Icon>
 
-export const FaqScreen = ({ page }: PageScreenProps) => {
+type FaqScreenProps = PageScreenProps
+
+export const FaqScreen = ({ page }: FaqScreenProps) => {
   const { kin } = PAGES[page]
 
   useHashOpen()

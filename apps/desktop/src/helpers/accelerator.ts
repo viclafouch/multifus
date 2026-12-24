@@ -1,7 +1,8 @@
 import type { ShortcutAction, ShortcutBinding } from '@/@types/shortcuts'
 import type { KeyLabels } from '@/@types/system'
-import type { CaptureRejection, Modifier } from '@/constants/keyboard'
 import {
+  type CaptureRejection,
+  type Modifier,
   ALIASES,
   KEY_LABELS,
   KEYS,
@@ -79,11 +80,17 @@ export const acceleratorParts = (accelerator: string): readonly string[] => {
   })
 
   const keys = parts.filter((token) => {
-    return !isModifier(token)
+    return !matchIsModifier(token)
   })
 
   return [...modifiers, ...keys]
 }
+
+const LETTER_PREFIX = 'Key'
+
+const DIGIT_PREFIX = 'Digit'
+
+const NUMPAD_PREFIX = 'Numpad'
 
 export const keyLabel = (token: string, printed: KeyLabels = {}) => {
   const onTheKeyboard = printed[token]
@@ -98,22 +105,22 @@ export const keyLabel = (token: string, printed: KeyLabels = {}) => {
     return known
   }
 
-  if (token.startsWith('Key')) {
-    return token.slice(3)
+  if (token.startsWith(LETTER_PREFIX)) {
+    return token.slice(LETTER_PREFIX.length)
   }
 
-  if (token.startsWith('Digit')) {
-    return token.slice(5)
+  if (token.startsWith(DIGIT_PREFIX)) {
+    return token.slice(DIGIT_PREFIX.length)
   }
 
-  if (token.startsWith('Numpad')) {
-    return `Pavé ${token.slice(6)}`
+  if (token.startsWith(NUMPAD_PREFIX)) {
+    return `Pavé ${token.slice(NUMPAD_PREFIX.length)}`
   }
 
   return token
 }
 
-const isModifier = (token: string): token is Modifier => {
+const matchIsModifier = (token: string): token is Modifier => {
   return (MODIFIERS as readonly string[]).includes(token)
 }
 

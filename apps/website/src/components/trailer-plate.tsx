@@ -11,8 +11,7 @@ export const TrailerPlate = () => {
   const language = useLanguage()
   const isPageLoaded = usePageLoaded()
   const [isReady, setIsReady] = React.useState(false)
-  // YouTube shows its French thumbnail before play, whatever the page language
-  const poster = TRAILER.posters[TRAILER.spoken]
+  const thumbnailOfYouTube = TRAILER.posters[TRAILER.spoken]
 
   const handleReady = () => {
     setIsReady(true)
@@ -23,15 +22,16 @@ export const TrailerPlate = () => {
       <div className="stage carried youtube-bleed">
         <div className="youtube-screen relative">
           <img
-            src={poster.full.src}
-            srcSet={sourcesOf(poster)}
+            src={thumbnailOfYouTube.full.src}
+            srcSet={sourcesOf(thumbnailOfYouTube)}
             sizes={ENTRANCE_SIZES}
             alt=""
-            width={poster.full.width}
-            height={poster.full.height}
+            width={thumbnailOfYouTube.full.width}
+            height={thumbnailOfYouTube.full.height}
             className="absolute inset-0 size-full object-cover"
           />
           {isPageLoaded ? (
+            // oxlint-disable-next-line react/iframe-missing-sandbox -- the YouTube player needs allow-scripts and allow-same-origin together, and the pair cancels the sandbox
             <iframe
               src={playerOf(TRAILER, language)}
               title={i18n._(TRAILER_TITLE)}

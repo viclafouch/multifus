@@ -15,7 +15,7 @@ const threeFrames = async () => {
 
 describe('afterPaint', () => {
   it('does not work on the frame the page is already drawing', async () => {
-    const work = vi.fn()
+    const work = vi.fn<() => void>()
 
     afterPaint(work)
 
@@ -25,7 +25,7 @@ describe('afterPaint', () => {
   })
 
   it('works once the page is drawn again', async () => {
-    const work = vi.fn()
+    const work = vi.fn<() => void>()
 
     afterPaint(work)
 
@@ -35,7 +35,7 @@ describe('afterPaint', () => {
   })
 
   it('gives up if it is cancelled before the frame', async () => {
-    const work = vi.fn()
+    const work = vi.fn<() => void>()
 
     afterPaint(work)()
 

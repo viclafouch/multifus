@@ -8,7 +8,9 @@ import { PAGE_BODIES } from '@/constants/bodies'
 import { PAGES } from '@/constants/pages'
 import { FOLD_ANCHOR } from '@/constants/site'
 
-export const FeatureScreen = ({ page }: PageScreenProps) => {
+type FeatureScreenProps = PageScreenProps
+
+export const FeatureScreen = ({ page }: FeatureScreenProps) => {
   const { loop, kin } = PAGES[page]
   const body = PAGE_BODIES[page]
 

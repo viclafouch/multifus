@@ -3,8 +3,11 @@ import type { Snapshot } from '@/@types/snapshot'
 import { MoveButton } from '@/components/move-button'
 import { SettingPath } from '@/components/retro/setting-path'
 import { SystemPageButton } from '@/components/system-page-button'
-import type { Question } from '@/constants/questions'
-import { QUESTION_MOVES, QUESTION_PAGES } from '@/constants/questions'
+import {
+  type Question,
+  QUESTION_MOVES,
+  QUESTION_PAGES
+} from '@/constants/questions'
 import { questionLines, questionWay } from '@/helpers/questions'
 
 type QuestionRowProps = Readonly<{

@@ -18,7 +18,7 @@ paths: ['src/**/*.{ts,tsx}']
 ### Libraries
 
 - ALWAYS use shadcn components instead of raw HTML elements, `<Input>` instead of `<input>`, `<Textarea>` instead of `<textarea>`, etc.
-- **Never modify code** in `src/components/ui` - run `npm run lint:fix` first (auto-fixes formatting), then rely on the override in `oxlint.config.ts` for the remaining errors
+- **`src/components/ui` comes from the shadcn CLI, and passes the same lint as the rest.** After adding or updating a component there, run `pnpm run lint:fix`, then fix what is left: an arrow function, a props type named after the component. Change nothing else in it
 - **No margins on icons in buttons** - shadcn Button has built-in `gap` spacing
 
 ### Accessibility (WCAG 2.1 AA)

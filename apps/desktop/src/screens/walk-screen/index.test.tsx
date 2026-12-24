@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Display } from '@/@types/display'
 import type { ShortcutBinding } from '@/@types/shortcuts'
 import type { BannerPlace } from '@/@types/walk'
@@ -7,8 +8,10 @@ import {
   APPLE_AGENT,
   WINDOWS_AGENT,
   displayOf,
+  keyCapsOf,
   pending,
-  speakFrench
+  speakFrench,
+  textsOf
 } from '@/test-doubles'
 
 const bridge = {
@@ -86,12 +89,8 @@ const show = async ({ screens = [LAPTOP], ...params }: ShowParams = {}) => {
 
   await renderScreen(params)
 
-  await act(async () => {})
-}
-
-const keyCaps = () => {
-  return [...document.querySelectorAll('kbd')].map((keyCap) => {
-    return keyCap.textContent
+  await act(async () => {
+    await Promise.resolve()
   })
 }
 
@@ -114,17 +113,21 @@ const chipNamed = (rank: number) => {
 
 describe('the Quick move screen', () => {
   it('turns it on when the switch is moved', async () => {
+    const user = userEvent.setup()
+
     await show({ enabled: false })
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Déplacement rapide' }))
+    await user.click(screen.getByRole('switch', { name: 'Déplacement rapide' }))
 
     expect(bridge.setWalkEnabled).toHaveBeenCalledWith(true)
   })
 
   it('turns it off when the switch is moved again', async () => {
+    const user = userEvent.setup()
+
     await show({ enabled: true })
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Déplacement rapide' }))
+    await user.click(screen.getByRole('switch', { name: 'Déplacement rapide' }))
 
     expect(bridge.setWalkEnabled).toHaveBeenCalledWith(false)
   })
@@ -153,14 +156,14 @@ describe('the Quick move screen', () => {
     it('draws the keys of the shortcut', async () => {
       await show({ shortcuts: [walkShortcut('Control+Shift+KeyW')] })
 
-      expect(keyCaps()).toStrictEqual(['Ctrl', 'Maj', 'W'])
+      expect(keyCapsOf()).toStrictEqual(['Ctrl', 'Maj', 'W'])
     })
 
     it('says there is none while nothing is set', async () => {
       await show({ shortcuts: [walkShortcut(null)] })
 
       expect(screen.getByText('Aucune')).not.toBeNull()
-      expect(keyCaps()).toStrictEqual([])
+      expect(keyCapsOf()).toStrictEqual([])
     })
 
     it('says there is none when it is not in the list', async () => {
@@ -183,13 +186,9 @@ describe('the Quick move screen', () => {
     it('stands inside the state plate, on a Mac', async () => {
       await show({ agent: APPLE_AGENT })
 
-      expect(
-        screen
-          .getByText(
-            'Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie.'
-          )
-          .closest('.note-warning')
-      ).not.toBeNull()
+      expect(textsOf('.note-warning').join('')).toContain(
+        'Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie.'
+      )
     })
 
     it('says nothing on Windows', async () => {
@@ -214,7 +213,9 @@ describe('the Quick move screen', () => {
         name: 'Le coin'
       })
 
-      expect(monitor.style.aspectRatio).toBe(`${3440 / 1440} / 1`)
+      expect(monitor.style.aspectRatio).toBe(
+        `${ULTRAWIDE.width / ULTRAWIDE.height} / 1`
+      )
     })
 
     it('offers the four corners', async () => {
@@ -237,9 +238,11 @@ describe('the Quick move screen', () => {
     })
 
     it('lays the banner in the named corner', async () => {
+      const user = userEvent.setup()
+
       await show({ banner: { corner: 'bottomRight', screen: null } })
 
-      fireEvent.click(cornerNamed('En haut à droite'))
+      await user.click(cornerNamed('En haut à droite'))
 
       expect(bridge.setBannerCorner).toHaveBeenCalledWith('topRight')
     })
@@ -283,9 +286,11 @@ describe('the Quick move screen', () => {
     })
 
     it('lays the banner on the named screen', async () => {
+      const user = userEvent.setup()
+
       await show({ screens: [LAPTOP, TELEVISION] })
 
-      fireEvent.click(chipNamed(2))
+      await user.click(chipNamed(2))
 
       expect(bridge.setBannerScreen).toHaveBeenCalledWith(TELEVISION.name)
     })

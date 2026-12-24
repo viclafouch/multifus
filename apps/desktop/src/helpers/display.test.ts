@@ -12,10 +12,11 @@ describe('screenShape', () => {
   })
 
   it('returns the shape of the given screen', () => {
-    const shape = screenShape(displayOf({ width: 2560, height: 1440 }))
+    const given = displayOf({ width: 2560, height: 1440 })
+    const shape = screenShape(given)
 
-    expect(shape.width).toBe(2560)
-    expect(shape.ratio).toBe(2560 / 1440)
+    expect(shape.width).toBe(given.width)
+    expect(shape.ratio).toBe(given.width / given.height)
   })
 
   it('draws a screen wider than tall at the width of the frame', () => {
@@ -25,10 +26,13 @@ describe('screenShape', () => {
   })
 
   it('shrinks the drawing of an almost square screen, so that it fits in height', () => {
-    const shape = screenShape(displayOf({ width: 1280, height: 1024 }))
+    const almostSquare = displayOf({ width: 1280, height: 1024 })
+    const shape = screenShape(almostSquare)
 
     expect(shape.drawnWidth).toBeLessThan(DRAWN_SCREEN.width)
-    expect(shape.drawnWidth).toBe(DRAWN_SCREEN.height * (1280 / 1024))
+    expect(shape.drawnWidth).toBe(
+      DRAWN_SCREEN.height * (almostSquare.width / almostSquare.height)
+    )
   })
 
   it('keeps the drawing in the frame, whatever the screen', () => {

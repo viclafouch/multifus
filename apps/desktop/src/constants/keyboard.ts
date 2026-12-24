@@ -12,13 +12,15 @@ export type CaptureRejection =
   | 'pasteCombination'
   | 'unsupportedKey'
 
+const LATIN_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
 const FUNCTION_KEYS = Array.from({ length: 24 }, (_, index) => {
   return `F${index + 1}`
 })
 
 export const KEYS: ReadonlySet<string> = new Set([
-  ...Array.from({ length: 26 }, (_, index) => {
-    return `Key${String.fromCodePoint(65 + index)}`
+  ...Array.from(LATIN_LETTERS, (letter) => {
+    return `Key${letter}`
   }),
   ...Array.from({ length: 10 }, (_, index) => {
     return `Digit${index}`

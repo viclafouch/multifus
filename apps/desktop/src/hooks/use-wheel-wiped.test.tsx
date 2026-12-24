@@ -17,6 +17,10 @@ vi.mock(import('@/lib/multifus'), () => {
 
 const { useWheelWiped } = await import('@/hooks/use-wheel-wiped')
 
+const FIRST_WHEEL = 4
+
+const SECOND_WHEEL = 5
+
 const show = (generation: number | null) => {
   return renderHook(
     ({ wiped }: { wiped: number | null }) => {
@@ -38,23 +42,23 @@ describe('useWheelWiped', () => {
   it('tells Rust the window is empty, wheel after wheel', async () => {
     const { rerender } = show(null)
 
-    rerender({ wiped: 4 })
+    rerender({ wiped: FIRST_WHEEL })
 
     await waitFor(() => {
-      expect(bridge.answered).toHaveBeenCalledWith(4)
+      expect(bridge.answered).toHaveBeenCalledWith(FIRST_WHEEL)
     })
 
-    rerender({ wiped: 5 })
+    rerender({ wiped: SECOND_WHEEL })
 
     await waitFor(() => {
-      expect(bridge.answered).toHaveBeenCalledWith(5)
+      expect(bridge.answered).toHaveBeenCalledWith(SECOND_WHEEL)
     })
   })
 
   it('keeps quiet if the window leaves before the frame', async () => {
     const { rerender, unmount } = show(null)
 
-    rerender({ wiped: 4 })
+    rerender({ wiped: FIRST_WHEEL })
     unmount()
 
     await waitFor(() => {

@@ -12,11 +12,14 @@ const HAUNT_COUNT = 16
 
 const DECK_SEED = 'multifus'
 
-type Band = readonly [number, number]
+type Band = Readonly<{
+  from: number
+  upTo: number
+}>
 
-const NEAR_BAND = [2, 9] as const satisfies Band
+const NEAR_BAND = { from: 2, upTo: 9 } as const satisfies Band
 
-const FAR_BAND = [12, 24] as const satisfies Band
+const FAR_BAND = { from: 12, upTo: 24 } as const satisfies Band
 
 const FAR_EVERY = 3
 
@@ -27,6 +30,10 @@ const SEED_PRIME = 16_777_619
 const ROLL_STEP = 1_831_565_813
 
 const ROLL_RANGE = 4_294_967_296
+
+const MULBERRY_SHIFTS = { first: 15, second: 7, last: 14 } as const
+
+const MULBERRY_ODD_BITS = 61
 
 type Haunt = Readonly<{
   span: number
@@ -50,10 +57,15 @@ const rollerFrom = (seed: number) => {
 
   return () => {
     state = (state + ROLL_STEP) >>> 0
-    let drawn = Math.imul(state ^ (state >>> 15), state | 1)
-    drawn ^= drawn + Math.imul(drawn ^ (drawn >>> 7), drawn | 61)
+    let drawn = Math.imul(state ^ (state >>> MULBERRY_SHIFTS.first), state | 1)
+    drawn ^=
+      drawn +
+      Math.imul(
+        drawn ^ (drawn >>> MULBERRY_SHIFTS.second),
+        drawn | MULBERRY_ODD_BITS
+      )
 
-    return ((drawn ^ (drawn >>> 14)) >>> 0) / ROLL_RANGE
+    return ((drawn ^ (drawn >>> MULBERRY_SHIFTS.last)) >>> 0) / ROLL_RANGE
   }
 }
 
@@ -73,6 +85,16 @@ const shuffledDeck = () => {
 
 const DECK = shuffledDeck()
 
+const monsterDealtAt = (rank: number) => {
+  const monster = DECK[rank % DECK.length]
+
+  if (monster === undefined) {
+    throw new Error('the deck holds no monster to deal')
+  }
+
+  return monster
+}
+
 const matchIsSameParity = (one: number, other: number) => {
   return (one + other) % 2 === 0
 }
@@ -84,7 +106,7 @@ export const hauntsOf = (page: PageId) => {
   return Array.from({ length: HAUNT_COUNT }, (_unused, rank): Haunt => {
     const down =
       FIRST_HAUNT + rank * HAUNT_GAP + Math.floor(roll() * HAUNT_DRIFT)
-    const [from, upTo] =
+    const { from, upTo } =
       rank % FAR_EVERY === FAR_EVERY - 1 ? FAR_BAND : NEAR_BAND
     const across = from + Math.floor(roll() * (upTo - from))
 
@@ -92,7 +114,7 @@ export const hauntsOf = (page: PageId) => {
       span: matchIsSameParity(across, down) ? across + 1 : across,
       rise: down,
       way: rank % 2 === 0 ? 'west' : 'east',
-      monster: DECK[(dealt + rank) % DECK.length]
+      monster: monsterDealtAt(dealt + rank)
     }
   })
 }
