@@ -3,14 +3,13 @@ packages:
   - packages/*
 
 minimumReleaseAgeExclude:
-  - lucide-react@1.44.0
-  - vite@8.3.0
   - '@viclafouch/oxc-config@1.0.0-alpha.28'
 
-peerDependencyRules:
-  allowedVersions:
-    '@vitejs/plugin-react>oxc-transform-react': '0.151'
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExcludePrune: true
+strictPeerDependencies: true
 
-onlyBuiltDependencies:
-  - '@tailwindcss/oxide'
-  - esbuild
+overrides:
+  '@vitejs/plugin-react>oxc-transform-react:peer': '>=0.145'
