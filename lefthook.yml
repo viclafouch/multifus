@@ -1,0 +1,22 @@
+output:
+  - failure
+
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: every check
+      run: pnpm run check
+
+    - name: lockfile matches the manifests
+      glob:
+        - '**/package.json'
+        - pnpm-workspace.yaml
+        - pnpm-lock.yaml
+      run: pnpm install --frozen-lockfile --lockfile-only
+
+commit-msg:
+  jobs:
+    - name: patch notes
+      run: sh scripts/check-patch-notes.sh {1}

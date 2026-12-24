@@ -12,6 +12,9 @@ minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@viclafouch/*'
 
+allowBuilds:
+  lefthook: true
+
 skills:
   dirs: []
 
