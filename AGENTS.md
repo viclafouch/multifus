@@ -146,12 +146,6 @@ prose. What outlives a feature belongs in one of three places instead: a rule in
 `.claude/rules/`, a line in `docs/plan.md`, or the README of the package it
 describes.
 
-## Git
-
-Commit and push on my word only. `main` is the branch, it deploys the site, and
-nobody guards it: the last look at the diff happens before the push, not after.
-One concern per commit, conventional title, English for messages and branches.
-
 ## Taste
 
 Write code a person would write. The tell of the other kind is defensive noise: a
