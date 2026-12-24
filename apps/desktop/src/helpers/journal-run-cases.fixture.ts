@@ -1,7 +1,7 @@
 import type { NotificationOutcome } from '@/@types/journal'
 import type { NoticeCase, RelayFailure } from '@/@types/relay'
 import { type Case, DETAIL, NICKNAME } from '@/helpers/journal-subjects.fixture'
-import { NARROW_NO_BREAK_SPACE } from '@/test-doubles'
+import { NARROW_NO_BREAK_SPACE } from '@/test/doubles'
 
 export const NOTIFICATION_CASES = {
   focused: [

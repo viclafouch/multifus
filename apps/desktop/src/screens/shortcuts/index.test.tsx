@@ -15,7 +15,7 @@ import {
   keyCapsOf,
   pending,
   strike
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const bridge = {
   setShortcut: vi.fn(),
@@ -214,10 +214,9 @@ describe('the shortcuts screen, the undo', () => {
     })
   ]
 
-  it('offers to put the previous keys back, once the new one is set', async () => {
+  const rebindWalk = async (shortcuts: readonly ShortcutBinding[]) => {
     const user = userEvent.setup()
-
-    const answered = show({ shortcuts: before })
+    const answered = show({ shortcuts })
 
     await user.click(fieldOf('walk'))
     await strike(fieldOf('walk'), {
@@ -226,6 +225,12 @@ describe('the shortcuts screen, the undo', () => {
       shiftKey: true
     })
     answered({ shortcuts: after })
+
+    return answered
+  }
+
+  it('offers to put the previous keys back, once the new one is set', async () => {
+    await rebindWalk(before)
 
     const undo = screen.getByRole('button', {
       name: 'Remettre les touches d’avant pour Déplacement rapide'
@@ -235,17 +240,9 @@ describe('the shortcuts screen, the undo', () => {
   })
 
   it('puts the previous keys back, and offers nothing more', async () => {
+    const answered = await rebindWalk(before)
+
     const user = userEvent.setup()
-
-    const answered = show({ shortcuts: before })
-
-    await user.click(fieldOf('walk'))
-    await strike(fieldOf('walk'), {
-      code: 'KeyW',
-      ctrlKey: true,
-      shiftKey: true
-    })
-    answered({ shortcuts: after })
 
     await user.click(
       screen.getByRole('button', {
@@ -275,17 +272,7 @@ describe('the shortcuts screen, the undo', () => {
   })
 
   it('offers to put no key back when there was none', async () => {
-    const user = userEvent.setup()
-
-    const answered = show({ shortcuts: [shortcut('walk')] })
-
-    await user.click(fieldOf('walk'))
-    await strike(fieldOf('walk'), {
-      code: 'KeyW',
-      ctrlKey: true,
-      shiftKey: true
-    })
-    answered({ shortcuts: after })
+    await rebindWalk([shortcut('walk')])
 
     expect(
       screen.getByRole('button', {

@@ -15,7 +15,7 @@ import {
 } from '@/constants/color-matrices.fixture'
 import { COLORS, COLOR_TINTS } from '@/constants/colors'
 import { COLOR_LABELS } from '@/constants/roster'
-import { itemAt } from '@/test-doubles'
+import { itemAt } from '@/test/doubles'
 
 const RETRO_STYLES = '@multifus/retro/styles/'
 

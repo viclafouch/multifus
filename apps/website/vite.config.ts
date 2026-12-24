@@ -172,7 +172,7 @@ export default defineConfig(async ({ mode }) => {
       include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
       globals: true,
       environment: 'jsdom',
-      setupFiles: ['./src/test-setup.ts'],
+      setupFiles: ['./src/test/setup.ts'],
       pool: 'vmThreads',
       mockReset: true
     }

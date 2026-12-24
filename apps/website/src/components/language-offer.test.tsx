@@ -5,7 +5,7 @@ import type { Language } from '@/@types/language'
 import { LanguageOffer } from '@/components/language-offer'
 import { LANGUAGES, SOURCE_LANGUAGE } from '@/constants/languages'
 import { pathOf } from '@/helpers/page'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const OFFER_IN_FRENCH = 'Lire cette page en français'
 

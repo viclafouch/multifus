@@ -84,6 +84,10 @@ export const MENU_HINTS = {
   notes: msg`Votre note posée sur le jeu.`
 } as const satisfies Record<(typeof MENU_FEATURES)[number], MessageDescriptor>
 
+export const MENU_OPEN = msg`Ouvrir le menu`
+
+export const MENU_SHUT = msg`Fermer le menu`
+
 export const SOFTWARE_CATEGORY = msg`Gestionnaire de fenêtres`
 
 export const LOOP_PLAY = msg`Lire`

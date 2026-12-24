@@ -2,6 +2,7 @@ import { afterEach, vi } from 'vitest'
 import type { SystemInternals } from '@/@types/system'
 import { SOURCE_LANGUAGE, speak } from '@/lib/i18n'
 import { ignore } from '@/lib/utils'
+import { mediaOf } from '@/test/media'
 
 const APPLE_SYSTEM = {
   platform: 'macos',
@@ -34,22 +35,8 @@ class SilentResizeObserver implements ResizeObserver {
 
 globalThis.ResizeObserver = SilentResizeObserver
 
-class StillMediaQueryList extends EventTarget implements MediaQueryList {
-  matches = false
-  onchange = null
-  readonly media: string
-
-  constructor(media: string) {
-    super()
-    this.media = media
-  }
-
-  addListener = ignore
-  removeListener = ignore
-}
-
 window.matchMedia = (query: string) => {
-  return new StillMediaQueryList(query)
+  return mediaOf(query)
 }
 
 Element.prototype.scrollIntoView = ignore

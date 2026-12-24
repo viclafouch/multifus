@@ -10,7 +10,7 @@ import { PAGE_PORTRAITS } from '@/constants/portraits'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import { MOSAIC_SIZES } from '@/lib/media'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const show = (children: React.ReactNode) => {
   showAt({

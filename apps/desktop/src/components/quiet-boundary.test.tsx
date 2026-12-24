@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { ignore } from '@/lib/utils'
-import { pending } from '@/test-doubles'
+import { pending } from '@/test/doubles'
 
 const bridge = {
   screenStopped: vi.fn(pending)

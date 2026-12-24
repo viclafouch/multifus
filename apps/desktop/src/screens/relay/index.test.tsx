@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { PairingStatus, RelayStatus, TestStatus } from '@/@types/relay'
 import type { Character } from '@/@types/roster'
 import { screenSaverDelay } from '@/helpers/format'
-import { characterOf, decorOf, itemAt, pending } from '@/test-doubles'
+import { characterOf, decorOf, itemAt, pending } from '@/test/doubles'
 
 const bridge = {
   pairRelay: vi.fn(),

@@ -329,13 +329,8 @@ export const schemaOf = ({
   )
 }
 
-export const graphOf = ({ page, language }: PathParams) => {
-  return {
-    '@context': CONTEXT,
-    '@graph': schemaOf({ page, language })
-  } satisfies Graph
-}
+export const scriptOf = (nodes: readonly SchemaNode[]) => {
+  const graph = { '@context': CONTEXT, '@graph': nodes } satisfies Graph
 
-export const scriptOf = ({ page, language }: PathParams) => {
-  return JSON.stringify(graphOf({ page, language })).replaceAll('<', '\\u003c')
+  return JSON.stringify(graph).replaceAll('<', '\\u003c')
 }

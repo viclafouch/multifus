@@ -6,7 +6,7 @@ import { LanguageBar } from '@/components/language-bar'
 import { LANGUAGE_NAMES, LANGUAGES } from '@/constants/languages'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const show = (current: Language) => {
   return showAt({

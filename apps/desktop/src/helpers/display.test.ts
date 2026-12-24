@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DRAWN_SCREEN, WIDESCREEN } from '@/constants/display'
 import { screenShape } from '@/helpers/display'
-import { displayOf } from '@/test-doubles'
+import { displayOf } from '@/test/doubles'
 
 describe('screenShape', () => {
   it('takes the 16/9 when no screen is known yet', () => {

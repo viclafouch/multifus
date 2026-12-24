@@ -9,7 +9,7 @@ import {
   WINDOWS_AGENT,
   snapshotOf,
   speakFrench
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const bridge = {
   setStartAtLogin: vi.fn(),

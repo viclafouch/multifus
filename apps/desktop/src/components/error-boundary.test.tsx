@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { reloadScreen } from '@/lib/reload'
 import { ignore } from '@/lib/utils'
-import { pending } from '@/test-doubles'
+import { pending } from '@/test/doubles'
 
 const bridge = {
   revealJournal: vi.fn(pending),

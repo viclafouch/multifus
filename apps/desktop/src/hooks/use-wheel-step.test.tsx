@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { WheelStep } from '@/@types/wheel'
-import { wheelSliceOf } from '@/test-doubles'
+import { wheelSliceOf } from '@/test/doubles'
 
 type HeardStep = ((step: WheelStep) => void) | null
 

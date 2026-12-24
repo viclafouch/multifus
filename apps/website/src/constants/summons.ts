@@ -5,7 +5,7 @@ import { BAND_DECORS } from '@/constants/decors'
 
 type SummonsId = 'start' | 'trust' | 'whole'
 
-export const SUMMONS = {
+const SUMMONS = {
   start: {
     decor: BAND_DECORS.marsh,
     shape: 'stack',

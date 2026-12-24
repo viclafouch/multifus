@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Snapshot } from '@/@types/snapshot'
-import { pending } from '@/test-doubles'
+import { pending } from '@/test/doubles'
 
 const bridge = {
   requestAuthorization: vi.fn(pending),

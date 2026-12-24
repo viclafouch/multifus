@@ -14,6 +14,7 @@ import { Band } from '@/components/band'
 import { BandTitle } from '@/components/band-title'
 import { CharacterKeys } from '@/components/character-keys'
 import { FeatureCard } from '@/components/feature-card'
+import { PageHead } from '@/components/page-head'
 import { PageLink } from '@/components/page-link'
 import { Prose } from '@/components/prose'
 import { Question } from '@/components/question'
@@ -41,7 +42,9 @@ export const WindowsScreen = ({ page }: WindowsScreenProps) => {
 
   return (
     <>
-      <SystemStage page={page} system="windows" />
+      <SystemStage system="windows">
+        <PageHead page={page} hasTwoLineTitle />
+      </SystemStage>
       <Band className="reveal gap-7 pt-4 pb-rest-xs">
         <BandTitle>{i18n._(FEATURES_TITLE)}</BandTitle>
         <ul className="mosaic">

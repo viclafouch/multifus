@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from '@/constants/languages'
 import { MENU_FEATURES, PAGES, PAGE_IDS } from '@/constants/pages'
 import { MENU_HINTS, PAGE_NAMES, PAGE_PROMISES } from '@/constants/wording'
-import { alphabetical } from '@/test-order'
+import { SPEAKERS } from '@/lib/i18n'
+import { alphabetical } from '@/test/order'
 
 const SLUG_SHAPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 
@@ -62,8 +63,8 @@ describe('the table of the pages', () => {
   )
 
   it.each(PAGE_IDS)('names and promises %s', (page) => {
-    expect(PAGE_NAMES[page]).toBeDefined()
-    expect(PAGE_PROMISES[page]).toBeDefined()
+    expect(SPEAKERS.fr._(PAGE_NAMES[page])).not.toBe('')
+    expect(SPEAKERS.fr._(PAGE_PROMISES[page])).not.toBe('')
   })
 
   it.each(MENU_FEATURES)('puts only features on the menu, %s', (page) => {

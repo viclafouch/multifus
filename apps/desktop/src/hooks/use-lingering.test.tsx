@@ -43,6 +43,12 @@ const namesOf = (places: readonly { item: Member }[]) => {
   })
 }
 
+const matchIsAnyLeaving = (places: readonly { isLeaving: boolean }[]) => {
+  return places.some(({ isLeaving }) => {
+    return isLeaving
+  })
+}
+
 describe('useLingering', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -57,11 +63,7 @@ describe('useLingering', () => {
     const { result } = watch([ALPHA, BRAVO])
 
     expect(namesOf(result.current)).toStrictEqual(['Alpha', 'Bravo'])
-    expect(
-      result.current.every(({ isLeaving }) => {
-        return !isLeaving
-      })
-    ).toBe(true)
+    expect(matchIsAnyLeaving(result.current)).toBe(false)
   })
 
   it('keeps in place the one who leaves, and says it is leaving', () => {
@@ -106,11 +108,7 @@ describe('useLingering', () => {
     rerender([ALPHA, BRAVO])
 
     expect(namesOf(result.current)).toStrictEqual(['Alpha', 'Bravo'])
-    expect(
-      result.current.every(({ isLeaving }) => {
-        return !isLeaving
-      })
-    ).toBe(true)
+    expect(matchIsAnyLeaving(result.current)).toBe(false)
   })
 
   it('puts the newcomer at the end', () => {

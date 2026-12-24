@@ -1273,7 +1273,6 @@ msgstr "fermer"
 #: src/components/loop-dialog.tsx
 #: src/components/questions-dialog.tsx
 #: src/components/ui/dialog.tsx
-#: src/screens/onboarding/shot-dialog.tsx
 #: src/screens/onboarding/shot-window.tsx
 msgid "Fermer"
 msgstr "Fermer"
@@ -2953,7 +2952,6 @@ msgstr "Vitalité"
 msgid "Voir en vrai"
 msgstr "Voir en vrai"
 
-#: src/screens/onboarding/shot-dialog.tsx
 #: src/screens/onboarding/shot-window.tsx
 msgid "Voir l’image"
 msgstr "Voir l’image"

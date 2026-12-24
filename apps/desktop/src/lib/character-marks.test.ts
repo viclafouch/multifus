@@ -3,7 +3,7 @@ import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import type { Snapshot } from '@/@types/snapshot'
 import { characterMarks } from '@/lib/character-marks'
 import { ignore } from '@/lib/utils'
-import { snapshotOf } from '@/test-doubles'
+import { snapshotOf } from '@/test/doubles'
 
 type Invoked = {
   readonly command: string

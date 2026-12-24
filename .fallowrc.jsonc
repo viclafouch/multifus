@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "extends": "npm:@viclafouch/fallow-config",
+  // Written by TanStack Router.
+  "ignoreFindings": ["apps/website/src/routeTree.gen.ts"],
+  "ignoreExports": [
+    {
+      // commit-and-tag-version calls them, by the path in .versionrc.json.
+      "file": "apps/desktop/scripts/{cargo,tauri}-version.ts",
+      "exports": ["readVersion", "writeVersion"]
+    },
+    {
+      // Vitest calls it, from `globalSetup` in vite.config.ts.
+      "file": "apps/desktop/src/test/global-setup.ts",
+      "exports": ["setup"]
+    }
+  ],
+  "overrides": [
+    {
+      // The shadcn CLI writes the whole component, with parts no screen uses yet.
+      "files": ["apps/desktop/src/components/ui/**"],
+      "rules": { "unused-export": "off", "unused-type": "off" }
+    },
+    {
+      // The address is built from two constants of this repository, at build time.
+      "files": ["apps/website/src/helpers/release.ts"],
+      "rules": { "ssrf": "off" }
+    }
+  ]
+}

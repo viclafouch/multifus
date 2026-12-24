@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { forgetMap, lastSeenMap, rememberMap } from '@/lib/map-memory'
 
 const refuseMemory = () => {
-  vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+  return vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
     throw new Error('storage refused')
   })
 }
@@ -38,7 +38,7 @@ describe('the memory of the map', () => {
   })
 
   it('does not break when the system refuses to keep or to forget', () => {
-    refuseMemory()
+    const refused = refuseMemory()
 
     expect(() => {
       rememberMap('walk')
@@ -46,5 +46,9 @@ describe('the memory of the map', () => {
     expect(() => {
       forgetMap()
     }).not.toThrow()
+
+    refused.mockRestore()
+
+    expect(lastSeenMap()).toBe('clearing')
   })
 })

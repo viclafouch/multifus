@@ -12,7 +12,7 @@ import {
 import { HOST } from '@/env'
 import { addressOf, ogAddressOf } from '@/helpers/address'
 import { type PathParams, alternateRefsOf } from '@/helpers/page'
-import { scriptOf } from '@/helpers/schema'
+import { schemaOf, scriptOf } from '@/helpers/schema'
 import { SPEAKERS } from '@/lib/i18n'
 
 const alternatesOf = (page: PageId) => {
@@ -73,7 +73,7 @@ export const headOf = ({ page, language }: PathParams) => {
     scripts: [
       {
         type: 'application/ld+json',
-        children: scriptOf({ page, language })
+        children: scriptOf(schemaOf({ page, language }))
       }
     ]
   }

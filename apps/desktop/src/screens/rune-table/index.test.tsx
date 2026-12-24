@@ -4,14 +4,15 @@ import userEvent from '@testing-library/user-event'
 import type { RuneTableStatus } from '@/@types/rune'
 import type { ShortcutBinding } from '@/@types/shortcuts'
 import {
-  APPLE_AGENT,
+  FULL_SCREEN_SYSTEMS,
   WINDOWS_AGENT,
+  gaugeNamed,
   itemAt,
+  notesSaying,
   pending,
   snapshotOf,
-  speakFrench,
-  textsOf
-} from '@/test-doubles'
+  speakFrench
+} from '@/test/doubles'
 
 const bridge = {
   sizeRuneTable: vi.fn(pending),
@@ -69,21 +70,6 @@ const show = async ({
       run={() => {}}
     />
   )
-}
-
-const gaugeNamed = (label: string) => {
-  const named = screen.getByText(label)
-  const found = screen
-    .getAllByRole('slider', { hidden: true })
-    .find((slider) => {
-      return slider.getAttribute('aria-labelledby') === named.id
-    })
-
-  if (found === undefined) {
-    throw new Error(`No gauge named ${label}`)
-  }
-
-  return found
 }
 
 const gauge = () => {
@@ -223,17 +209,12 @@ describe('the rune table screen', () => {
     expect(bridge.recallRuneTable).toHaveBeenCalledExactlyOnceWith()
   })
 
-  describe('the warning about full screen', () => {
-    it('stands inside the preview plate, on a Mac', async () => {
-      await show({ agent: APPLE_AGENT })
+  it.each(FULL_SCREEN_SYSTEMS)(
+    'shows $shown about full screen on $system',
+    async ({ agent, shown }) => {
+      await show({ agent })
 
-      expect(textsOf('.note-warning').join('')).toContain(FULL_SCREEN_LINE)
-    })
-
-    it('says nothing on Windows', async () => {
-      await show({ agent: WINDOWS_AGENT })
-
-      expect(screen.queryByText(FULL_SCREEN_LINE)).toBeNull()
-    })
-  })
+      expect(notesSaying(FULL_SCREEN_LINE)).toStrictEqual(shown)
+    }
+  )
 })

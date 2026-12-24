@@ -1,8 +1,7 @@
 import React from 'react'
+import { OPENING_WAIT_MS } from '@/constants/loops'
 import { useStill } from '@/hooks/use-still'
 import { ignore } from '@/lib/utils'
-
-export const OPENING_WAIT_MS = 1200
 
 export const useLateOpening = (isDue: boolean) => {
   const isStill = useStill()

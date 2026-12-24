@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { colorHolders, holderOf } from '@/helpers/colors'
-import { characterOf } from '@/test-doubles'
+import { characterOf } from '@/test/doubles'
 
 const ROSTER = [
   characterOf({ nickname: 'Alpha', color: 'sky' }),

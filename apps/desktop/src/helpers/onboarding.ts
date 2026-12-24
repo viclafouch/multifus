@@ -261,7 +261,7 @@ export const proofHeading = ({ isDone, online }: ProofHeadingParams) => {
   })
 }
 
-export type Lead =
+type Lead =
   | Readonly<{ kind: 'ask' }>
   | Readonly<{ kind: 'open'; systemPage: SystemPage }>
   | Readonly<{ kind: 'show'; shot: Shot }>

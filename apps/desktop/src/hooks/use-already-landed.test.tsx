@@ -4,10 +4,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import {
-  LANDING_ANIMATIONS,
-  useAlreadyLanded
-} from '@/hooks/use-already-landed'
+import { LANDING_ANIMATIONS } from '@/constants/world'
+import { useAlreadyLanded } from '@/hooks/use-already-landed'
 
 class FakeKeyframeEffect {
   readonly #locate: () => Element | null

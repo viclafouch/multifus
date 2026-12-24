@@ -11,7 +11,7 @@ import { SYSTEM_IDS } from '@/constants/systems'
 import { TRAILER, TRAILER_TITLE } from '@/constants/trailer'
 import { HOST } from '@/env'
 import type { PathParams } from '@/helpers/page'
-import { type SchemaNode, graphOf, schemaOf, scriptOf } from '@/helpers/schema'
+import { type SchemaNode, schemaOf, scriptOf } from '@/helpers/schema'
 import { SPEAKERS } from '@/lib/i18n'
 import { embedOf } from '@/lib/youtube'
 
@@ -540,10 +540,13 @@ describe('the whole markup', () => {
   })
 
   it.each(PAGE_IDS)('holds every record of %s in one graph', (page) => {
-    const graph = graphOf({ page, language: 'fr' })
+    const nodes = schemaOf({ page, language: 'fr' })
+    const laid = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': nodes
+    })
 
-    expect(graph['@context']).toBe('https://schema.org')
-    expect(graph['@graph']).toStrictEqual(schemaOf({ page, language: 'fr' }))
+    expect(JSON.parse(scriptOf(nodes))).toStrictEqual(JSON.parse(laid))
   })
 
   it.each(PAGE_IDS)('gives each record of %s its own address', (page) => {
@@ -575,14 +578,16 @@ describe('the whole markup', () => {
 
 describe('the markup laid in the page', () => {
   it.each(PAGE_IDS)('lets no angle bracket out of %s', (page) => {
-    expect(scriptOf({ page, language: 'fr' })).not.toContain('<')
+    expect(scriptOf(schemaOf({ page, language: 'fr' }))).not.toContain('<')
   })
 
   it('stays readable as JSON', () => {
-    const written = scriptOf({ page: 'wheel', language: 'fr' })
-    const graph = graphOf({ page: 'wheel', language: 'fr' })
-    const laid = JSON.stringify(graph)
+    const nodes = schemaOf({ page: 'wheel', language: 'fr' })
+    const laid = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': nodes
+    })
 
-    expect(JSON.parse(written)).toStrictEqual(JSON.parse(laid))
+    expect(JSON.parse(scriptOf(nodes))).toStrictEqual(JSON.parse(laid))
   })
 })

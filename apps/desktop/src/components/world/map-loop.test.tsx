@@ -2,24 +2,16 @@ import { describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Loop } from '@/@types/loop'
-import { MAP_LOOPS } from '@/constants/loops'
-import { OPENING_WAIT_MS } from '@/hooks/use-late-opening'
-import { findLateDialog, findLateButton, pending } from '@/test-doubles'
+import { MAP_LOOPS, OPENING_WAIT_MS } from '@/constants/loops'
+import { findLateDialog, findLateButton, pending } from '@/test/doubles'
+import { askForLessMotion } from '@/test/media'
 
 const bridge = {
   setLoopSeen: vi.fn(pending)
 }
 
-const motion = vi.hoisted(() => {
-  return { matchIsStill: vi.fn() }
-})
-
 vi.mock(import('@/lib/multifus'), () => {
   return bridge
-})
-
-vi.mock(import('@/lib/motion'), async (importOriginal) => {
-  return { ...(await importOriginal()), ...motion }
 })
 
 const { MapLoop } = await import('@/components/world/map-loop')
@@ -51,7 +43,9 @@ const show = ({
   isSeen = true,
   isStill = false
 }: ShowParams = {}) => {
-  motion.matchIsStill.mockReturnValue(isStill)
+  if (isStill) {
+    askForLessMotion()
+  }
 
   return render(<MapLoop loop={loop} isSeen={isSeen} run={() => {}} />)
 }

@@ -10,7 +10,7 @@ import {
 import { LANGUAGES, SOURCE_LANGUAGE } from '@/constants/languages'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const show = (language: Language, level: LostLevel = 1) => {
   return showAt({

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { WheelSlice } from '@/@types/wheel'
 import { WheelDial } from '@/components/wheel-dial'
-import { decorOf, itemAt, textsOf, wheelSliceOf } from '@/test-doubles'
+import { decorOf, itemAt, textsOf, wheelSliceOf } from '@/test/doubles'
 
 const DEAD_ZONE = 0.32
 

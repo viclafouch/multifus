@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
-import { pending } from '@/test-doubles'
+import { pending } from '@/test/doubles'
 
 const rust = vi.hoisted(() => {
   const order: string[] = []

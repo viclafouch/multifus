@@ -9,7 +9,7 @@ import { SYSTEM_SHOT_ALTS, SYSTEM_SHOTS } from '@/constants/shots'
 import { SYSTEM_IDS } from '@/constants/systems'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 type ShowParams = Readonly<{
   language: Language

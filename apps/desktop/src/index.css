@@ -54,40 +54,12 @@
   user-select: text;
 }
 
-@utility warm-light {
-  background-image: radial-gradient(
-    120% 90% at 8% -10%,
-    color-mix(in oklch, var(--primary), transparent 88%),
-    transparent 58%
-  );
-}
-
 @utility alarm {
   background-image: radial-gradient(
     128% 190% at 2% 50%,
     color-mix(in oklch, var(--flame), transparent 82%),
     transparent 64%
   );
-}
-
-@utility live-light {
-  background-image: radial-gradient(
-    92% 108% at 50% 0%,
-    color-mix(in oklch, var(--live), transparent 90%),
-    transparent 66%
-  );
-}
-
-@utility step-band {
-  width: 100%;
-  flex: 1 1 0%;
-  min-height: var(--spacing-band);
-  max-height: var(--spacing-shot);
-  overflow: hidden;
-
-  @media (height <= 640px) {
-    min-height: 0;
-  }
 }
 
 @utility keycap {
@@ -156,14 +128,6 @@
 
 @utility tone-blocked {
   --tone: var(--blocked);
-}
-
-@utility tone-quiet {
-  --tone: var(--muted-foreground);
-}
-
-@utility toned-ink {
-  color: var(--tone);
 }
 
 @utility toned {

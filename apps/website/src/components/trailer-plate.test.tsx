@@ -4,7 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { TrailerPlate } from '@/components/trailer-plate'
 import { TRAILER, TRAILER_TITLE } from '@/constants/trailer'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const FILM = SPEAKERS.fr._(TRAILER_TITLE)
 

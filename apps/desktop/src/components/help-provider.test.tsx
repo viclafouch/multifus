@@ -11,7 +11,7 @@ import {
   pending,
   snapshotOf,
   speakFrench
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const VERDICT_MARGIN_MS = 900
 

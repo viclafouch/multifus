@@ -1,6 +1,5 @@
 import React from 'react'
-
-export const DRAG_THRESHOLD = 4
+import { DRAG_THRESHOLD } from '@/constants/drag'
 
 type Drag = {
   readonly pointerId: number

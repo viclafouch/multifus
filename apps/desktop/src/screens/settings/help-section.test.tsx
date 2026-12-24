@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Snapshot } from '@/@types/snapshot'
-import { pending, speakFrench } from '@/test-doubles'
+import { pending, speakFrench } from '@/test/doubles'
 
 const bridge = {
   restartOnboarding: vi.fn(pending)

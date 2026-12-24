@@ -8,8 +8,8 @@ import { PAGE_QUESTIONS, QUESTIONS } from '@/constants/questions'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import { FaqScreen } from '@/screens/faq-screen'
-import { decorOf } from '@/test-decor'
-import { showAt } from '@/test-router'
+import { decorOf } from '@/test/decor'
+import { showAt } from '@/test/router'
 
 const show = (language: Language) => {
   showAt({

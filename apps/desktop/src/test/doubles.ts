@@ -6,7 +6,7 @@ import type { Character } from '@/@types/roster'
 import type { Snapshot } from '@/@types/snapshot'
 import type { SystemInternals } from '@/@types/system'
 import type { WheelSize, WheelSlice } from '@/@types/wheel'
-import { OPENING_WAIT_MS } from '@/hooks/use-late-opening'
+import { OPENING_WAIT_MS } from '@/constants/loops'
 
 export const APPLE_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'
 export const WINDOWS_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
@@ -72,7 +72,7 @@ export const characterOf = (fields: Partial<Character> = {}) => {
   return { ...BLANK_CHARACTER, ...fields }
 }
 
-export type Combination = {
+type Combination = {
   readonly code: string
   readonly ctrlKey?: boolean
   readonly altKey?: boolean
@@ -133,6 +133,48 @@ export const textsOf = (selector: string, root?: ParentNode) => {
 
 export const keyCapsOf = (field?: HTMLElement) => {
   return textsOf('kbd', field)
+}
+
+export const gaugeNamed = (label: string) => {
+  const named = screen.getByText(label)
+  const found = screen
+    .getAllByRole('slider', { hidden: true })
+    .find((slider) => {
+      return slider.getAttribute('aria-labelledby') === named.id
+    })
+
+  if (found === undefined) {
+    throw new Error(`No gauge named ${label}`)
+  }
+
+  return found
+}
+
+export const FULL_SCREEN_SYSTEMS = [
+  { system: 'a Mac', agent: APPLE_AGENT, shown: ['warning'] },
+  { system: 'Windows', agent: WINDOWS_AGENT, shown: [] }
+] as const
+
+export const notesSaying = (line: string) => {
+  const warnings = decorOf('.note-warning')
+
+  return screen.queryAllByText(line).map((written) => {
+    const isWarning = warnings.some((warning) => {
+      return warning.contains(written)
+    })
+
+    return isWarning ? 'warning' : 'plain'
+  })
+}
+
+export const removalOf = (nickname: string) => {
+  return { name: `Retirer ${nickname} du roster` }
+}
+
+export const removableAmong = (nicknames: readonly string[]) => {
+  return nicknames.filter((nickname) => {
+    return screen.queryByRole('button', removalOf(nickname)) !== null
+  })
 }
 
 type Point = Readonly<{

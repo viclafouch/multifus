@@ -4,7 +4,7 @@ import { RUNE_FAMILY_IDS } from '@multifus/runes'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RUNE_FAMILY_NAMES, TABLE_DRAWN_WIDTH } from '@/constants/runes'
-import { dragTo, itemAt, pending, pressAt, releaseAt } from '@/test-doubles'
+import { dragTo, itemAt, pending, pressAt, releaseAt } from '@/test/doubles'
 
 const bridge = {
   moveRuneTable: vi.fn(pending),

@@ -9,7 +9,7 @@ import { SYSTEM_IDS } from '@/constants/systems'
 import { PAGE_NAMES } from '@/constants/wording'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
-import { showAt } from '@/test-router'
+import { showAt } from '@/test/router'
 
 const SYSTEM_PAGES = {
   macos: 'mac',

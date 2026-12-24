@@ -81,6 +81,19 @@ const maximizeAllLine = ({ from, outcome }: MaximizeAllLineParams) => {
   }
 }
 
+const genderAssignedLine = ({
+  nickname,
+  gender
+}: Extract<RosterChange, { kind: 'genderAssigned' }>) => {
+  if (gender === null) {
+    return t`Sexe retiré à ${nickname}.`
+  }
+
+  return gender === 'male'
+    ? t`${nickname} est assigné comme homme.`
+    : t`${nickname} est assigné comme femme.`
+}
+
 const rosterLine = (change: RosterChange) => {
   switch (change.kind) {
     case 'excluded': {
@@ -99,15 +112,7 @@ const rosterLine = (change: RosterChange) => {
       return i18n._(change.excluded ? lines.excluded : lines.included)
     }
     case 'genderAssigned': {
-      const { nickname, gender } = change
-
-      if (gender === null) {
-        return t`Sexe retiré à ${nickname}.`
-      }
-
-      return gender === 'male'
-        ? t`${nickname} est assigné comme homme.`
-        : t`${nickname} est assigné comme femme.`
+      return genderAssignedLine(change)
     }
     case 'classAssigned': {
       const { nickname } = change
@@ -165,7 +170,12 @@ const rosterLine = (change: RosterChange) => {
   }
 }
 
-const settingLine = (change: SettingChange) => {
+type AutoFocusChange = Extract<
+  SettingChange,
+  { kind: 'autoFocusEnabled' | 'autoFocusKind' | 'wakesMinimized' }
+>
+
+const autoFocusLine = (change: AutoFocusChange) => {
   switch (change.kind) {
     case 'autoFocusEnabled': {
       const surface = i18n._(SURFACE_LABELS[change.from])
@@ -187,6 +197,19 @@ const settingLine = (change: SettingChange) => {
       return change.wakes
         ? t`Réveil des fenêtres réduites activé depuis ${surface}.`
         : t`Réveil des fenêtres réduites désactivé depuis ${surface}.`
+    }
+    default: {
+      return change satisfies never
+    }
+  }
+}
+
+const settingLine = (change: SettingChange) => {
+  switch (change.kind) {
+    case 'autoFocusEnabled':
+    case 'autoFocusKind':
+    case 'wakesMinimized': {
+      return autoFocusLine(change)
     }
     case 'maximizeOnLaunch': {
       return change.maximize

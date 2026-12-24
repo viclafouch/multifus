@@ -5,14 +5,14 @@ import type { Display } from '@/@types/display'
 import type { ShortcutBinding } from '@/@types/shortcuts'
 import type { BannerPlace } from '@/@types/walk'
 import {
-  APPLE_AGENT,
+  FULL_SCREEN_SYSTEMS,
   WINDOWS_AGENT,
   displayOf,
   keyCapsOf,
+  notesSaying,
   pending,
-  speakFrench,
-  textsOf
-} from '@/test-doubles'
+  speakFrench
+} from '@/test/doubles'
 
 const bridge = {
   setWalkEnabled: vi.fn(pending),
@@ -83,6 +83,9 @@ const renderScreen = async ({
 type ShowParams = RenderParams & {
   readonly screens?: readonly Display[]
 }
+
+const FULL_SCREEN_LINE =
+  'Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie.'
 
 const show = async ({ screens = [LAPTOP], ...params }: ShowParams = {}) => {
   bridge.bannerScreens.mockResolvedValue([...screens])
@@ -182,25 +185,14 @@ describe('the Quick move screen', () => {
     })
   })
 
-  describe('the advice about full screen', () => {
-    it('stands inside the state plate, on a Mac', async () => {
-      await show({ agent: APPLE_AGENT })
+  it.each(FULL_SCREEN_SYSTEMS)(
+    'shows $shown about full screen on $system',
+    async ({ agent, shown }) => {
+      await show({ agent })
 
-      expect(textsOf('.note-warning').join('')).toContain(
-        'Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie.'
-      )
-    })
-
-    it('says nothing on Windows', async () => {
-      await show({ agent: WINDOWS_AGENT })
-
-      expect(
-        screen.queryByText(
-          'Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie.'
-        )
-      ).toBeNull()
-    })
-  })
+      expect(notesSaying(FULL_SCREEN_LINE)).toStrictEqual(shown)
+    }
+  )
 
   describe('the corner of the banner', () => {
     it('draws the screen at the format of the one that carries the banner', async () => {

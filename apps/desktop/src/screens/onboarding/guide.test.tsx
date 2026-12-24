@@ -14,7 +14,7 @@ import {
   pending,
   runOnOverrideMacos,
   runOnWindowsTen
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const FEATURE_NAMES = [
   'L’AutoFocus',

@@ -61,8 +61,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     pool: 'vmThreads',
-    globalSetup: ['./src/test-global-setup.ts'],
-    setupFiles: ['./src/test-setup.ts'],
+    globalSetup: ['./src/test/global-setup.ts'],
+    setupFiles: ['./src/test/setup.ts'],
     mockReset: true
   }
 })

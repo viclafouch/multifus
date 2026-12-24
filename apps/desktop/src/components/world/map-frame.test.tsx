@@ -4,22 +4,15 @@ import userEvent from '@testing-library/user-event'
 import type { LoopsSeen } from '@/@types/loop'
 import type { ScreenName } from '@/@types/snapshot'
 import { MAPS } from '@/constants/world'
-import { pending } from '@/test-doubles'
+import { pending } from '@/test/doubles'
+import { askForLessMotion } from '@/test/media'
 
 const bridge = {
   setLoopSeen: vi.fn(pending)
 }
 
-const motion = vi.hoisted(() => {
-  return { matchIsStill: vi.fn() }
-})
-
 vi.mock(import('@/lib/multifus'), () => {
   return bridge
-})
-
-vi.mock(import('@/lib/motion'), async (importOriginal) => {
-  return { ...(await importOriginal()), ...motion }
 })
 
 const { MapFrame } = await import('@/components/world/map-frame')
@@ -54,8 +47,6 @@ const SEEN: LoopsSeen = {
 
 describe('the frame of a map', () => {
   it('puts the video button in the same place, on the only maps that have one', () => {
-    motion.matchIsStill.mockReturnValue(false)
-
     for (const map of MAPS) {
       const view = render(frameOf(map, SEEN))
       const isOffered = screen.queryByRole('button', { name: BUTTON }) !== null
@@ -72,7 +63,7 @@ describe('the frame of a map', () => {
   it('gives its fresh video to the next map, which peeks and records in its turn', async () => {
     const user = userEvent.setup()
 
-    motion.matchIsStill.mockReturnValue(true)
+    askForLessMotion()
 
     const view = render(frameOf('characters', { ...SEEN, walk: false }))
 

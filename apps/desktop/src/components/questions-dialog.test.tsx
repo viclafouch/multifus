@@ -11,7 +11,7 @@ import {
   pending,
   snapshotOf,
   speakFrench
-} from '@/test-doubles'
+} from '@/test/doubles'
 
 const bridge = {
   restartOnboarding: vi.fn(pending),

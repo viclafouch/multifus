@@ -1,9 +1,8 @@
 import React from 'react'
 import type { Language } from '@/@types/language'
+import { OFFER_MADE } from '@/constants/languages'
 import { offerOf } from '@/helpers/language'
 import { keep, recall } from '@/lib/keepsake'
-
-export const OFFER_MADE = 'multifus.tongue'
 
 export const useOffer = (current: Language) => {
   const [offered, setOffered] = React.useState<Language | null>(null)
