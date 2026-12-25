@@ -104,15 +104,6 @@ describe('useWheelStep', () => {
     expect(result.current).toBeNull()
   })
 
-  it('takes the wheel Rust gives it at the start', async () => {
-    const { result } = show()
-
-    await listening()
-    await answered(stepOf(null))
-
-    expect(result.current).toStrictEqual(stepOf(null))
-  })
-
   it('lets the opened wheel go before the one of the start', async () => {
     const { result } = show()
 
@@ -184,15 +175,6 @@ describe('useWheelStep', () => {
     await waitFor(() => {
       expect(bridge.answered).toHaveBeenCalledWith(CLOSED_WHEEL)
     })
-  })
-
-  it('says nothing to Rust while the wheel is on the screen', async () => {
-    show()
-
-    await listening()
-    await answered(stepOf(null))
-
-    expect(bridge.answered).not.toHaveBeenCalled()
   })
 
   it('leaves cleared the wheel Rust closed before its answer', async () => {

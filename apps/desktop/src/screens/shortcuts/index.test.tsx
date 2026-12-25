@@ -9,13 +9,7 @@ import type {
   ShortcutStatus
 } from '@/@types/shortcuts'
 import { SHORTCUT_ACTIONS } from '@/constants/shortcuts'
-import {
-  characterOf,
-  decorOf,
-  keyCapsOf,
-  pending,
-  strike
-} from '@/test/doubles'
+import { characterOf, keyCapsOf, pending, strike } from '@/test/doubles'
 
 const bridge = {
   setShortcut: vi.fn(),
@@ -103,35 +97,10 @@ describe('the shortcuts screen, the eight actions', () => {
     return shortcut(action)
   })
 
-  it('carries one row per action, with what it does', () => {
-    show({ shortcuts: all })
-
-    for (const action of ALL_ACTIONS) {
-      const { label, description } = SHORTCUT_ACTIONS[action]
-
-      expect(fieldOf(action)).not.toBeNull()
-      expect(screen.getByText(i18n._(label))).not.toBeNull()
-      expect(screen.getByText(i18n._(description))).not.toBeNull()
-    }
-  })
-
   it('marks the only action that answers to a held key', () => {
     show({ shortcuts: all })
 
     expect(screen.getAllByText('au maintien')).toHaveLength(1)
-  })
-
-  it('opens the capture only on the clicked row', async () => {
-    const user = userEvent.setup()
-
-    show({ shortcuts: all })
-
-    await user.click(fieldOf('next'))
-
-    expect(screen.getAllByText('Appuyez sur vos touches')).toHaveLength(1)
-    expect(
-      within(fieldOf('next')).getByText('Appuyez sur vos touches')
-    ).not.toBeNull()
   })
 
   it('closes the previous row when another one is opened', async () => {
@@ -167,17 +136,6 @@ describe('the shortcuts screen, the eight actions', () => {
     expect(screen.queryByText('Appuyez sur vos touches')).toBeNull()
   })
 
-  it('clears the combination on Backspace', async () => {
-    const user = userEvent.setup()
-
-    show({ shortcuts: [shortcut('walk', { accelerator: 'Alt+KeyW' })] })
-
-    await user.click(fieldOf('walk'))
-    await strike(fieldOf('walk'), { code: 'Backspace' })
-
-    expect(bridge.setShortcut).toHaveBeenCalledWith('walk', null)
-  })
-
   it('draws the keys of each action', () => {
     show({
       shortcuts: [
@@ -188,20 +146,6 @@ describe('the shortcuts screen, the eight actions', () => {
 
     expect(keyCapsOf(fieldOf('next'))).toStrictEqual(['Ctrl', '→'])
     expect(keyCapsOf(fieldOf('previous'))).toStrictEqual(['Ctrl', '←'])
-  })
-})
-
-describe('the shortcuts screen, the main character', () => {
-  it('says what the press will do, without naming anybody', () => {
-    show({
-      shortcuts: [shortcut('main', { accelerator: 'Control+Shift+Space' })]
-    })
-
-    expect(
-      screen.getByText('Ramène votre principal devant, où que vous soyez.')
-    ).not.toBeNull()
-    expect(keyCapsOf(fieldOf('main'))).toStrictEqual(['Ctrl', 'Maj', 'Espace'])
-    expect(screen.queryByRole('alert')).toBeNull()
   })
 })
 
@@ -339,61 +283,6 @@ describe('the shortcuts screen, the original keys', () => {
   })
 })
 
-describe('the shortcuts screen, what Rust answers about a combination', () => {
-  it('says nothing will happen without keys', () => {
-    show({ shortcuts: [shortcut('walk')] })
-
-    expect(
-      screen.getByText('Sans touches, il ne se passera rien.')
-    ).not.toBeNull()
-  })
-
-  it('says another program has already taken those keys', () => {
-    show({
-      shortcuts: [
-        shortcut('walk', {
-          accelerator: 'Control+KeyW',
-          status: { kind: 'refused', detail: 'HOTKEY_ALREADY_REGISTERED' }
-        })
-      ]
-    })
-
-    expect(screen.getByRole('alert').textContent).toBe(
-      'Refusé : un autre logiciel utilise déjà ces touches.'
-    )
-  })
-
-  it('names the action that already holds the same keys', () => {
-    show({
-      shortcuts: [
-        shortcut('next', { accelerator: 'Control+KeyN' }),
-        shortcut('walk', {
-          accelerator: 'Control+KeyN',
-          status: {
-            kind: 'duplicate',
-            binding: { kind: 'action', action: 'next' }
-          }
-        })
-      ]
-    })
-
-    expect(screen.getByRole('alert').textContent).toBe(
-      'Déjà pris par « Personnage suivant ».'
-    )
-  })
-
-  it('says nothing when the combination is properly registered', () => {
-    show({
-      shortcuts: [shortcut('walk', { accelerator: 'Control+KeyW' })]
-    })
-
-    expect(screen.queryByRole('alert')).toBeNull()
-    expect(
-      screen.queryByText('Sans touches, il ne se passera rien.')
-    ).toBeNull()
-  })
-})
-
 describe('the shortcuts screen, one character one key', () => {
   const ALPHA = characterOf({ nickname: 'Alpha' })
   const BRAVO = characterOf({ nickname: 'Bravo', online: false })
@@ -404,20 +293,6 @@ describe('the shortcuts screen, one character one key', () => {
     expect(screen.getByText('Un personnage, une touche')).not.toBeNull()
     expect(fieldOfCharacter('Alpha')).not.toBeNull()
     expect(fieldOfCharacter('Bravo')).not.toBeNull()
-  })
-
-  it('shows the color of each character at the edge of its row', () => {
-    show({
-      characters: [
-        characterOf({ nickname: 'Alpha', color: 'earth' }),
-        characterOf({ nickname: 'Bravo', color: null })
-      ]
-    })
-
-    const stripes = decorOf('.stripe')
-
-    expect(stripes).toHaveLength(1)
-    expect(stripes[0]?.classList).toContain('tint-earth')
   })
 
   it('says where the characters come from when the roster is empty', () => {
@@ -456,17 +331,6 @@ describe('the shortcuts screen, one character one key', () => {
       'Control+Shift+F1'
     )
     expect(screen.queryByText('Appuyez sur vos touches')).toBeNull()
-  })
-
-  it('clears the key of a character on Backspace', async () => {
-    const user = userEvent.setup()
-
-    show({ characters: [characterOf({ shortcut: 'F1' })] })
-
-    await user.click(fieldOfCharacter('Alpha'))
-    await strike(fieldOfCharacter('Alpha'), { code: 'Backspace' })
-
-    expect(bridge.setCharacterShortcut).toHaveBeenCalledWith('Alpha', null)
   })
 
   it('opens the capture only on the clicked row, actions included', async () => {

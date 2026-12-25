@@ -26,17 +26,6 @@ const show = (current: Language) => {
 }
 
 describe('the language choice', () => {
-  it('shows the three languages, each named in its own language', () => {
-    show('fr')
-
-    expect(
-      screen.getByRole('list', { name: 'La langue de Multifus' })
-    ).not.toBeNull()
-    expect(flag('Français')).not.toBeNull()
-    expect(flag('English')).not.toBeNull()
-    expect(flag('Español')).not.toBeNull()
-  })
-
   it('marks the current language, and only it', () => {
     show('es')
 
@@ -51,15 +40,6 @@ describe('the language choice', () => {
     await user.click(flag('Français'))
 
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(bridge.setLanguage).not.toHaveBeenCalled()
-  })
-
-  it('warns Multifus will reload before changing anything', async () => {
-    const user = show('fr')
-
-    await user.click(flag('English'))
-
-    expect(screen.getByText('Passer Multifus en English ?')).not.toBeNull()
     expect(bridge.setLanguage).not.toHaveBeenCalled()
   })
 

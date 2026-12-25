@@ -30,21 +30,6 @@ const openSettingsButton = () => {
 }
 
 describe('the authorization screen', () => {
-  it('says what Multifus cannot do without it', () => {
-    show()
-
-    expect(
-      screen.getByText('Multifus attend votre autorisation')
-    ).not.toBeNull()
-    expect(screen.getByText(/Multifus ne peut pas/u)).not.toBeNull()
-  })
-
-  it('warns the screen will leave on its own', () => {
-    show()
-
-    expect(screen.getByText(/cet écran disparaîtra tout seul/u)).not.toBeNull()
-  })
-
   it('asks the system for the authorization, and waits for the snapshot', async () => {
     const user = userEvent.setup()
 

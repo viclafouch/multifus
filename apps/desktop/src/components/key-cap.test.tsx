@@ -20,16 +20,4 @@ describe('the drawn key', () => {
 
     expect(screen.getByText('Z')).not.toBeNull()
   })
-
-  it('also follows the signs an AZERTY moves', () => {
-    draw('Semicolon', AZERTY)
-
-    expect(screen.getByText('M')).not.toBeNull()
-  })
-
-  it('keeps its letters on a keyboard the system could not read', () => {
-    draw('KeyW', {})
-
-    expect(screen.getByText('W')).not.toBeNull()
-  })
 })

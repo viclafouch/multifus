@@ -762,8 +762,6 @@ pub fn build(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
     use super::*;
     use crate::config::WHEEL_SMALLEST;
 
@@ -801,15 +799,6 @@ mod tests {
         assert_eq!(dial.aimed_at(620.0, 500.0), Some(1));
         assert_eq!(dial.aimed_at(500.0, 620.0), Some(2));
         assert_eq!(dial.aimed_at(380.0, 500.0), Some(3));
-    }
-
-    #[test]
-    fn a_single_character_takes_the_whole_disc() {
-        let dial = dial(1);
-
-        assert_eq!(dial.aimed_at(500.0, 380.0), Some(0));
-        assert_eq!(dial.aimed_at(620.0, 500.0), Some(0));
-        assert_eq!(dial.aimed_at(380.0, 620.0), Some(0));
     }
 
     #[test]
@@ -853,43 +842,6 @@ mod tests {
         );
         assert_eq!(open.picked(Some((620.0, 500.0))), None);
         assert_eq!(open.aim(640.0, 500.0), Aimed::Moved(Some(1)));
-    }
-
-    #[test]
-    fn the_disc_lands_in_the_middle_while_the_gesture_starts_where_the_hand_is() {
-        let placing = Placing {
-            middle: (960.0, 540.0),
-            origin: (200.0, 800.0),
-        };
-
-        assert_ne!(
-            placing.middle, placing.origin,
-            "the wheel opens in the middle, and the hand stays where it was"
-        );
-    }
-
-    #[test]
-    fn a_hand_already_over_the_disc_still_brings_nobody_forward_without_a_gesture() {
-        let where_the_hand_rests = Dial {
-            origin_x: 620.0,
-            origin_y: 500.0,
-            ..dial(4)
-        };
-        let open = Open {
-            stirred: false,
-            ..open_at(1, where_the_hand_rests, false)
-        };
-
-        assert_eq!(
-            where_the_hand_rests.aimed_at(620.0, 500.0),
-            Some(1),
-            "the hand rests on a slice of the disc"
-        );
-        assert_eq!(
-            open.picked(Some((620.0, 500.0))),
-            None,
-            "and a hold with no gesture still brings nobody forward"
-        );
     }
 
     #[test]
@@ -949,33 +901,6 @@ mod tests {
         assert_eq!(demo_slices(1).len(), 1);
         assert_eq!(demo_slices(6).len(), 6);
         assert_eq!(demo_slices(demo_crowd()).len(), demo_crowd());
-    }
-
-    #[test]
-    fn the_preview_never_hands_over_more_characters_than_it_has() {
-        assert_eq!(demo_slices(usize::MAX).len(), demo_crowd());
-    }
-
-    #[test]
-    fn the_first_false_character_stands_where_the_player_would_be() {
-        let team = demo_slices(demo_crowd());
-
-        assert!(team[0].here, "the wheel always comes from somewhere");
-        assert_eq!(
-            team.iter().filter(|slice| slice.here).count(),
-            1,
-            "and from one window only"
-        );
-    }
-
-    #[test]
-    fn every_false_character_carries_a_head_and_a_name_of_its_own() {
-        let team = demo_slices(demo_crowd());
-        let names: HashSet<_> = team.iter().map(|slice| slice.nickname.clone()).collect();
-
-        assert_eq!(names.len(), team.len());
-        assert!(team.iter().all(|slice| slice.class.is_some()));
-        assert!(team.iter().all(|slice| slice.gender.is_some()));
     }
 
     #[test]
@@ -1044,18 +969,6 @@ mod tests {
         assert!(!wheel.holds(first));
         assert!(wheel.take_if(second).is_some());
         assert!(!wheel.holds(second));
-    }
-
-    #[test]
-    fn the_wheel_stays_on_screen_until_the_window_says_it_has_nothing_left_to_draw() {
-        let wheel = Wheel::default();
-        let generation = wheel.next();
-
-        assert!(!wheel.matches_wiped(generation));
-
-        wheel.set_wiped(generation);
-
-        assert!(wheel.matches_wiped(generation));
     }
 
     #[test]

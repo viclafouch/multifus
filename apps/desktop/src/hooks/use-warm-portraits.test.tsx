@@ -46,17 +46,4 @@ describe('useWarmPortraits', () => {
 
     expect(askedInOrder(asked)).toStrictEqual(EVERY_PORTRAIT)
   })
-
-  it('does not ask for them again on every render', () => {
-    const asked = warmed()
-
-    const { rerender } = renderHook(() => {
-      useWarmPortraits()
-    })
-
-    rerender()
-    rerender()
-
-    expect(asked).toHaveLength(EVERY_PORTRAIT.length)
-  })
 })

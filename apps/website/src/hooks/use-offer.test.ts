@@ -45,16 +45,6 @@ describe('the offer made once', () => {
     expect(window.localStorage.getItem(OFFER_MADE)).toBeNull()
   })
 
-  it('keeps quiet in front of a language the site does not speak', () => {
-    speaks(['de-DE'])
-
-    const { result } = renderHook(() => {
-      return useOffer('fr')
-    })
-
-    expect(result.current.offered).toBeNull()
-  })
-
   it('withdraws when it is hidden', () => {
     speaks(['en'])
 

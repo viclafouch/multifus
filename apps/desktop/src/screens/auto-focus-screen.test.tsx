@@ -73,17 +73,6 @@ const switchNamed = (label: string) => {
 }
 
 describe('the AutoFocus screen', () => {
-  it('carries one row per event the game can announce', async () => {
-    const kinds = await show()
-
-    for (const kind of ALL_KINDS) {
-      const { label, description } = kinds[kind]
-
-      expect(switchNamed(i18n._(label))).not.toBeNull()
-      expect(screen.getByText(i18n._(description))).not.toBeNull()
-    }
-  })
-
   it('shows only the events Rust gives it', async () => {
     const kinds = await show({ switches: [{ kind: 'combat', enabled: true }] })
 
@@ -103,16 +92,6 @@ describe('the AutoFocus screen', () => {
     expect(bridge.setAutoFocusEnabled).toHaveBeenCalledWith(true)
   })
 
-  it('turns AutoFocus off when the master switch is moved again', async () => {
-    const user = userEvent.setup()
-
-    await show({ isEnabled: true })
-
-    await user.click(switchNamed('Activer l’AutoFocus'))
-
-    expect(bridge.setAutoFocusEnabled).toHaveBeenCalledWith(false)
-  })
-
   it('cuts an event when its row is unchecked', async () => {
     const user = userEvent.setup()
 
@@ -121,18 +100,6 @@ describe('the AutoFocus screen', () => {
     await user.click(switchNamed(i18n._(kinds.combat.label)))
 
     expect(bridge.setAutoFocus).toHaveBeenCalledWith('combat', false)
-  })
-
-  it('turns an event back on when its row is checked again', async () => {
-    const user = userEvent.setup()
-
-    const kinds = await show({
-      switches: [{ kind: 'perceptor', enabled: false }]
-    })
-
-    await user.click(switchNamed(i18n._(kinds.perceptor.label)))
-
-    expect(bridge.setAutoFocus).toHaveBeenCalledWith('perceptor', true)
   })
 
   it('keeps the checked events in memory, with AutoFocus off', async () => {

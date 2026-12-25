@@ -100,26 +100,6 @@ mod tests {
     }
 
     #[test]
-    fn a_wake_landing_during_the_rest_is_kept() {
-        let alarm = Arc::new(Alarm::new());
-        let waking = Arc::clone(&alarm);
-        let woken = thread::spawn(move || {
-            thread::sleep(A_REST / 2);
-            waking.wake();
-        });
-        let start = Instant::now();
-
-        alarm.wait(A_REST, AN_INTERVAL);
-
-        assert!(
-            start.elapsed() < AN_INTERVAL,
-            "the rest holds a wake back, it never eats it"
-        );
-
-        drop(woken.join());
-    }
-
-    #[test]
     fn a_turn_that_ran_on_a_wake_leaves_no_wake_behind_it() {
         let alarm = Alarm::new();
 

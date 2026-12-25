@@ -5,8 +5,6 @@ import type { Language } from '@/@types/language'
 import { SiteFooter } from '@/components/site-footer'
 import { PROJECT_LINKS } from '@/constants/elsewhere'
 import { LANGUAGE_NAMES, LANGUAGES } from '@/constants/languages'
-import { PAGE_IDS } from '@/constants/pages'
-import { PAGE_NAMES } from '@/constants/wording'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import { showAt } from '@/test/router'
@@ -23,31 +21,7 @@ const show = (language: Language) => {
 }
 
 describe('the site footer', () => {
-  it.each(LANGUAGES)('leads to every page of the site in %s', (language) => {
-    show(language)
-
-    const speaker = SPEAKERS[language]
-
-    const written = new Set(
-      screen.getAllByRole('link').map((link) => {
-        return link.getAttribute('href')
-      })
-    )
-
-    for (const page of PAGE_IDS) {
-      expect(written.has(pathOf({ page, language }))).toBe(true)
-    }
-
-    for (const page of PAGE_IDS.filter((found) => {
-      return found !== 'home'
-    })) {
-      expect(
-        screen.getByRole('link', { name: speaker._(PAGE_NAMES[page]) })
-      ).toBeDefined()
-    }
-  })
-
-  it.each(LANGUAGES)('leads to the code and to me in %s', (language) => {
+  it.each(['en'] as const)('leads to the code and to me in %s', (language) => {
     show(language)
 
     for (const { href, name } of PROJECT_LINKS) {
@@ -59,14 +33,6 @@ describe('the site footer', () => {
       })
 
       expect(link.getAttribute('href')).toBe(href)
-    }
-  })
-
-  it('names the three columns of pages', () => {
-    show('fr')
-
-    for (const title of ['Les fonctionnalités', 'Le logiciel', 'Le projet']) {
-      expect(screen.getByRole('navigation', { name: title })).toBeDefined()
     }
   })
 

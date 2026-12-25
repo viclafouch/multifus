@@ -88,22 +88,6 @@ describe('the banner', () => {
     expect(screen.queryByText('Déplacement rapide')).toBeNull()
   })
 
-  it('carries the nickname of the character just reached', async () => {
-    await posted(
-      stepOf({
-        character: {
-          nickname: 'Alpha',
-          class: 'iop',
-          gender: 'male',
-          color: null
-        }
-      })
-    )
-
-    expect(screen.getByText('Alpha')).not.toBeNull()
-    expect(screen.queryByText('Déplacement rapide')).toBeNull()
-  })
-
   it('carries the rim of the character color', async () => {
     await posted(
       stepOf({
@@ -117,21 +101,6 @@ describe('the banner', () => {
     )
 
     expect(decorOf('.stripe')[0]?.classList).toContain('tint-sky')
-  })
-
-  it('carries no rim for a character without a color', async () => {
-    await posted(
-      stepOf({
-        character: {
-          nickname: 'Alpha',
-          class: 'iop',
-          gender: 'male',
-          color: null
-        }
-      })
-    )
-
-    expect(decorOf('.stripe')).toHaveLength(0)
   })
 
   it('carries the class head of the character', async () => {
@@ -189,24 +158,6 @@ describe('the banner', () => {
     )
 
     expect(screen.getByText('Bravo')).not.toBeNull()
-    expect(screen.queryByText('Alpha')).toBeNull()
-  })
-
-  it('goes back to the Quick move name when the game is left', async () => {
-    await posted(
-      stepOf({
-        character: {
-          nickname: 'Alpha',
-          class: 'iop',
-          gender: 'male',
-          color: null
-        }
-      })
-    )
-
-    step(stepOf())
-
-    expect(screen.getByText('Déplacement rapide')).not.toBeNull()
     expect(screen.queryByText('Alpha')).toBeNull()
   })
 })

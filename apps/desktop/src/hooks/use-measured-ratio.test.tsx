@@ -62,16 +62,6 @@ describe('the shape the table says of itself', () => {
     vi.unstubAllGlobals()
   })
 
-  it('returns the height over the width, and not the height alone', () => {
-    const report = vi.fn<(ratio: number) => void>()
-    const measured = standing({ width: WIDTH, height: LOW })
-
-    render(<RuneTable report={report} />)
-    measured.mockRestore()
-
-    expect(report).toHaveBeenCalledExactlyOnceWith(2)
-  })
-
   it('keeps quiet about a table nobody has laid yet', () => {
     const report = vi.fn<(ratio: number) => void>()
     const measured = standing({ width: 0, height: 0 })

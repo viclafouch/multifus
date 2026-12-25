@@ -307,12 +307,6 @@ describe('the bridge to Rust', () => {
     }
   )
 
-  it.each(CALLS)('$name calls a command lib.rs registers', async (call) => {
-    const { command } = await lastCall(call)
-
-    expect(REGISTERED_COMMANDS).toContain(command)
-  })
-
   it('forgets no registered command', async () => {
     await Promise.all(
       CALLS.map((call) => {

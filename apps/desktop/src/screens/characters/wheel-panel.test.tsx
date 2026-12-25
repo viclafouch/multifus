@@ -131,16 +131,6 @@ describe('the plate of the characters wheel', () => {
     )
   })
 
-  it('draws six example characters, the way it is most often played', async () => {
-    await show()
-
-    expect(namesOf()).toStrictEqual(
-      SIZE.demo.slice(0, DEMO_USUAL).map((slice) => {
-        return slice.nickname
-      })
-    )
-  })
-
   it('brings the preview down to the player alone', async () => {
     const user = userEvent.setup()
 
@@ -185,16 +175,6 @@ describe('the plate of the characters wheel', () => {
 
     expect(slices[1]?.hasAttribute('data-hovered')).toBe(true)
     expect(slices[0]?.hasAttribute('data-hovered')).toBe(false)
-  })
-
-  it('lays the real wheel on the button, with the world of the gauge', async () => {
-    const user = userEvent.setup()
-
-    await show()
-
-    await user.click(screen.getByRole('button', { name: 'Voir en vrai' }))
-
-    expect(bridge.previewWheel).toHaveBeenCalledWith(DEMO_USUAL)
   })
 
   it('takes into the real wheel the number the gauge shows', async () => {

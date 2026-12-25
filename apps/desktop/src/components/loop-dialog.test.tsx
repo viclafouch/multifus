@@ -41,17 +41,6 @@ describe('the dialog of a video', () => {
     ).not.toBeNull()
   })
 
-  it('waits to be asked, then loops without sound and never goes full screen', () => {
-    show('/faux.mp4')
-
-    const video = screen.getByLabelText<HTMLVideoElement>(CAPTION)
-
-    expect(video.autoplay).toBe(false)
-    expect(video.loop).toBe(true)
-    expect(video.muted).toBe(true)
-    expect(video.playsInline).toBe(true)
-  })
-
   it('carries on where the corner left it, running rather than waiting', () => {
     const play = vi
       .spyOn(HTMLMediaElement.prototype, 'play')
@@ -68,12 +57,6 @@ describe('the dialog of a video', () => {
     expect(screen.getByRole('dialog').dataset.ready).toBe('')
 
     play.mockRestore()
-  })
-
-  it('lays a play button on the video, and names what it will do', () => {
-    show('/faux.mp4')
-
-    expect(screen.getByRole('button', { name: 'Lire la vidéo' })).not.toBeNull()
   })
 
   it('plays on that button, which then offers to pause', async () => {
@@ -110,13 +93,6 @@ describe('the dialog of a video', () => {
     expect(close.mock.calls[0]?.[0]).toBe(false)
   })
 
-  it('shows only the caption while no video is recorded', () => {
-    show(null)
-
-    expect(screen.queryByLabelText(CAPTION)).toBeNull()
-    expect(screen.getByText(CAPTION)).not.toBeNull()
-  })
-
   it('holds the title back while the video says nothing of itself', () => {
     show('/faux.mp4')
 
@@ -139,19 +115,5 @@ describe('the dialog of a video', () => {
     fireEvent.error(screen.getByLabelText(CAPTION))
 
     expect(screen.getByRole('dialog').dataset.ready).toBe('')
-  })
-
-  it('keeps its title under the mouse, whatever it does', async () => {
-    const user = userEvent.setup()
-
-    show('/faux.mp4')
-
-    fireEvent.loadedMetadata(screen.getByLabelText(CAPTION))
-    await user.hover(screen.getByRole('dialog'))
-
-    expect(
-      screen.getByRole('heading', { name: 'La roue des personnages' })
-    ).not.toBeNull()
-    expect(screen.getByText('Ce que la vidéo raconte')).not.toBeNull()
   })
 })

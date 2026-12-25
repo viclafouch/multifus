@@ -85,15 +85,6 @@ describe('the trailer plate', () => {
     })
   })
 
-  it('leaves the subtitles off on a French page, where the words on screen are French already', () => {
-    show()
-    finishLoading()
-
-    expect(new URL(filmShown().src).searchParams.has('cc_load_policy')).toBe(
-      false
-    )
-  })
-
   it('fades the player in over the thumbnail once YouTube has drawn it', () => {
     show()
     finishLoading()

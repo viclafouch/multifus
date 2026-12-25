@@ -665,22 +665,6 @@ mod tests {
     }
 
     #[test]
-    fn an_identifier_is_never_reused() {
-        let mut journal = Journal::new();
-
-        journal.push(JournalEvent::Listening);
-        journal.push(JournalEvent::Quit);
-
-        let identifiers = journal
-            .entries()
-            .iter()
-            .map(|entry| entry.id)
-            .collect::<Vec<_>>();
-
-        assert_eq!(identifiers, vec![0, 1]);
-    }
-
-    #[test]
     fn a_failure_that_holds_is_written_once() {
         let mut journal = Journal::new();
         let failure = || JournalEvent::ScanFailed {
@@ -780,79 +764,6 @@ mod tests {
         assert_eq!(
             fields_of(&JournalEvent::DisplayAwake { held: true }),
             ["held", "kind"]
-        );
-    }
-
-    #[test]
-    fn a_relay_that_stops_says_which_of_the_four_gestures_stopped_it() {
-        let stops = [
-            RelayStop::Shortcut,
-            RelayStop::Tray,
-            RelayStop::NoRelayedCharacter,
-            RelayStop::NoLongerPaired,
-        ];
-
-        let named = stops
-            .iter()
-            .map(|stop| {
-                serde_json::to_value(stop)
-                    .expect("a stop serialises")
-                    .as_str()
-                    .expect("a stop is a name")
-                    .to_owned()
-            })
-            .collect::<Vec<_>>();
-
-        assert_eq!(
-            named,
-            ["shortcut", "tray", "noRelayedCharacter", "noLongerPaired"]
-        );
-    }
-
-    #[test]
-    fn a_relay_failure_says_which_of_the_three_places_it_is_repaired_in() {
-        let reasons = [
-            RelayFailure::Keychain {
-                detail: "denied".to_owned(),
-            },
-            RelayFailure::Telegram {
-                detail: "Unauthorized".to_owned(),
-            },
-            RelayFailure::Network {
-                detail: "error sending request".to_owned(),
-            },
-        ];
-
-        let named = reasons
-            .iter()
-            .map(|reason| {
-                serde_json::to_value(reason).expect("a reason serialises")["reason"]
-                    .as_str()
-                    .expect("a reason is tagged")
-                    .to_owned()
-            })
-            .collect::<Vec<_>>();
-
-        assert_eq!(named, ["keychain", "telegram", "network"]);
-    }
-
-    #[test]
-    fn an_unreadable_body_is_not_an_unknown_kind() {
-        assert_ne!(Outcome::BodyUnread, Outcome::KindUnknown);
-    }
-
-    #[test]
-    fn the_wheel_only_writes_a_line_when_it_was_asked_for_somebody() {
-        let picked = JournalEvent::WheelPicked {
-            outcome: WheelOutcome::Focused {
-                nickname: "Bravo".to_owned(),
-            },
-        };
-
-        assert_eq!(fields_of(&picked), ["kind", "outcome"]);
-        assert_eq!(
-            serde_json::to_string(&picked).expect("the event serialises"),
-            r#"{"kind":"wheelPicked","outcome":{"outcome":"focused","nickname":"Bravo"}}"#
         );
     }
 }

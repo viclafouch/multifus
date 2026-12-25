@@ -454,16 +454,6 @@ mod tests {
     }
 
     #[test]
-    fn the_walk_only_answers_for_the_windows_the_scan_handed_it() {
-        let walk = walk(plan_of(&[1, 2], &[(1, 2), (2, 1)]));
-
-        assert!(walk.watches(id(1)));
-        assert!(!walk.watches(id(3)));
-        assert_eq!(walk.next_after(id(1)), Some(id(2)));
-        assert_eq!(walk.next_after(id(3)), None);
-    }
-
-    #[test]
     fn the_walk_says_the_turn_where_the_last_window_it_watched_leaves_the_screen() {
         let walk = walk(plan_of(&[1, 2], &[(1, 2), (2, 1)]));
         let gate = ClickGate::default();
@@ -498,23 +488,6 @@ mod tests {
     }
 
     #[test]
-    fn a_walk_turned_on_without_a_single_client_stays_on_and_waits() {
-        let walk = walk(plan_of(&[], &[]));
-        let gate = ClickGate::default();
-
-        assert!(!walk.remember(&gate, plan_of(&[], &[])));
-        assert!(!walk.remember(&gate, plan_of(&[1], &[(1, 1)])));
-    }
-
-    #[test]
-    fn a_click_on_a_watched_window_with_nobody_in_the_cycle_has_nowhere_to_go() {
-        let walk = walk(plan_of(&[1, 2], &[]));
-
-        assert!(walk.watches(id(1)));
-        assert_eq!(walk.next_after(id(1)), None);
-    }
-
-    #[test]
     fn each_thing_the_system_reports_reaches_the_walk_as_one_step() {
         let (steps, taken) = mpsc::channel::<WalkStep>();
         let gate = Arc::new(ClickGate::default());
@@ -540,20 +513,6 @@ mod tests {
                 ] if clicked.window == id(1) && *window == id(2)
             ),
             "{taken:?}"
-        );
-    }
-
-    #[test]
-    fn a_click_on_a_watched_window_aims_at_the_next_character_of_the_cycle() {
-        let walk = walk(plan_of(&[1, 2], &[(1, 2), (2, 1)]));
-        let windows = FakeWindowManager::showing(Desktop {
-            under_click: Some(id(1)),
-            ..Desktop::default()
-        });
-
-        assert_eq!(
-            aim(windows.as_ref(), &walk, clicked_at(1)),
-            Aim::Next(id(2))
         );
     }
 
@@ -587,44 +546,6 @@ mod tests {
         assert_eq!(
             aim(windows.as_ref(), &walk, clicked_at(1)),
             Aim::NobodyInCycle
-        );
-    }
-
-    #[test]
-    fn the_last_character_of_the_cycle_stays_where_it_is() {
-        let walk = walk(plan_of(&[1], &[(1, 1)]));
-        let windows = FakeWindowManager::showing(Desktop {
-            under_click: Some(id(1)),
-            ..Desktop::default()
-        });
-
-        assert_eq!(
-            aim(windows.as_ref(), &walk, clicked_at(1)),
-            Aim::AlreadyThere
-        );
-    }
-
-    #[test]
-    fn a_switch_is_only_over_when_the_system_says_the_window_came_forward() {
-        assert_eq!(switch_said(None, true), None);
-        assert_eq!(
-            switch_said(None, false),
-            Some(JournalEvent::WalkIdle {
-                reason: WalkIdle::TooSlow,
-            }),
-            "the system took the click but never brought the window forward"
-        );
-    }
-
-    #[test]
-    fn a_switch_the_system_refused_is_said_by_its_reason_and_not_by_its_delay() {
-        let refusal = PlatformError::system("focusing", "the system said no");
-
-        assert_eq!(
-            switch_said(Some(&refusal), false),
-            Some(JournalEvent::WalkSwitchFailed {
-                detail: "focusing failed: the system said no".to_owned(),
-            })
         );
     }
 

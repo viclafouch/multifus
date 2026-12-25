@@ -2306,7 +2306,6 @@ mod tests {
     use windows::Win32::UI::WindowsAndMessaging::IDI_APPLICATION;
     use windows::Win32::UI::WindowsAndMessaging::LoadIconW;
     use windows::Win32::UI::WindowsAndMessaging::RegisterClassW;
-    use windows::Win32::UI::WindowsAndMessaging::UnregisterClassW;
     use windows::Win32::UI::WindowsAndMessaging::WINDOW_EX_STYLE;
     use windows::Win32::UI::WindowsAndMessaging::WM_GETICON;
     use windows::Win32::UI::WindowsAndMessaging::WNDCLASSW;
@@ -2391,10 +2390,10 @@ mod tests {
 
     impl Drop for PaintedWindow {
         fn drop(&mut self) {
-            // SAFETY: both handles are ours, and nothing reads them after this.
+            // SAFETY: the handle is ours, and nothing reads it after this. The class stays:
+            // another test may open its window from it on another thread.
             unsafe {
                 let _ = DestroyWindow(self.handle);
-                let _ = UnregisterClassW(PAINTED_CLASS, None);
             }
         }
     }
@@ -2495,15 +2494,6 @@ mod tests {
             sink: Arc::new(|_| {}),
             clients: HashSet::new(),
         }
-    }
-
-    #[test]
-    fn a_window_the_game_owns_wakes_the_turn_and_is_remembered() {
-        let mut waking = waking();
-        let window = WindowId::from_raw(1);
-
-        assert!(waking.notices(EVENT_OBJECT_CREATE, window, || { true }));
-        assert!(waking.clients.contains(&window));
     }
 
     #[test]

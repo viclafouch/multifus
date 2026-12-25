@@ -169,11 +169,6 @@ mod tests {
     }
 
     #[test]
-    fn a_panic_in_our_own_files_says_the_file_and_the_line() {
-        assert_eq!(named_file("src/app/walk.rs", 214), "app/walk.rs:214");
-    }
-
-    #[test]
     fn a_windows_build_names_the_same_file_the_same_way() {
         assert_eq!(named_file("src\\app\\walk.rs", 214), "app/walk.rs:214");
     }

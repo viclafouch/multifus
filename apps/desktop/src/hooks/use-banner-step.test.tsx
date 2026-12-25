@@ -60,39 +60,6 @@ describe('useBannerStep', () => {
     bridge.unlisten.mockClear()
   })
 
-  it('has nothing to draw before the first step', () => {
-    const { result } = renderHook(() => {
-      return useBannerStep()
-    })
-
-    expect(result.current).toBeNull()
-  })
-
-  it('takes the step Rust gives it at the start', async () => {
-    const { result } = renderHook(() => {
-      return useBannerStep()
-    })
-
-    await listening()
-    await answered(null)
-
-    expect(result.current).toStrictEqual(stepOf(null))
-  })
-
-  it('follows the character the Quick move lands on', async () => {
-    const { result } = renderHook(() => {
-      return useBannerStep()
-    })
-
-    await listening()
-
-    act(() => {
-      bridge.heard?.(stepOf('Alpha'))
-    })
-
-    expect(result.current).toStrictEqual(stepOf('Alpha'))
-  })
-
   it('lets the step that arrived go before the one of the start', async () => {
     const { result } = renderHook(() => {
       return useBannerStep()

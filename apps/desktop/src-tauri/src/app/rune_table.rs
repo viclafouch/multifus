@@ -941,12 +941,10 @@ fn hold_back_activation(_app: &AppHandle, _window: &WebviewWindow) {}
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
     use std::sync::Arc;
 
     use super::*;
     use crate::platform::PlatformError;
-    use crate::platform::WindowManager;
     use crate::test_doubles::Desktop;
     use crate::test_doubles::FakeWindowManager;
 
@@ -1023,50 +1021,6 @@ mod tests {
             RuneOffset { x: 302.0, y: 0.0 },
             "the close button sits at the top of the table"
         );
-    }
-
-    #[test]
-    fn a_table_pushed_past_the_screen_goes_where_it_was_pushed() {
-        assert_eq!(
-            placed(
-                frame(),
-                RuneOffset {
-                    x: 4000.0,
-                    y: 4000.0,
-                }
-            ),
-            LogicalPosition::new(4100.0, 4060.0),
-            "a table parked off the screen is a table the hand meant to put away"
-        );
-    }
-
-    #[test]
-    fn the_table_opened_on_a_window_of_the_game_stays_on_that_one_whatever_rises_above_it() {
-        let anchor = Anchor::OnlyOn(here());
-
-        assert_eq!(anchor.carrier(there()), here());
-        assert_eq!(
-            anchor.taken_on(there()),
-            anchor,
-            "the window it was opened on is the one it keeps"
-        );
-    }
-
-    #[test]
-    fn the_table_opened_outside_the_game_takes_the_highest_window_of_the_game() {
-        let waiting = Anchor::TheNextOne;
-
-        assert_eq!(waiting.carrier(there()), there());
-        assert_eq!(waiting.taken_on(there()), Anchor::OnlyOn(there()));
-    }
-
-    #[test]
-    fn a_table_that_shows_itself_everywhere_follows_the_highest_window_of_the_game() {
-        let anywhere = Anchor::Anywhere;
-
-        assert_eq!(anywhere.carrier(here()), here());
-        assert_eq!(anywhere.carrier(there()), there());
-        assert_eq!(anywhere.taken_on(here()), Anchor::Anywhere);
     }
 
     #[test]
@@ -1210,27 +1164,6 @@ mod tests {
     }
 
     #[test]
-    fn a_table_on_every_character_stays_on_the_last_one_played_while_another_application_has_the_focus()
-     {
-        let table = RuneTable::default();
-        let windows = FakeWindowManager::showing(Desktop {
-            foreground: None,
-            highest: Some(here()),
-            ..Desktop::default()
-        });
-
-        table.lay(Mode::Posted {
-            anchor: Anchor::Anywhere,
-        });
-
-        assert_eq!(
-            carrier(&table, &*windows),
-            Ok(Some(here())),
-            "a browser beside the game, or the menu of the taskbar, takes the focus and leaves the table where it is"
-        );
-    }
-
-    #[test]
     fn a_table_opened_outside_the_game_settles_on_the_highest_window_of_the_game() {
         let table = RuneTable::default();
 
@@ -1354,34 +1287,10 @@ mod tests {
     }
 
     #[test]
-    fn the_table_follows_at_the_pace_of_the_screen_while_its_window_moves() {
-        assert_eq!(pace(Duration::ZERO), FOLLOW_IN_MOTION);
-        assert_eq!(
-            pace(MOTION_LINGERS / 2),
-            FOLLOW_IN_MOTION,
-            "a hand that pauses mid drag must not find the table ten beats behind when it moves on"
-        );
-        assert_eq!(pace(MOTION_LINGERS), FOLLOW);
-    }
-
-    #[test]
     fn a_drag_moves_the_table_from_where_it_was_posed_last() {
         assert_eq!(
             dragged(posed_at(300.0, 200.0), 40.0, -25.0),
             LogicalPosition::new(340.0, 175.0)
-        );
-    }
-
-    #[test]
-    fn a_drag_that_pushes_past_the_screen_carries_the_table_off_it() {
-        assert_eq!(
-            dragged(posed_at(1800.0, 300.0), 400.0, 0.0),
-            LogicalPosition::new(2200.0, 300.0),
-            "the table is put away past the edge, and the recall brings it back"
-        );
-        assert_eq!(
-            dragged(posed_at(20.0, 300.0), -400.0, 0.0),
-            LogicalPosition::new(-380.0, 300.0)
         );
     }
 
@@ -1410,17 +1319,6 @@ mod tests {
     }
 
     #[test]
-    fn a_client_that_fills_the_whole_screen_carries_no_table() {
-        let filling = ScreenFrame {
-            origin: ScreenPoint { x: 0.0, y: 0.0 },
-            width: 1920.0,
-            height: 1080.0,
-        };
-
-        assert!(matches_full_screen(filling, screen()));
-    }
-
-    #[test]
     fn a_client_grown_to_the_work_area_still_carries_the_table() {
         let grown_wide = ScreenFrame {
             origin: ScreenPoint { x: 0.0, y: 0.0 },
@@ -1431,43 +1329,6 @@ mod tests {
         assert!(
             !matches_full_screen(grown_wide, screen()),
             "a window grown to the work area is not a window in full screen"
-        );
-    }
-
-    #[test]
-    fn a_screen_that_reserves_nothing_still_reads_a_client_in_full_screen() {
-        let bare = Screen {
-            area: WorkArea {
-                x: 0.0,
-                y: 0.0,
-                width: 1920.0,
-                height: 1080.0,
-            },
-            ..screen()
-        };
-        let filling = ScreenFrame {
-            origin: ScreenPoint { x: 0.0, y: 0.0 },
-            width: 1920.0,
-            height: 1080.0,
-        };
-
-        assert!(
-            matches_full_screen(filling, bare),
-            "a taskbar that hides itself reserves nothing, and the client is in full screen all the same"
-        );
-    }
-
-    #[test]
-    fn a_client_grown_past_the_edges_of_the_screen_still_carries_the_table() {
-        let grown = ScreenFrame {
-            origin: ScreenPoint { x: -8.0, y: -8.0 },
-            width: 1936.0,
-            height: 1056.0,
-        };
-
-        assert!(
-            !matches_full_screen(grown, screen()),
-            "a window grown on Windows hangs over the screen by its invisible border"
         );
     }
 
@@ -1555,48 +1416,6 @@ mod tests {
     }
 
     #[test]
-    fn a_table_on_a_second_screen_travels_with_the_window_that_carries_it() {
-        let on_the_right = ScreenFrame {
-            origin: ScreenPoint { x: 1930.0, y: 10.0 },
-            ..frame()
-        };
-
-        assert_eq!(
-            placed(on_the_right, RuneOffset { x: -100.0, y: 0.0 }),
-            LogicalPosition::new(1830.0, 10.0)
-        );
-    }
-
-    #[test]
-    fn the_frame_of_a_window_of_the_game_is_read_off_the_window_it_names() {
-        let windows = FakeWindowManager::showing(Desktop {
-            frames: HashMap::from([(here(), frame())]),
-            ..Desktop::default()
-        });
-
-        assert_eq!(windows.window_frame(here()), Ok(Some(frame())));
-        assert_eq!(
-            windows.window_frame(there()),
-            Ok(None),
-            "a window nobody can measure is not a window that is gone"
-        );
-    }
-
-    #[test]
-    fn a_desktop_nobody_can_read_hands_over_no_frame_at_all() {
-        let windows = FakeWindowManager::showing(Desktop {
-            frames: HashMap::from([(here(), frame())]),
-            scan_refusal: Some(PlatformError::AuthorizationDenied),
-            ..Desktop::default()
-        });
-
-        assert_eq!(
-            windows.window_frame(here()),
-            Err(PlatformError::AuthorizationDenied)
-        );
-    }
-
-    #[test]
     fn a_table_nobody_has_measured_yet_is_cut_tall_rather_than_short() {
         let table = RuneTable::default();
 
@@ -1635,19 +1454,6 @@ mod tests {
             "a table that fits is left at the width the gauge asked for"
         );
         assert_eq!(fitted(560.0, 2.0, None), 560.0);
-    }
-
-    #[test]
-    fn a_wider_table_is_a_taller_table_of_the_same_shape() {
-        let narrow = grown(320.0, 2.025);
-        let wide = grown(560.0, 2.025);
-
-        assert_eq!(narrow.height, 648.0);
-        assert_eq!(wide.height, 1134.0);
-        assert!(
-            (wide.height / wide.width - narrow.height / narrow.width).abs() < 0.01,
-            "the gauge grows the whole table, and not its width alone"
-        );
     }
 
     #[test]

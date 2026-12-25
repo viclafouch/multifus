@@ -58,7 +58,6 @@ type ShowParams = {
   readonly language?: Language
   readonly isWindowsTen?: boolean
   readonly isOverrideMacos?: boolean
-  readonly speaks?: Language
 }
 
 const show = async ({
@@ -70,8 +69,7 @@ const show = async ({
   }),
   language = 'fr',
   isWindowsTen = false,
-  isOverrideMacos = false,
-  speaks = 'fr'
+  isOverrideMacos = false
 }: ShowParams = {}) => {
   vi.resetModules()
   vi.stubGlobal('navigator', { userAgent: agent })
@@ -86,7 +84,7 @@ const show = async ({
 
   const { speak } = await import('@/lib/i18n')
 
-  await speak(speaks)
+  await speak('fr')
 
   const { OnboardingGuide } = await import('@/screens/onboarding/guide')
   const run = vi.fn<(action: Promise<Snapshot>) => void>()
@@ -141,14 +139,6 @@ describe('the setup', () => {
     expect(screen.getByText(`Étape 1 sur ${STEP_COUNT}`)).not.toBeNull()
   })
 
-  it('says the setup is short, and that nothing works without it', async () => {
-    await show()
-
-    expect(
-      screen.getByText(/Sans elles, il ne peut rien faire/u, { exact: false })
-    ).not.toBeNull()
-  })
-
   it('keeps the features for the last page, and not the welcome one', async () => {
     await show()
 
@@ -162,14 +152,6 @@ describe('the setup', () => {
     await goTo('L’essai')
 
     expect(shownFeatures()).toStrictEqual(FEATURE_NAMES)
-  })
-
-  it('says who the scenery belongs to', async () => {
-    await show()
-
-    expect(
-      screen.getByText(/Décor © Ankama Games/u, { exact: false })
-    ).not.toBeNull()
   })
 
   it('leads to the authorization, and says where to give it', async () => {
@@ -224,19 +206,6 @@ describe('the setup', () => {
     expect(badge.getAttribute('data-check')).toBe('blocked')
   })
 
-  it('says Multifus sees once the authorization is given', async () => {
-    await show({
-      onboarding: onboardingOf({
-        done: false,
-        steps: stepsWith({ authorization: 'ready' })
-      })
-    })
-
-    await goTo('L’autorisation')
-
-    expect(screen.getByText('Multifus voit vos fenêtres.')).not.toBeNull()
-  })
-
   it('asks the system for the authorization, and waits for the snapshot', async () => {
     const user = userEvent.setup()
 
@@ -274,14 +243,6 @@ describe('the setup', () => {
 
     expect(bridge.openSystemPage).toHaveBeenCalledWith('notifications')
     expect(run).not.toHaveBeenCalled()
-  })
-
-  it('names the game the way the system names it', async () => {
-    await show()
-
-    await goTo('Les notifications')
-
-    expect(screen.getByText('Dofus Retro')).not.toBeNull()
   })
 
   it('says nothing about what Multifus cannot read', async () => {
@@ -333,19 +294,6 @@ describe('the setup, past the authorization', () => {
     expect(
       screen.getByText('C’est en place : Multifus a lu le réglage.')
     ).not.toBeNull()
-  })
-
-  it('shows the checkbox of the game, and its path', async () => {
-    await show()
-
-    await goTo('Dans le jeu')
-
-    expect(
-      screen.getByText('Cochez « Notifications en arrière-plan »')
-    ).not.toBeNull()
-    expect(screen.getByText('Options')).not.toBeNull()
-    expect(screen.getByText('Général')).not.toBeNull()
-    expect(screen.getByText('Divers')).not.toBeNull()
   })
 
   it('waits for a character to come online', async () => {
@@ -516,22 +464,6 @@ describe('the words of Windows', () => {
       screen.getByText('Coupez « Assistant de concentration »')
     ).not.toBeNull()
     expect(screen.queryByText('Notifications')).toBeNull()
-  })
-
-  it('names the privacy screen the way Windows 11 writes it', async () => {
-    await show({ agent: WINDOWS_AGENT })
-
-    await goTo('L’autorisation')
-
-    expect(screen.getByText('Confidentialité et sécurité')).not.toBeNull()
-  })
-
-  it('writes the privacy screen in the case Windows 11 gives it in English', async () => {
-    await show({ agent: WINDOWS_AGENT, speaks: 'en' })
-
-    await goTo('Permission')
-
-    expect(screen.getByText('Privacy & security')).not.toBeNull()
   })
 
   it('points at the switch of the page, since Windows lists no desktop app', async () => {

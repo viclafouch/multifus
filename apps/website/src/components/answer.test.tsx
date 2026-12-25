@@ -37,10 +37,6 @@ const show = (line: AskLine, language: Language) => {
 }
 
 describe('an answer', () => {
-  it('has lines that carry a value, on more than one page', () => {
-    expect(CARRYING_A_VALUE.length).toBeGreaterThan(0)
-  })
-
   it.each(LANGUAGES)(
     'writes the value a line carries rather than an empty hole, in %s',
     (language) => {

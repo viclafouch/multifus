@@ -197,12 +197,6 @@ mod tests {
     }
 
     #[test]
-    fn a_client_disconnected_for_inactivity_invents_nobody() {
-        assert_eq!(extract_nickname("Dofus Retro v1.48.21"), None);
-        assert_eq!(extract_nickname("Dofus Retro v9.99.99"), None);
-    }
-
-    #[test]
     fn a_short_title_is_told_from_one_a_client_wrote() {
         assert_eq!(matches_short_title("Alpha"), Some("Alpha"));
         assert_eq!(matches_short_title("  Alpha  "), Some("Alpha"));

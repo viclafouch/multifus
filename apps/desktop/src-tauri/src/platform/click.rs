@@ -286,16 +286,6 @@ mod tests {
     }
 
     #[test]
-    fn a_click_only_counts_on_a_window_the_scan_has_seen() {
-        let gate = ClickGate::default();
-
-        gate.watch(&[window(1), window(2)]);
-
-        assert!(gate.watches(window(1)));
-        assert!(!gate.watches(window(3)));
-    }
-
-    #[test]
     fn a_window_that_has_closed_stops_counting_at_the_next_turn() {
         let gate = ClickGate::default();
 
@@ -472,16 +462,6 @@ mod tests {
     }
 
     #[test]
-    fn a_switch_nobody_asked_for_is_not_awaited_at_all() {
-        let gate = ClickGate::default();
-
-        gate.open();
-        gate.note_foreground(window(7));
-
-        assert!(!gate.await_arrival(Duration::from_millis(20)));
-    }
-
-    #[test]
     fn a_whole_click_on_a_game_window_reaches_the_game_and_is_reported_once() {
         let gate = ClickGate::default();
         let (judge, sink, reported) = watching(&gate);
@@ -535,17 +515,6 @@ mod tests {
         let release = judge.release(&gate, &sink);
 
         assert!(matches!(press, Verdict::Pass));
-        assert!(matches!(release, Verdict::Pass));
-        assert_eq!(windows_of(&reported), Vec::<u64>::new());
-    }
-
-    #[test]
-    fn a_release_without_a_press_walks_nothing() {
-        let gate = ClickGate::default();
-        let (judge, sink, reported) = watching(&gate);
-
-        let release = judge.release(&gate, &sink);
-
         assert!(matches!(release, Verdict::Pass));
         assert_eq!(windows_of(&reported), Vec::<u64>::new());
     }

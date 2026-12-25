@@ -3,9 +3,7 @@ use tempfile::TempDir;
 use multifus_lib::app::Multifus;
 use multifus_lib::app::MultifusParams;
 use multifus_lib::app::journal::Launch;
-use multifus_lib::app::state::ShortcutEffect;
 use multifus_lib::app::view::ScreenSaverView;
-use multifus_lib::app::view::ShortcutAction;
 use multifus_lib::config::ConfigStore;
 use multifus_lib::config::Language;
 use multifus_lib::platform::GameWindow;
@@ -14,7 +12,7 @@ use multifus_lib::platform::WindowId;
 
 const CLIENT_TITLE_SUFFIX: &str = " - Dofus Retro v1.48.21";
 
-pub fn title_of(nickname: &str) -> String {
+fn title_of(nickname: &str) -> String {
     format!("{nickname}{CLIENT_TITLE_SUFFIX}")
 }
 
@@ -63,12 +61,6 @@ pub fn in_cycle(state: &Multifus) -> Vec<String> {
         .filter(|character| character.online && !character.excluded)
         .map(|character| character.nickname)
         .collect()
-}
-
-pub fn decided(state: &mut Multifus, action: ShortcutAction, current: &str) -> ShortcutEffect {
-    state
-        .decide_shortcut(action, current)
-        .expect("this action decides something of the window in front")
 }
 
 pub fn paint_everything(state: &mut Multifus) {

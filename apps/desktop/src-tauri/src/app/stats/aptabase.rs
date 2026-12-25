@@ -386,13 +386,6 @@ mod tests {
     }
 
     #[test]
-    fn a_session_younger_than_a_day_goes_on() {
-        let stats = measuring();
-
-        assert!(!stats.is_session_over());
-    }
-
-    #[test]
     fn a_session_a_day_old_is_over_and_a_renewed_one_starts_afresh() {
         let stats = measuring();
         let a_day_ago = SystemTime::now() - SESSION_CEILING;

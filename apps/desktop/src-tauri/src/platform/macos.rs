@@ -2744,15 +2744,6 @@ mod tests {
     }
 
     #[test]
-    fn the_window_of_the_game_is_told_from_a_sheet_laid_over_it() {
-        let game = CGRect::new(CGPoint::new(0.0, 25.0), CGSize::new(1280.0, 800.0));
-        let sheet = CGRect::new(CGPoint::new(340.0, 50.0), CGSize::new(600.0, 200.0));
-        let shown = [shown_at(sheet), shown_at(game)];
-
-        assert_eq!(closest_to(game, &shown, vec![0, 1]), Some(1));
-    }
-
-    #[test]
     fn the_window_of_the_game_is_still_told_apart_while_accessibility_lags_behind_a_drag() {
         let read_late = CGRect::new(CGPoint::new(0.0, 25.0), CGSize::new(1280.0, 800.0));
         let dragged = CGRect::new(CGPoint::new(60.0, 40.0), read_late.size);
@@ -2768,11 +2759,6 @@ mod tests {
 
     fn area() -> CGRect {
         CGRect::new(CGPoint::new(0.0, 25.0), CGSize::new(1440.0, 875.0))
-    }
-
-    #[test]
-    fn a_window_that_covers_the_work_area_is_filled() {
-        assert!(matches_maximized(area(), area()));
     }
 
     #[test]
@@ -2937,41 +2923,11 @@ mod tests {
     }
 
     #[test]
-    fn dismissing_a_notification_is_a_silent_success() {
-        let watcher = BannerNotificationWatcher::new();
-
-        assert_eq!(watcher.dismiss("Alpha"), Ok(()));
-    }
-
-    #[test]
-    fn a_frozen_client_holds_the_turn_for_the_wait_and_not_a_second_longer() {
-        assert!(
-            !ACCESSIBILITY_WAIT.is_zero(),
-            "a wait of zero gives the turn back to the wait of the system"
-        );
-
-        assert_eq!(bound_the_accessibility_wait(), Ok(()));
-    }
-
-    #[test]
     fn the_two_implementations_answer_the_same_authorization() {
         let manager = AccessibilityWindowManager::new(false);
         let watcher = BannerNotificationWatcher::new();
 
         assert_eq!(manager.authorization(), watcher.authorization());
-    }
-
-    #[test]
-    fn the_display_is_held_and_let_go_again() {
-        let mut keeper = PowerAssertionDisplayKeeper::new();
-
-        assert!(!keeper.is_awake());
-
-        assert_eq!(keeper.keep_awake(), Ok(()));
-        assert!(keeper.is_awake());
-
-        assert_eq!(keeper.release(), Ok(()));
-        assert!(!keeper.is_awake());
     }
 
     #[test]

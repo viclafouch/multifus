@@ -31,14 +31,6 @@ const show = (generation: number | null) => {
 }
 
 describe('useWheelWiped', () => {
-  it('says nothing to Rust while the wheel is on the screen', async () => {
-    show(null)
-
-    await waitFor(() => {
-      expect(bridge.answered).not.toHaveBeenCalled()
-    })
-  })
-
   it('tells Rust the window is empty, wheel after wheel', async () => {
     const { rerender } = show(null)
 

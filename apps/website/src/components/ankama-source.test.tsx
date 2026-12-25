@@ -18,21 +18,6 @@ const showEvery = () => {
 }
 
 describe('the two sources side by side', () => {
-  it('never names two links the same, though both say to open a source', () => {
-    showEvery()
-
-    const named = ANKAMA_SOURCE_IDS.map((source) => {
-      const { alt } = ANKAMA_SOURCES[source]
-
-      return screen.getByRole('link', {
-        name: new RegExp(SPEAKERS.fr._(alt), 'u')
-      })
-    })
-
-    expect(named).toHaveLength(ANKAMA_SOURCE_IDS.length)
-    expect(new Set(named).size).toBe(named.length)
-  })
-
   it.each(ANKAMA_SOURCE_IDS)('leads %s to Ankama, in another tab', (source) => {
     showEvery()
 

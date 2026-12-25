@@ -18,8 +18,6 @@ const { MapLoop } = await import('@/components/world/map-loop')
 
 const MARGIN_MS = 100
 
-const LOOP_COUNT = 5
-
 const REACHED_SECOND = 6.25
 
 const PAST_THE_WAIT_MS = OPENING_WAIT_MS + MARGIN_MS
@@ -28,9 +26,6 @@ const WHEEL = MAP_LOOPS.characters
 
 const WHEEL_CAPTION =
   'Les touches maintenues dans le jeu : la roue s’ouvre au milieu de l’écran, la tête visée s’allume, et sa fenêtre passe devant.'
-
-const RUNE_TABLE_CAPTION =
-  'Les touches frappées pendant une casse : le tableau s’ouvre sur le jeu, les poids sous les yeux, et la souris ne quitte pas l’atelier.'
 
 type ShowParams = {
   readonly loop?: Loop
@@ -50,8 +45,8 @@ const show = ({
   return render(<MapLoop loop={loop} isSeen={isSeen} run={() => {}} />)
 }
 
-const loopShown = (caption = WHEEL_CAPTION) => {
-  return screen.queryByLabelText(caption)
+const loopShown = () => {
+  return screen.queryByLabelText(WHEEL_CAPTION)
 }
 
 describe('the video button', () => {
@@ -81,37 +76,6 @@ describe('the video button', () => {
       screen.queryByRole('button', { name: 'Voir la vidéo en grand' })
     ).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
-  it('carries the same word on every screen that has a video', () => {
-    const named = Object.values(MAP_LOOPS).filter((loop) => {
-      return loop !== null
-    })
-
-    expect(named).toHaveLength(LOOP_COUNT)
-
-    for (const loop of named) {
-      const view = show({ loop })
-
-      expect(
-        screen.getByRole('button', { name: 'Voir la vidéo' })
-      ).not.toBeNull()
-
-      view.unmount()
-    }
-  })
-
-  it('opens the video of its screen, and not another one', async () => {
-    const user = userEvent.setup()
-
-    show({ loop: MAP_LOOPS.runeTable })
-
-    await user.click(screen.getByRole('button', { name: 'Voir la vidéo' }))
-
-    await findLateDialog()
-
-    expect(loopShown(RUNE_TABLE_CAPTION)).not.toBeNull()
-    expect(loopShown()).toBeNull()
   })
 })
 

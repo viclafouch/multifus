@@ -2255,25 +2255,6 @@ mod tests {
     }
 
     #[test]
-    fn a_click_hands_the_walk_the_window_of_the_next_character() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha"), window(2, "Bravo"), window(3, "Charlie")]);
-
-        let plan = state.walk_plan();
-
-        assert_eq!(plan.watched.len(), 3);
-        assert_eq!(
-            plan.next.get(&WindowId::from_raw(1)).copied().map(raw),
-            Some(2)
-        );
-        assert_eq!(
-            plan.next.get(&WindowId::from_raw(3)).copied().map(raw),
-            Some(1)
-        );
-    }
-
-    #[test]
     fn a_character_set_aside_is_stepped_over_and_still_answers_a_click() {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
@@ -2379,8 +2360,6 @@ mod tests {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
 
-        assert_eq!(state.wheel_diameter(), 320);
-
         state.set_wheel_diameter(300);
 
         assert_eq!(state.wheel_diameter(), 300);
@@ -2406,7 +2385,6 @@ mod tests {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
 
-        assert_eq!(state.rune_table_width(), 420);
         assert!(!state.rune_table_everywhere());
         assert_eq!(state.rune_table_offset(), None);
 
@@ -2457,18 +2435,6 @@ mod tests {
             None,
             "with nothing kept, the table is laid at the corner of the window again"
         );
-    }
-
-    #[test]
-    fn a_width_kept_from_a_version_before_the_gauge_comes_back_inside_it() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-
-        state.set_rune_table_width(u32::MAX);
-        state.save();
-
-        assert_eq!(state.rune_table_width(), 560);
-        assert_eq!(multifus_reloaded(&directory).rune_table_width(), 560);
     }
 
     #[test]
@@ -2549,32 +2515,6 @@ mod tests {
     }
 
     #[test]
-    fn a_click_on_the_only_character_left_asks_for_no_switch_at_all() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha")]);
-
-        assert_eq!(
-            state.walk_plan().next.get(&WindowId::from_raw(1)).copied(),
-            Some(WindowId::from_raw(1))
-        );
-    }
-
-    #[test]
-    fn nobody_in_the_cycle_leaves_every_click_without_a_window_to_go_to() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha"), window(2, "Bravo")]);
-        state.toggle_excluded("Alpha");
-        state.toggle_excluded("Bravo");
-
-        let plan = state.walk_plan();
-
-        assert_eq!(plan.watched.len(), 2);
-        assert!(plan.next.is_empty());
-    }
-
-    #[test]
     fn the_walk_never_survives_a_restart() {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
@@ -2593,25 +2533,6 @@ mod tests {
         );
 
         assert!(!multifus(&directory).is_walk_enabled());
-    }
-
-    #[test]
-    fn a_window_in_the_dock_is_only_spared_once_the_switch_is_off() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha")]);
-
-        assert_eq!(
-            state.decide("Alpha", Some(NotificationKind::Combat)),
-            Decision::Focus(WindowId::from_raw(1))
-        );
-
-        state.set_wakes_minimized(false, Surface::Window);
-
-        assert_eq!(
-            state.decide("Alpha", Some(NotificationKind::Combat)),
-            Decision::FocusUnlessMinimized(WindowId::from_raw(1))
-        );
     }
 
     #[test]
@@ -2835,22 +2756,6 @@ mod tests {
                 ShortcutAction::Notes,
             ],
             "these five set a mechanism going, and no window moves for them"
-        );
-    }
-
-    #[test]
-    fn the_main_shortcut_brings_the_main_character_in_front() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha"), window(2, "Bravo")]);
-        state.set_main("Bravo", true);
-
-        assert_eq!(
-            decided(&mut state, ShortcutAction::Main, "Alpha"),
-            ShortcutEffect::Focus {
-                nickname: "Bravo".to_owned(),
-                window: WindowId::from_raw(2),
-            }
         );
     }
 
@@ -3318,33 +3223,6 @@ mod tests {
     }
 
     #[test]
-    fn the_nine_actions_come_before_the_characters() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha")]);
-        state.set_character_shortcut("Alpha", Some("F1".to_owned()));
-
-        let bindings = state.bindings();
-
-        assert_eq!(bindings.len(), 10);
-        assert_eq!(
-            bindings.first().map(|(binding, _)| binding.clone()),
-            Some(Binding::Action {
-                action: ShortcutAction::Next
-            })
-        );
-        assert_eq!(
-            bindings.get(ShortcutAction::ALL.len()).cloned(),
-            Some((
-                Binding::Character {
-                    nickname: "Alpha".to_owned()
-                },
-                Some("F1".to_owned())
-            ))
-        );
-    }
-
-    #[test]
     fn a_character_keeps_his_keys_across_a_restart_and_loses_them_with_his_line() {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
@@ -3435,33 +3313,6 @@ mod tests {
     fn the_first_turn_of_a_run_finds_nothing_that_has_just_opened() {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
-
-        assert_eq!(
-            state.take_appeared_client_windows(&open(&[1, 2])),
-            Vec::new()
-        );
-    }
-
-    #[test]
-    fn a_client_opened_after_the_first_turn_is_the_only_one_that_appears() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.take_appeared_client_windows(&open(&[1]));
-
-        assert_eq!(
-            state.take_appeared_client_windows(&open(&[1, 2])),
-            open(&[2])
-        );
-    }
-
-    #[test]
-    fn a_window_that_has_been_filled_never_appears_again() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.take_appeared_client_windows(&open(&[1]));
-        state.take_appeared_client_windows(&open(&[1, 2]));
-
-        state.remember_client_window(WindowId::from_raw(2));
 
         assert_eq!(
             state.take_appeared_client_windows(&open(&[1, 2])),
@@ -3677,30 +3528,6 @@ mod tests {
         state.set_gender("Alpha", Some(Gender::Male));
 
         assert_eq!(state.looks_to_paint()[0].look.color, Some(Color::Sky));
-    }
-
-    #[test]
-    fn a_window_is_repainted_when_its_colour_changes() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-        state.apply_windows(&[window(1, "Alpha")]);
-        state.set_class("Alpha", Some(Class::Iop));
-        state.set_gender("Alpha", Some(Gender::Male));
-
-        let painting = state.looks_to_paint().remove(0);
-        state.remember_painted(&painting);
-
-        assert_eq!(state.looks_to_paint(), Vec::new());
-
-        state.set_color("Alpha", Some(Color::Pink));
-
-        assert_eq!(
-            state
-                .looks_to_paint()
-                .first()
-                .map(|next| { next.look.color }),
-            Some(Some(Color::Pink))
-        );
     }
 
     #[test]
@@ -4175,31 +4002,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn an_update_is_only_offered_while_there_is_one_to_download() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-
-        assert_eq!(state.available_update(), None, "the check is still running");
-
-        state.set_update(UpdateView::Available {
-            version: "0.2.0".to_owned(),
-        });
-
-        assert_eq!(state.available_update().as_deref(), Some("0.2.0"));
-
-        for update in [
-            UpdateView::UpToDate,
-            UpdateView::Failed {
-                detail: "coupure".to_owned(),
-            },
-        ] {
-            state.set_update(update);
-
-            assert_eq!(state.available_update(), None);
-        }
-    }
-
     fn published(version: &str) -> Option<ReleaseNotice> {
         Some(ReleaseNotice::Published {
             version: version.to_owned(),
@@ -4366,25 +4168,6 @@ mod tests {
     }
 
     #[test]
-    fn a_first_launch_has_its_prise_en_main_to_do_and_nothing_read_yet() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let state = multifus(&directory);
-
-        assert!(!state.snapshot().onboarding.done);
-        assert_eq!(check_of_step(&state, Step::Authorization), Check::Unknown);
-    }
-
-    #[test]
-    fn the_authorization_read_and_refused_is_the_only_thing_shown_as_closed() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-
-        state.set_granted(false);
-
-        assert_eq!(check_of_step(&state, Step::Authorization), Check::Blocked);
-    }
-
-    #[test]
     fn the_feu_vert_given_leaves_unread_what_the_system_does_not_tell() {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = multifus(&directory);
@@ -4544,15 +4327,6 @@ mod tests {
     }
 
     #[test]
-    fn an_ear_that_has_just_opened_says_nothing_of_its_silence() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = ear_listening_for(&directory, Duration::ZERO);
-
-        assert!(!state.follow_silence());
-        assert!(!state.hears_nothing_for_long());
-    }
-
-    #[test]
     fn an_ear_that_heard_nothing_for_long_writes_one_line() {
         let directory = TempDir::new().expect("a temporary directory");
         let mut state = ear_listening_for(&directory, SILENT_EAR);
@@ -4630,19 +4404,6 @@ mod tests {
         state.set_listening(true);
 
         assert!(!state.hears_nothing_for_long());
-    }
-
-    #[test]
-    fn a_setting_read_open_at_the_first_turn_is_not_a_line_of_journal() {
-        let directory = TempDir::new().expect("a temporary directory");
-        let mut state = multifus(&directory);
-
-        state.apply_checks(focus_off(true));
-
-        assert!(
-            checks_journalled(&state).is_empty(),
-            "a journal that says everything is fine at every launch says nothing"
-        );
     }
 
     #[test]

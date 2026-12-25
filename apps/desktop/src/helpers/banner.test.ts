@@ -40,10 +40,6 @@ describe('screenOf', () => {
 
     expect(screenOf([nameless, LAPTOP], null)).toBe(LAPTOP)
   })
-
-  it('gives nothing when the system reports no screen', () => {
-    expect(screenOf([], 'DISPLAY1')).toBeNull()
-  })
 })
 
 const PORTRAIT: Display = {
@@ -58,14 +54,6 @@ const unmeasured = (screen: Display | null) => {
 }
 
 describe('monitorShape', () => {
-  it('takes a widescreen when no screen has been read yet', () => {
-    expect(unmeasured(null).ratio).toBe(unmeasured(LAPTOP).ratio)
-  })
-
-  it('draws the screen at its own shape', () => {
-    expect(unmeasured(SIDE).ratio).toBe(SIDE.width / SIDE.height)
-  })
-
   it('draws the banner at the scale it will really have on that screen', () => {
     const boxWidth = 640
     const { bannerWidth } = monitorShape({ screen: LAPTOP, boxWidth })

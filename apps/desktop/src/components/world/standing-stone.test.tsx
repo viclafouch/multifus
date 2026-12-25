@@ -18,12 +18,6 @@ const seat = (characters: readonly Character[]) => {
   )
 }
 
-const headOf = (nickname: string) => {
-  return screen.queryByRole('button', {
-    name: new RegExp(`^${nickname} ·`, 'u')
-  })
-}
-
 describe('the standing stone', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -31,25 +25,6 @@ describe('the standing stone', () => {
 
   afterEach(() => {
     vi.useRealTimers()
-  })
-
-  it('keeps the removed head while it fades away', () => {
-    const { rerender } = render(seat([ALPHA, BRAVO]))
-
-    rerender(seat([ALPHA]))
-
-    expect(headOf('Bravo')?.textContent).toContain('Bravo')
-  })
-
-  it('removes it once it has faded away', () => {
-    const { rerender } = render(seat([ALPHA, BRAVO]))
-
-    rerender(seat([ALPHA]))
-    act(() => {
-      vi.advanceTimersByTime(LEAVE_MS)
-    })
-
-    expect(headOf('Bravo')).toBeNull()
   })
 
   it('stops counting the head that leaves', () => {

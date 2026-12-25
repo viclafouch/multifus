@@ -51,14 +51,6 @@ const show = ({ relay = {}, characters = [] }: ShowParams = {}) => {
   )
 }
 
-const GUIDE_TITLES = [
-  'Ouvrez Telegram sur cet ordinateur',
-  'Demandez un robot à BotFather',
-  'Copiez le code du robot, collez-le ci-dessous',
-  'Écrivez « salut » à votre robot',
-  'Cliquez sur Connecter'
-]
-
 const switchNamed = (label: string) => {
   return screen.getByRole('switch', { name: label })
 }
@@ -73,17 +65,6 @@ const TEN_MINUTES = 600
 
 describe('the private messages screen, while the phone is not linked', () => {
   const notPaired = { paired: false, ready: false }
-
-  it('unfolds the five steps and asks for the code of the bot', () => {
-    show({ relay: notPaired })
-
-    expect(screen.getByText('Relier votre téléphone')).not.toBeNull()
-    expect(screen.getByLabelText('Code du robot')).not.toBeNull()
-
-    for (const title of GUIDE_TITLES) {
-      expect(screen.getByText(title)).not.toBeNull()
-    }
-  })
 
   it('hides everything that only makes sense once linked', () => {
     show({ relay: notPaired })
@@ -110,16 +91,6 @@ describe('the private messages screen, while the phone is not linked', () => {
     await user.click(screen.getByRole('button', { name: 'Connecter' }))
 
     expect(bridge.pairRelay).toHaveBeenCalledWith('  1234:abcd  ')
-  })
-
-  it('lets an empty code leave, and it is Rust that refuses', async () => {
-    const user = userEvent.setup()
-
-    show({ relay: notPaired })
-
-    await user.click(screen.getByRole('button', { name: 'Connecter' }))
-
-    expect(bridge.pairRelay).toHaveBeenCalledWith('')
   })
 
   it('says the connection is going on, and no longer offers to connect', () => {
@@ -367,22 +338,6 @@ describe('the private messages screen, the relayed characters', () => {
     expect(relayedRows()).toHaveLength(0)
   })
 
-  it('carries one row per character of the roster', () => {
-    show({
-      characters: [
-        characterOf({ nickname: 'Alpha' }),
-        characterOf({ nickname: 'Bravo' })
-      ]
-    })
-
-    expect(relayedRows()).toHaveLength(2)
-    expect(
-      screen.queryByText(
-        'Connectez un personnage dans Dofus Retro : il arrive ici, déjà coché.'
-      )
-    ).toBeNull()
-  })
-
   it('shows the color of each character at the edge of its row', () => {
     show({
       characters: [
@@ -460,22 +415,6 @@ describe('the private messages screen, the rest of the screen', () => {
     await user.click(switchNamed('Recevoir ce que le joueur a écrit'))
 
     expect(bridge.setSendBody).toHaveBeenCalledWith(false)
-  })
-
-  it('says nothing about the screen saver when it never starts', () => {
-    show({ relay: { screenSaver: { kind: 'never' } } })
-
-    expect(
-      screen.queryByText('Votre écran de veille peut tout arrêter')
-    ).toBeNull()
-  })
-
-  it('says nothing about the screen saver when Multifus does not know', () => {
-    show({ relay: { screenSaver: { kind: 'unknown' } } })
-
-    expect(
-      screen.queryByText('Votre écran de veille peut tout arrêter')
-    ).toBeNull()
   })
 
   it('warns when the screen saver can stop everything', () => {

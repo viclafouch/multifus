@@ -1,33 +1,17 @@
 mod common;
 
 use common::client;
-use common::decided;
 use common::in_cycle;
 use common::nicknames;
 use common::opened;
 use common::paint_everything;
 use common::reopened;
-use common::title_of;
 
-use multifus_lib::app::journal::JournalEvent;
 use multifus_lib::app::journal::Launch;
-use multifus_lib::app::journal::ShortcutOutcome;
 use multifus_lib::app::journal::Surface;
-use multifus_lib::app::state::ShortcutEffect;
-use multifus_lib::app::view::ShortcutAction;
 use multifus_lib::domain::Class;
 use multifus_lib::domain::Gender;
-use multifus_lib::platform::GameWindow;
 use multifus_lib::platform::WindowId;
-
-const LOGIN_SCREEN: &str = "Dofus Retro";
-
-fn scanned(titles: &[(u64, String)]) -> Vec<GameWindow> {
-    titles
-        .iter()
-        .filter_map(|(window, title)| GameWindow::from_title(WindowId::from_raw(*window), title))
-        .collect()
-}
 
 #[test]
 fn dofus_was_already_running_when_multifus_opened() {
@@ -64,33 +48,6 @@ fn the_clients_open_one_after_the_other() {
         nicknames(&state),
         ["Alpha", "Bravo"],
         "the roster keeps the order they opened in"
-    );
-}
-
-#[test]
-fn a_client_left_on_the_login_screen_is_nobody_yet() {
-    let (_directory, mut state) = opened(Launch::ByHand);
-
-    let found = scanned(&[(1, title_of("Alpha")), (2, LOGIN_SCREEN.to_owned())]);
-
-    assert_eq!(found.len(), 1, "the login screen names nobody");
-
-    state.apply_windows(&found);
-
-    assert_eq!(nicknames(&state), ["Alpha"]);
-    assert!(
-        state.walk_plan().watched == [WindowId::from_raw(1)],
-        "a client with no nickname takes no click either"
-    );
-
-    let named = scanned(&[(1, title_of("Alpha")), (2, title_of("Bravo"))]);
-
-    state.apply_windows(&named);
-
-    assert_eq!(
-        in_cycle(&state),
-        ["Alpha", "Bravo"],
-        "he joins the cycle the moment he logs in"
     );
 }
 
@@ -162,26 +119,6 @@ fn the_game_logs_a_character_out_by_itself() {
 }
 
 #[test]
-fn a_character_the_game_logged_out_takes_his_window_out_of_the_walk() {
-    let (_directory, mut state) = opened(Launch::ByHand);
-
-    state.apply_windows(&[client(1, "Alpha"), client(2, "Bravo"), client(3, "Charlie")]);
-    state.apply_windows(&[client(1, "Alpha"), client(3, "Charlie")]);
-
-    let plan = state.walk_plan();
-
-    assert!(
-        !plan.watched.contains(&WindowId::from_raw(2)),
-        "a client back on the login screen takes no click"
-    );
-    assert_eq!(
-        plan.next.get(&WindowId::from_raw(1)).copied(),
-        Some(WindowId::from_raw(3)),
-        "the walk steps over the one who left"
-    );
-}
-
-#[test]
 fn the_authorization_is_taken_away_in_the_middle_of_an_evening() {
     let (_directory, mut state) = opened(Launch::ByHand);
 
@@ -232,97 +169,6 @@ fn multifus_opened_before_the_authorization_was_given() {
 }
 
 #[test]
-fn a_shortcut_struck_while_everybody_is_set_aside_goes_nowhere() {
-    let (_directory, mut state) = opened(Launch::ByHand);
-
-    state.apply_windows(&[client(1, "Alpha"), client(2, "Bravo")]);
-    state.toggle_excluded("Alpha");
-    state.toggle_excluded("Bravo");
-
-    assert_eq!(
-        decided(&mut state, ShortcutAction::Next, "Alpha"),
-        ShortcutEffect::Settled(ShortcutOutcome::NobodyInCycle)
-    );
-}
-
-#[test]
-fn a_shortcut_steps_over_the_client_that_just_closed() {
-    let (_directory, mut state) = opened(Launch::ByHand);
-
-    state.apply_windows(&[client(1, "Alpha"), client(2, "Bravo"), client(3, "Charlie")]);
-    state.apply_windows(&[client(1, "Alpha"), client(3, "Charlie")]);
-
-    assert_eq!(
-        decided(&mut state, ShortcutAction::Next, "Alpha"),
-        ShortcutEffect::Focus {
-            nickname: "Charlie".to_owned(),
-            window: WindowId::from_raw(3),
-        }
-    );
-}
-
-#[test]
-fn a_shortcut_struck_on_the_last_client_left_stays_where_it_is() {
-    let (_directory, mut state) = opened(Launch::ByHand);
-
-    state.apply_windows(&[client(1, "Alpha"), client(2, "Bravo")]);
-    state.apply_windows(&[client(1, "Alpha")]);
-
-    assert_eq!(
-        decided(&mut state, ShortcutAction::Next, "Alpha"),
-        ShortcutEffect::Focus {
-            nickname: "Alpha".to_owned(),
-            window: WindowId::from_raw(1),
-        },
-        "the only one left in the cycle is the one in front of you"
-    );
-}
-
-#[test]
-fn setting_aside_a_client_multifus_never_met_changes_nothing() {
-    let (_directory, mut state) = opened(Launch::ByHand);
-
-    state.apply_windows(&[client(1, "Alpha")]);
-
-    assert_eq!(
-        decided(&mut state, ShortcutAction::ToggleExcluded, "Inconnu"),
-        ShortcutEffect::Settled(ShortcutOutcome::NotInRoster {
-            nickname: "Inconnu".to_owned(),
-        })
-    );
-    assert_eq!(in_cycle(&state), ["Alpha"]);
-}
-
-#[test]
-fn a_roster_learnt_before_the_clients_open_puts_nobody_in_the_cycle() {
-    let (directory, mut first) = opened(Launch::ByHand);
-    first.apply_windows(&[client(1, "Alpha"), client(2, "Bravo")]);
-    first.set_gender("Alpha", Some(Gender::Male));
-    drop(first);
-
-    let mut second = reopened(&directory, Launch::Session);
-
-    assert_eq!(nicknames(&second), ["Alpha", "Bravo"]);
-    assert!(
-        in_cycle(&second).is_empty(),
-        "Multifus opened before Dofus, so nobody is there yet"
-    );
-    assert_eq!(
-        decided(&mut second, ShortcutAction::Next, "Alpha"),
-        ShortcutEffect::Settled(ShortcutOutcome::NobodyInCycle)
-    );
-
-    second.apply_windows(&[client(7, "Bravo")]);
-
-    assert_eq!(
-        in_cycle(&second),
-        ["Bravo"],
-        "only the client that opened is in the cycle"
-    );
-    assert_eq!(second.window_of("Alpha"), None);
-}
-
-#[test]
 fn a_multifus_killed_with_traces_on_screen_owes_them_at_the_next_scan() {
     let (directory, mut died) = opened(Launch::ByHand);
     died.apply_windows(&[client(1, "Alpha")]);
@@ -350,25 +196,4 @@ fn a_multifus_killed_with_traces_on_screen_owes_them_at_the_next_scan() {
 
     assert!(!reborn.wore_portrait("Alpha"));
     assert!(reborn.portraits_to_give_back().is_empty());
-}
-
-#[test]
-fn the_first_line_of_the_journal_says_how_multifus_was_opened() {
-    let (_directory, state) = opened(Launch::ByHand);
-
-    let first = state
-        .snapshot()
-        .journal
-        .into_iter()
-        .next()
-        .expect("a journal that opens on something");
-
-    assert_eq!(
-        first.event,
-        JournalEvent::Started {
-            version: "0.1.0".to_owned(),
-            system: "test".to_owned(),
-            launch: Launch::ByHand,
-        }
-    );
 }

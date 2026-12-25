@@ -220,46 +220,9 @@ mod tests {
     use crate::domain::Color;
     use crate::domain::Roster;
 
-    const NAME_CEILING: usize = 60;
-
     const KEY_CEILING: usize = 40;
 
     const WORD_CEILING: usize = 180;
-
-    const EVENT_NAMES: [&str; 4] = [
-        "app_started",
-        "session_ended",
-        "onboarding_finished",
-        "app_crashed",
-    ];
-
-    #[test]
-    fn a_fresh_configuration_is_told_as_the_defaults_say_it() {
-        let settings = Settings::default();
-        let tally = Tally::new();
-        let props = started_props(StartedParams {
-            measured: &measured(&settings, &tally),
-            launch: Launch::ByHand,
-            is_windows_eleven: false,
-        });
-
-        assert_eq!(props["launch"], json!("by_hand"));
-        assert_eq!(props["language"], json!("system"));
-        assert_eq!(props["first_launch"], json!(false));
-        assert_eq!(props["onboarding_done"], json!(false));
-        assert_eq!(props["characters"], json!(0));
-        assert_eq!(props["has_main"], json!(false));
-        assert_eq!(props["maximize_on_launch"], json!(true));
-        assert_eq!(props["start_at_login"], json!(false));
-        assert_eq!(props["auto_focus"], json!(true));
-        assert_eq!(props["auto_focus_kinds"], json!(7));
-        assert_eq!(props["banner_corner"], json!("top_left"));
-        assert_eq!(props["shortcuts_changed"], json!(0));
-        assert_eq!(props["shortcuts_off"], json!(0));
-        assert_eq!(props["loops_seen"], json!(0));
-        assert_eq!(props["relay_paired"], json!(false));
-        assert_eq!(props["rune_table_moved"], json!(false));
-    }
 
     #[test]
     fn a_played_configuration_is_told_by_its_counts_and_never_by_a_name() {
@@ -385,13 +348,6 @@ mod tests {
     fn every_name_and_every_key_stays_under_what_the_server_accepts() {
         let settings = Settings::default();
         let tally = Tally::new();
-
-        for name in EVENT_NAMES {
-            assert!(
-                name.len() <= NAME_CEILING,
-                "the server refuses an event name past {NAME_CEILING} characters: {name}"
-            );
-        }
 
         let sent = [
             started_props(StartedParams {

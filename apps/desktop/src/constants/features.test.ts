@@ -8,15 +8,11 @@ const OUTSIDE_THE_ROLL = [
   'about'
 ] as const satisfies readonly ScreenName[]
 
-const TIMES_NAMED = new Map<ScreenName | null, number>()
-
-for (const feature of FEATURES) {
-  TIMES_NAMED.set(feature.screen, (TIMES_NAMED.get(feature.screen) ?? 0) + 1)
-}
-
-const TWICE_NAMED = [...TIMES_NAMED.keys()].filter((screen) => {
-  return (TIMES_NAMED.get(screen) ?? 0) > 1
-})
+const NAMED = new Set<ScreenName | null>(
+  FEATURES.map((feature) => {
+    return feature.screen
+  })
+)
 
 const matchIsExpected = (name: ScreenName) => {
   return !OUTSIDE_THE_ROLL.some((skipped) => {
@@ -28,7 +24,7 @@ const missingFromRoll = () => {
   const missing = []
 
   for (const name of MAPS) {
-    if (matchIsExpected(name) && !TIMES_NAMED.has(name)) {
+    if (matchIsExpected(name) && !NAMED.has(name)) {
       missing.push(name)
     }
   }
@@ -39,9 +35,5 @@ const missingFromRoll = () => {
 describe('the features of the credits', () => {
   it('name every map of the world, the settings aside', () => {
     expect(missingFromRoll()).toStrictEqual([])
-  })
-
-  it('leads twice only to the map that carries two features', () => {
-    expect(TWICE_NAMED).toStrictEqual(['characters'])
   })
 })

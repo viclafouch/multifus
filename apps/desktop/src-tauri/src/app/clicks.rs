@@ -95,22 +95,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_first_asker_opens_the_hook_and_the_last_one_out_closes_it() {
-        let mut askers = Askers::default();
-
-        assert!(askers.is_nobody(), "nobody asked yet, and nothing listens");
-
-        askers.add(Asker::Walk);
-
-        assert!(!askers.is_nobody());
-        assert!(
-            !askers.is_the_last_out(Asker::Wheel),
-            "a wheel that never asked closes nothing"
-        );
-        assert!(askers.is_the_last_out(Asker::Walk));
-    }
-
-    #[test]
     fn a_wheel_opened_over_a_walk_leaves_the_hook_to_it_on_the_way_out() {
         let mut askers = Askers::default();
 

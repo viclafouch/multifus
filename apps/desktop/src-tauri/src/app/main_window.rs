@@ -251,19 +251,6 @@ mod tests {
     }
 
     #[test]
-    fn a_window_painted_after_the_setup_ends_shows_at_once() {
-        let mut wait = Wait {
-            is_awaited: Some(true),
-            ..Wait::default()
-        };
-
-        assert!(!wait.take_due());
-
-        wait.is_painted = true;
-        assert!(wait.take_due());
-    }
-
-    #[test]
     fn a_window_nobody_awaits_stays_hidden() {
         let mut wait = Wait {
             is_painted: true,

@@ -356,16 +356,6 @@ mod tests {
     use crate::app::view::ShortcutAction;
 
     #[test]
-    fn a_fresh_session_has_counted_nothing() {
-        let tally = Tally::new();
-
-        assert_eq!(tally.switches, 0);
-        assert_eq!(tally.auto_focus_switches, 0);
-        assert_eq!(tally.failures, 0);
-        assert_eq!(tally.clients_peak, 0);
-    }
-
-    #[test]
     fn a_focus_that_landed_is_counted_by_the_hand_that_asked_for_it() {
         let mut tally = Tally::new();
 

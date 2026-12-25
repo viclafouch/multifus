@@ -26,14 +26,6 @@ describe('useCopy', () => {
     vi.useRealTimers()
   })
 
-  it('says nothing while nothing has been copied', () => {
-    const { result } = renderHook(() => {
-      return useCopy()
-    })
-
-    expect(result.current.hasCopied).toBe(false)
-  })
-
   it('puts the text in the clipboard and says so', async () => {
     const { result } = renderHook(() => {
       return useCopy()

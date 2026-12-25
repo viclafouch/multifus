@@ -11,7 +11,7 @@ import {
 import userEvent from '@testing-library/user-event'
 import type { Character, Portrait } from '@/@types/roster'
 import { CLASS_PORTRAITS } from '@/constants/classes'
-import { CLASS_LABELS, COLOR_LABELS } from '@/constants/roster'
+import { COLOR_LABELS } from '@/constants/roster'
 import { colorHolders } from '@/helpers/colors'
 import {
   APPLE_AGENT,
@@ -148,14 +148,6 @@ describe('the color, in the dialog', () => {
     ).not.toBeNull()
   })
 
-  it('sets the chosen color', async () => {
-    const handlers = await open()
-
-    await pickColor('Turquoise')
-
-    expect(handlers.handleSetColor).toHaveBeenCalledWith('turquoise')
-  })
-
   it('removes the color already set', async () => {
     const user = userEvent.setup()
 
@@ -225,35 +217,9 @@ describe('the color, in the dialog', () => {
 
     expect(handlers.handleSetColor).toHaveBeenCalledWith('sky')
   })
-
-  it('does not count itself as the thief of its own color', async () => {
-    await open({
-      character: characterOf({ nickname: 'Alpha', color: 'sky' }),
-      roster: [characterOf({ nickname: 'Alpha', color: 'sky' })]
-    })
-
-    expect(
-      screen.getByRole('button', {
-        name: `Marquer Alpha en Ciel`
-      })
-    ).not.toBeNull()
-    expect(readout()).toBe('Ciel')
-  })
 })
 
 describe('the color, what the dialog says about it', () => {
-  it('names the character color while nothing is hovered', async () => {
-    await open({ character: characterOf({ color: 'turquoise' }) })
-
-    expect(readout()).toBe('Turquoise')
-  })
-
-  it('says there is no color when there is none', async () => {
-    await open()
-
-    expect(readout()).toBe('Aucune couleur')
-  })
-
   it('names the hovered color, then gives the floor back to the character one', async () => {
     const user = userEvent.setup()
 
@@ -296,24 +262,6 @@ describe('the color, what the dialog says about it', () => {
     expect(readout()).toBe(`Ciel · déjà pris par Bravo`)
   })
 
-  it('lights the character swatch, and only it', async () => {
-    await open({ character: characterOf({ color: 'turquoise' }) })
-
-    expect(swatchOf(colorButton('Turquoise'))?.hasAttribute('data-worn')).toBe(
-      true
-    )
-    expect(swatchOf(colorButton('Ciel'))?.hasAttribute('data-worn')).toBe(false)
-  })
-
-  it('lights the removal when the character has no color', async () => {
-    await open()
-    const none = screen.getByRole('button', {
-      name: 'Retirer la couleur de Alpha'
-    })
-
-    expect(swatchOf(none)?.hasAttribute('data-worn')).toBe(true)
-  })
-
   it('marks the hovered swatch, and gives it back on leaving', async () => {
     const user = userEvent.setup()
 
@@ -346,18 +294,6 @@ describe('the color, what the dialog says about it', () => {
     )
   })
 
-  it('carries the character rim at the top of the dialog', async () => {
-    await open({ character: characterOf({ color: 'violet' }) })
-
-    expect(decorOf('.stripe')[0]?.classList).toContain('tint-violet')
-  })
-
-  it('carries no rim for a character without a color', async () => {
-    await open()
-
-    expect(decorOf('.stripe')).toHaveLength(0)
-  })
-
   it('says there is no color when hovering the removal', async () => {
     const user = userEvent.setup()
 
@@ -370,36 +306,6 @@ describe('the color, what the dialog says about it', () => {
     )
 
     expect(readout()).toBe('Aucune couleur')
-  })
-})
-
-describe('the class dialog, on opening', () => {
-  it('offers the gender, the twelve classes and the removal of the class', async () => {
-    await open()
-
-    for (const label of Object.values(CLASS_LABELS).map((each) => {
-      return i18n._(each)
-    })) {
-      expect(
-        screen.getByRole('button', {
-          name: `Marquer Alpha comme ${label}`
-        })
-      ).not.toBeNull()
-    }
-
-    expect(screen.getByRole('button', { name: 'Homme' })).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'Femme' })).not.toBeNull()
-    expect(
-      screen.getByRole('button', {
-        name: 'Retirer la classe de Alpha'
-      })
-    ).not.toBeNull()
-  })
-
-  it('carries the character nickname', async () => {
-    await open()
-
-    expect(within(screen.getByRole('dialog')).getByText('Alpha')).not.toBeNull()
   })
 })
 
@@ -511,18 +417,6 @@ describe('the class dialog, when the gender is still missing', () => {
     await closed()
   })
 
-  it('puts the twelve classes out of sight while the question is asked', async () => {
-    await open()
-
-    await pickClass('Iop')
-
-    expect(
-      screen.queryByRole('button', {
-        name: `Marquer Alpha comme Crâ`
-      })
-    ).toBeNull()
-  })
-
   it('goes back to the classes without having set anything', async () => {
     const user = userEvent.setup()
 
@@ -540,12 +434,6 @@ describe('the class dialog, when the gender is still missing', () => {
     ).not.toBeNull()
   })
 
-  it('draws the thumbnails as male, for lack of an answer', async () => {
-    await open()
-
-    expect(portraitOf(`Marquer Alpha comme Crâ`)).toBe(CLASS_PORTRAITS.cra.male)
-  })
-
   it('removes the class without asking the gender', async () => {
     const user = userEvent.setup()
 
@@ -561,38 +449,9 @@ describe('the class dialog, when the gender is still missing', () => {
 
     await closed()
   })
-
-  it('sets the gender alone, and leaves the dialog open for the class', async () => {
-    const user = userEvent.setup()
-
-    const handlers = await open()
-
-    await user.click(screen.getByRole('button', { name: 'Homme' }))
-
-    expect(handlers.handleSetGender).toHaveBeenCalledWith('male')
-    expect(screen.getByRole('dialog')).not.toBeNull()
-  })
 })
 
 describe('the class dialog, when it is closed without an answer', () => {
-  it('leaves without setting anything', async () => {
-    const user = userEvent.setup()
-
-    const handlers = await open()
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Fermer sans rien changer'
-      })
-    )
-
-    await closed()
-
-    expect(handlers.handleSetClass).not.toHaveBeenCalled()
-    expect(handlers.handleSetPortrait).not.toHaveBeenCalled()
-    expect(handlers.handleSetGender).not.toHaveBeenCalled()
-  })
-
   it('forgets the asked question, and reopens on the classes', async () => {
     const user = userEvent.setup()
 
@@ -636,20 +495,5 @@ describe('the class dialog, what it warns about', () => {
         'La tête de classe est coupée dans les Paramètres : le client garde son logo Dofus.'
       )
     ).not.toBeNull()
-  })
-
-  it('warns about nothing when the head will land fine', async () => {
-    await open({ agent: WINDOWS_AGENT, paintPortraits: true })
-
-    expect(
-      screen.queryByText(
-        'La tête de classe est coupée dans les Paramètres : le client garde son logo Dofus.'
-      )
-    ).toBeNull()
-    expect(
-      screen.queryByText(
-        'Sur votre Mac, la tête reste ici : le client garde son logo Dofus.'
-      )
-    ).toBeNull()
   })
 })

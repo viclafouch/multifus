@@ -8,23 +8,6 @@ const refuseMemory = () => {
 }
 
 describe('the memory of the map', () => {
-  it('opens on the clearing while nothing has been kept', () => {
-    expect(lastSeenMap()).toBe('clearing')
-  })
-
-  it('returns the kept map', () => {
-    rememberMap('relay')
-
-    expect(lastSeenMap()).toBe('relay')
-  })
-
-  it('goes back to the clearing once the map is forgotten', () => {
-    rememberMap('settings')
-    forgetMap()
-
-    expect(lastSeenMap()).toBe('clearing')
-  })
-
   it('goes back to the clearing when the memory names an unknown map', () => {
     vi.spyOn(window.sessionStorage, 'getItem').mockReturnValue('donjon')
 

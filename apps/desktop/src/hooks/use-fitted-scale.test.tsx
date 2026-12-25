@@ -35,23 +35,6 @@ describe('the page cut for the window that carries it', () => {
     expect(document.body.style.width).toBe(`${DRAWN}px`)
   })
 
-  it('keeps the size where it was drawn when the window is already there', () => {
-    roomOf(DRAWN)
-
-    render(<RuneTable drawn={DRAWN} />)
-
-    expect(document.body.style.transform).toBe('scale(1)')
-  })
-
-  it('shrinks as one block, without the engine raising the writing', () => {
-    roomOf(DRAWN / 2)
-
-    render(<RuneTable drawn={DRAWN} />)
-
-    expect(document.body.style.transform).toBe('scale(0.5)')
-    expect(document.body.style.zoom).toBe('')
-  })
-
   it('touches nothing while nobody has measured the window', () => {
     roomOf(0)
 

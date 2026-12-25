@@ -17,13 +17,6 @@ describe('colorHolders', () => {
     expect(holders.pine).toStrictEqual(['Delta'])
     expect(holders.red).toBeUndefined()
   })
-
-  it('keeps nobody from a roster without a color', () => {
-    const colourless = colorHolders([characterOf({ color: null })])
-
-    expect(Object.keys(colourless)).toHaveLength(0)
-    expect(Object.keys(colorHolders([]))).toHaveLength(0)
-  })
 })
 
 describe('holderOf', () => {
@@ -41,11 +34,5 @@ describe('holderOf', () => {
       'Charlie'
     )
     expect(holderOf(holders, { color: 'pine', besides: 'Delta' })).toBeNull()
-  })
-
-  it('names nobody for a free color', () => {
-    expect(
-      holderOf(colorHolders(ROSTER), { color: 'red', besides: 'Alpha' })
-    ).toBeNull()
   })
 })

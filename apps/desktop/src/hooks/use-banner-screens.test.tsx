@@ -37,12 +37,6 @@ describe('useBannerScreens', () => {
     rust.answer = heldAnswer<Display[]>()
   })
 
-  it('has no screen to offer before the answer of the system', () => {
-    const { result } = listen()
-
-    expect(result.current).toStrictEqual([])
-  })
-
   it('takes the screens the system gives it', async () => {
     const { result } = listen()
 

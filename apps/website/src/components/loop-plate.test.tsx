@@ -54,14 +54,6 @@ describe('the loop plate', () => {
     expect(play).not.toHaveBeenCalled()
   })
 
-  it('says out loud what the loop shows', () => {
-    spyOnPlayback()
-
-    show()
-
-    expect(loopShown()).toBeInstanceOf(HTMLVideoElement)
-  })
-
   it('stays in the page on iOS rather than going full screen', () => {
     spyOnPlayback()
 

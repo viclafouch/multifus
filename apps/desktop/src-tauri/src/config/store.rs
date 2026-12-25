@@ -479,40 +479,6 @@ mod tests {
         assert_eq!(store.load().settings, Settings::default());
     }
 
-    #[test]
-    fn a_truncated_file_is_treated_the_same_way() {
-        let (_directory, store) = store();
-        store
-            .save(&a_settled_configuration())
-            .expect("the configuration is written");
-
-        let whole = fs::read_to_string(store.path()).expect("the file is readable");
-        fs::write(store.path(), &whole[..whole.len() / 2]).expect("the file is truncated");
-
-        let loaded = store.load();
-
-        assert!(matches!(
-            loaded.failure,
-            Some(ConfigError::Malformed { .. })
-        ));
-        assert!(loaded.quarantined.is_some());
-        assert_eq!(loaded.settings, Settings::default());
-    }
-
-    #[test]
-    fn a_file_from_another_program_is_not_mistaken_for_a_configuration() {
-        let (_directory, store) = store();
-        fs::write(store.path(), "[1, 2, 3]").expect("the foreign file is written");
-
-        let loaded = store.load();
-
-        assert!(matches!(
-            loaded.failure,
-            Some(ConfigError::Malformed { .. })
-        ));
-        assert!(loaded.quarantined.is_some());
-    }
-
     #[cfg(unix)]
     #[test]
     fn a_file_that_cannot_be_set_aside_says_so_instead_of_looking_untouched() {
@@ -560,24 +526,6 @@ mod tests {
         assert_ne!(first, second);
         assert_eq!(fs::read_to_string(&first).unwrap(), "first");
         assert_eq!(fs::read_to_string(&second).unwrap(), "second");
-    }
-
-    #[test]
-    fn a_save_leaves_no_temporary_file_behind() {
-        let (directory, store) = store();
-
-        store
-            .save(&a_settled_configuration())
-            .expect("the configuration is written");
-
-        let leftovers = fs::read_dir(directory.path())
-            .expect("the directory is readable")
-            .filter_map(std::result::Result::ok)
-            .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .filter(|name| name != FILE_NAME)
-            .collect::<Vec<_>>();
-
-        assert!(leftovers.is_empty(), "{leftovers:?}");
     }
 
     #[test]

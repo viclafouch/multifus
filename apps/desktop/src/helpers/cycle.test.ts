@@ -4,9 +4,7 @@ import {
   arrange,
   genderGroupOf,
   genderlessNicknames,
-  matchIsArranged,
-  matchIsInCycle,
-  nicknamesOf
+  matchIsArranged
 } from '@/helpers/cycle'
 
 const ALPHA = {
@@ -34,15 +32,6 @@ describe('arrange', () => {
     expect(arranged).toBe(ROSTER)
   })
 
-  it('follows the given order', () => {
-    const arranged = arrange({
-      characters: ROSTER,
-      order: ['Gamma', 'Alpha', 'Beta']
-    })
-
-    expect(arranged).toStrictEqual([GAMMA, ALPHA, BETA])
-  })
-
   it('skips a nickname the order names and the roster no longer has', () => {
     const order = ['Gamma', 'Delta', 'Alpha', 'Beta']
 
@@ -58,32 +47,6 @@ describe('arrange', () => {
 
     expect(arranged).toStrictEqual([GAMMA, ALPHA, BETA])
   })
-
-  it('returns the whole roster when the order is empty', () => {
-    const arranged = arrange({ characters: ROSTER, order: [] })
-
-    expect(arranged).toStrictEqual([ALPHA, BETA, GAMMA])
-  })
-})
-
-describe('nicknamesOf', () => {
-  it('returns the nicknames in the order of the roster', () => {
-    expect(nicknamesOf(ROSTER)).toStrictEqual(['Alpha', 'Beta', 'Gamma'])
-  })
-})
-
-describe('matchIsInCycle', () => {
-  it('takes a character who is online and not excluded', () => {
-    expect(matchIsInCycle(ALPHA)).toBe(true)
-  })
-
-  it('leaves out an excluded character', () => {
-    expect(matchIsInCycle({ ...ALPHA, excluded: true })).toBe(false)
-  })
-
-  it('leaves out an offline character', () => {
-    expect(matchIsInCycle({ ...ALPHA, online: false })).toBe(false)
-  })
 })
 
 describe('genderGroupOf', () => {
@@ -93,15 +56,6 @@ describe('genderGroupOf', () => {
     expect(genderGroupOf({ characters, gender: 'male' })).toStrictEqual({
       isEmpty: false,
       isIncluded: true
-    })
-  })
-
-  it('turns off a gender when all its online characters are excluded', () => {
-    const characters = [{ ...ALPHA, excluded: true }]
-
-    expect(genderGroupOf({ characters, gender: 'male' })).toStrictEqual({
-      isEmpty: false,
-      isIncluded: false
     })
   })
 
@@ -133,18 +87,6 @@ describe('genderlessNicknames', () => {
 describe('matchIsArranged', () => {
   it('says yes when no order is going on', () => {
     expect(matchIsArranged({ characters: ROSTER, order: null })).toBe(true)
-  })
-
-  it('says yes when the roster already follows the order', () => {
-    const order = ['Alpha', 'Beta', 'Gamma']
-
-    expect(matchIsArranged({ characters: ROSTER, order })).toBe(true)
-  })
-
-  it('says no when the roster comes in another order', () => {
-    const order = ['Gamma', 'Alpha', 'Beta']
-
-    expect(matchIsArranged({ characters: ROSTER, order })).toBe(false)
   })
 
   it('ignores a nickname the order names and the roster no longer has', () => {

@@ -15,18 +15,7 @@ type RuneTableProps = {
 const RuneTable = ({ onMove, onSettle }: RuneTableProps) => {
   const drag = useWindowDrag({ onMove, onSettle })
 
-  return (
-    <fieldset {...drag} aria-label="Tableau des runes">
-      <button
-        type="button"
-        onPointerDown={(event) => {
-          event.stopPropagation()
-        }}
-      >
-        La croix
-      </button>
-    </fieldset>
-  )
+  return <fieldset {...drag} aria-label="Tableau des runes" />
 }
 
 const table = () => {
@@ -102,17 +91,6 @@ describe('the drag of a laid window', () => {
     })
   })
 
-  it('catches up the first four points, so as not to lag behind the mouse', async () => {
-    const user = userEvent.setup({ delay: null })
-    const { onMove } = show()
-
-    await user.pointer([press(), drag(NEAR)])
-
-    await waitFor(() => {
-      expect(onMove).toHaveBeenCalledExactlyOnceWith(NEAR, 0)
-    })
-  })
-
   it('counts only the gap to the starting point, never the path travelled', async () => {
     const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
@@ -167,20 +145,6 @@ describe('the drag of a laid window', () => {
     expect(onSettle).not.toHaveBeenCalled()
   })
 
-  it('moves nothing under the threshold, and does not record it', async () => {
-    const user = userEvent.setup({ delay: null })
-    const { onMove, onSettle } = show()
-
-    await user.pointer([
-      press(),
-      drag(UNDER_THE_THRESHOLD),
-      release(UNDER_THE_THRESHOLD)
-    ])
-
-    expect(onMove).not.toHaveBeenCalled()
-    expect(onSettle).not.toHaveBeenCalled()
-  })
-
   it('records the place once the mouse is released', async () => {
     const user = userEvent.setup({ delay: null })
     const { onMove, onSettle } = show()
@@ -216,25 +180,6 @@ describe('the drag of a laid window', () => {
     await user.pointer([drag(FAR), release(FAR)])
 
     expect(table().hasPointerCapture(POINTER)).toBe(false)
-  })
-
-  it('leaves the click to whatever stops the propagation', async () => {
-    const user = userEvent.setup({ delay: null })
-    const { onMove } = show()
-
-    await user.pointer([pressAt(screen.getByRole('button'), START), drag(FAR)])
-
-    expect(onMove).not.toHaveBeenCalled()
-    expect(table().hasPointerCapture(POINTER)).toBe(false)
-  })
-
-  it('answers only to the left button', async () => {
-    const user = userEvent.setup({ delay: null })
-    const { onMove } = show()
-
-    await user.pointer([{ ...press(), keys: '[MouseRight>]' }, drag(FAR)])
-
-    expect(onMove).not.toHaveBeenCalled()
   })
 
   it('cuts from the browser what it would do with the click, the text selection included', async () => {

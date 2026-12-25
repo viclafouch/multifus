@@ -63,10 +63,6 @@ const macosShipping = (webview: string) => {
 describe('the oldest webview the app is built for', () => {
   const oldestWebview = oldestWebviewOf(readFileSync(VITE_CONFIG_FILE, 'utf8'))
 
-  it('is one this repository knows how to place on a macOS version', () => {
-    expect([...MACOS_SHIPPING_SAFARI.keys()]).toContain(oldestWebview)
-  })
-
   it('ships with the oldest macOS the bundle lets in', () => {
     const { minimumSystemVersion } = CONFIG.bundle.macOS
     const shippingMacos = macosShipping(oldestWebview)

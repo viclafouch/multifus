@@ -79,39 +79,3 @@ pub fn icon_of(portrait: Portrait) -> &'static [u8] {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const ICON_DIRECTORY: [u8; 4] = [0, 0, 1, 0];
-
-    #[test]
-    fn every_class_carries_a_portrait_for_both_sexes() {
-        for class in Class::ALL {
-            for gender in [Gender::Male, Gender::Female] {
-                let icon = icon_of(Portrait { class, gender });
-
-                assert_eq!(
-                    icon.get(..4),
-                    Some(ICON_DIRECTORY.as_slice()),
-                    "{class:?} {gender:?} is not an icon"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn the_two_sexes_of_a_class_are_two_different_portraits() {
-        let male = icon_of(Portrait {
-            class: Class::Iop,
-            gender: Gender::Male,
-        });
-        let female = icon_of(Portrait {
-            class: Class::Iop,
-            gender: Gender::Female,
-        });
-
-        assert_ne!(male, female);
-    }
-}

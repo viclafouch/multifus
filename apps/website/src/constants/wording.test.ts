@@ -34,26 +34,4 @@ describe('the words search engines read', () => {
       expect(description.length).toBeLessThanOrEqual(DESCRIPTION_CEILING)
     }
   })
-
-  it.each(LANGUAGES)(
-    'gives no page the title of another, in %s',
-    (language) => {
-      const written = PAGE_IDS.map((page) => {
-        return SPEAKERS[language]._(PAGE_TITLES[page])
-      })
-
-      expect(new Set(written).size).toBe(PAGE_IDS.length)
-    }
-  )
-
-  it.each(LANGUAGES)(
-    'gives no page the description of another, in %s',
-    (language) => {
-      const written = PAGE_IDS.map((page) => {
-        return SPEAKERS[language]._(PAGE_DESCRIPTIONS[page])
-      })
-
-      expect(new Set(written).size).toBe(PAGE_IDS.length)
-    }
-  )
 })

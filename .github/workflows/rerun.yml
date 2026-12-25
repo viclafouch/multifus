@@ -1,0 +1,53 @@
+name: rerun
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # GitHub cancels a job that waits 15 minutes for a runner, which happens to the
+  # Apple Silicon ones. Such a run failed for no reason of ours, so it starts again,
+  # four times at most. A run with a real failure waits for its next push.
+  no-runner:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Run again the jobs that never got a runner
+        run: |
+          unfinished=$(gh api --paginate "repos/$GH_REPO/actions/runs/$RUN/jobs" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+
+          for job in $unfinished; do
+            had_no_runner=$(gh api "repos/$GH_REPO/check-runs/$job/annotations" \
+              --jq 'any(.[]; .message | contains("not acquired by Runner"))')
+
+            if [ "$had_no_runner" != "true" ]; then
+              echo "Job $job did not lack a runner: nothing to run again."
+              exit 0
+            fi
+          done
+
+          newest=$(gh run list --workflow ci --branch "$BRANCH" --limit 1 --json databaseId --jq '.[].databaseId')
+
+          if [ -z "$unfinished" ] || [ "$newest" != "$RUN" ]; then
+            echo "A newer run took over: nothing to run again."
+            exit 0
+          fi
+
+          gh run rerun "$RUN" --failed
