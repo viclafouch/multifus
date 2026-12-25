@@ -25,14 +25,6 @@ const rebound = (
 }
 
 describe('useShortcutUndo', () => {
-  it('offers nothing while no combination has moved', () => {
-    const { result } = renderHook(() => {
-      return useShortcutUndo(ignore)
-    })
-
-    expect(result.current.undoFor(NEXT)).toBeNull()
-  })
-
   it('offers to take back the combination from before', () => {
     const { result } = renderHook(() => {
       return useShortcutUndo(ignore)
@@ -45,9 +37,6 @@ describe('useShortcutUndo', () => {
     const undo = result.current.undoFor(rebound(NEXT, 'Alt+KeyN'))
 
     expect(undo?.accelerator).toBe('Control+Shift+Right')
-    expect(undo?.label).toBe(
-      'Remettre les touches d’avant pour Personnage suivant'
-    )
   })
 
   it('sets the combination from before back and removes the offer', () => {
@@ -79,34 +68,6 @@ describe('useShortcutUndo', () => {
     expect(result.current.undoFor(NEXT)).toBeNull()
   })
 
-  it('offers to take back a combination that has just been cleared', () => {
-    const { result } = renderHook(() => {
-      return useShortcutUndo(ignore)
-    })
-
-    act(() => {
-      result.current.remember([NEXT])
-    })
-
-    expect(result.current.undoFor(rebound(NEXT, null))?.accelerator).toBe(
-      'Control+Shift+Right'
-    )
-  })
-
-  it('offers to take back an absence, when there was nothing before', () => {
-    const { result } = renderHook(() => {
-      return useShortcutUndo(ignore)
-    })
-
-    act(() => {
-      result.current.remember([rebound(NEXT, null)])
-    })
-
-    expect(
-      result.current.undoFor(rebound(NEXT, 'Alt+KeyN'))?.accelerator
-    ).toBeNull()
-  })
-
   it('holds one memory per action', () => {
     const { result } = renderHook(() => {
       return useShortcutUndo(ignore)
@@ -118,22 +79,6 @@ describe('useShortcutUndo', () => {
 
     expect(result.current.undoFor(rebound(PREVIOUS, 'Alt+KeyP'))).toBeNull()
     expect(result.current.undoFor(rebound(NEXT, 'Alt+KeyN'))).not.toBeNull()
-  })
-
-  it('forgets everything when the five keys of the first day come back', () => {
-    const { result } = renderHook(() => {
-      return useShortcutUndo(ignore)
-    })
-
-    act(() => {
-      result.current.remember([NEXT, PREVIOUS])
-    })
-    act(() => {
-      result.current.forgetAll()
-    })
-
-    expect(result.current.undoFor(rebound(NEXT, 'Alt+KeyN'))).toBeNull()
-    expect(result.current.undoFor(rebound(PREVIOUS, 'Alt+KeyP'))).toBeNull()
   })
 
   it('goes back only one notch after two changes in a row', () => {

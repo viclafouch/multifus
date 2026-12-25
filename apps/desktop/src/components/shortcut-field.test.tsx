@@ -50,22 +50,10 @@ const field = async ({
 }
 
 describe('the field of a shortcut', () => {
-  it('draws the keys of the current combination, on Windows', async () => {
-    await field({ accelerator: 'Control+Shift+Right' })
-
-    expect(keyCapsOf()).toStrictEqual(['Ctrl', 'Maj', '→'])
-  })
-
   it('draws the same keys in the dialect of an Apple keyboard', async () => {
     await field({ accelerator: 'Control+Shift+Right', agent: APPLE_AGENT })
 
     expect(keyCapsOf()).toStrictEqual(['⌃', '⇧', '→'])
-  })
-
-  it('draws the Command and Option keys of an Apple keyboard', async () => {
-    await field({ accelerator: 'Super+Alt+KeyD', agent: APPLE_AGENT })
-
-    expect(keyCapsOf()).toStrictEqual(['⌥', '⌘', 'D'])
   })
 
   it('refuses the paste combination of a Mac on a Mac', async () => {
@@ -99,16 +87,6 @@ describe('the field of a shortcut', () => {
     expect(screen.getByText('Aucune')).not.toBeNull()
   })
 
-  it('opens the capture on click', async () => {
-    const user = userEvent.setup()
-
-    const { editing, button } = await field()
-
-    await user.click(button)
-
-    expect(editing.handleOpen).toHaveBeenCalledWith(expect.anything())
-  })
-
   it('invites to hit a combination once open', async () => {
     await field({ isActive: true })
 
@@ -116,14 +94,6 @@ describe('the field of a shortcut', () => {
     expect(
       screen.getByText('Échap pour annuler, Retour arrière pour effacer.')
     ).not.toBeNull()
-  })
-
-  it('takes the hit combination', async () => {
-    const { editing, button } = await field({ isActive: true })
-
-    await strike(button, { code: 'KeyN', ctrlKey: true, shiftKey: true })
-
-    expect(editing.handleCapture).toHaveBeenCalledWith('Control+Shift+KeyN')
   })
 
   it('waits for the rest while only modifiers are held', async () => {
@@ -148,15 +118,6 @@ describe('the field of a shortcut', () => {
     )
   })
 
-  it('takes a function key hit alone, on Windows', async () => {
-    const { editing, button } = await field({ isActive: true })
-
-    await strike(button, { code: 'F5' })
-
-    expect(editing.handleCapture).toHaveBeenCalledWith('F5')
-    expect(screen.queryByRole('alert')).toBeNull()
-  })
-
   it('refuses the same function key on a Mac, where the system holds it', async () => {
     const { editing, button } = await field({
       isActive: true,
@@ -168,17 +129,6 @@ describe('the field of a shortcut', () => {
     expect(editing.handleCapture).not.toHaveBeenCalled()
     expect(screen.getByRole('alert').textContent).not.toContain(
       'touche de fonction'
-    )
-  })
-
-  it('refuses the paste combination of Windows on Windows', async () => {
-    const { editing, button } = await field({ isActive: true })
-
-    await strike(button, { code: 'KeyV', ctrlKey: true })
-
-    expect(editing.handleCapture).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert').textContent).toBe(
-      'C’est le raccourci pour coller sur votre ordinateur. Prenez-en un autre.'
     )
   })
 

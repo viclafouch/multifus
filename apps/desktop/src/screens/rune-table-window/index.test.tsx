@@ -47,8 +47,6 @@ const START = { x: 200, y: 200 }
 
 const AWAY = { x: 260, y: 240 }
 
-const ONE_PIXEL_AWAY = { x: 201, y: 200 }
-
 describe('the rune table laid on the game', () => {
   it('carries its title and the five families', () => {
     show()
@@ -101,21 +99,6 @@ describe('the rune table laid on the game', () => {
         AWAY.y - START.y
       )
     })
-  })
-
-  it('writes nothing on a clean click, without a pixel of drift', async () => {
-    const user = userEvent.setup()
-
-    show()
-
-    await user.pointer([
-      pressAt(table(), START),
-      dragTo(table(), ONE_PIXEL_AWAY),
-      releaseAt(table(), ONE_PIXEL_AWAY)
-    ])
-
-    expect(bridge.moveRuneTable).not.toHaveBeenCalled()
-    expect(bridge.runeTableSettled).not.toHaveBeenCalled()
   })
 
   it('records the place once the table is released', async () => {

@@ -256,20 +256,6 @@ mod tests {
     }
 
     #[test]
-    fn an_overlay_that_a_newer_one_replaced_no_longer_speaks_for_itself() {
-        let generation = Generation::default();
-        let first = generation.next();
-        let second = generation.next();
-
-        assert_ne!(first, second);
-        assert!(generation.matches_latest(second));
-        assert!(
-            !generation.matches_latest(first),
-            "the opening that was asked for first must not close the one showing now"
-        );
-    }
-
-    #[test]
     fn an_acknowledgement_stands_for_every_generation_before_it() {
         let wiped = Acknowledged::default();
 

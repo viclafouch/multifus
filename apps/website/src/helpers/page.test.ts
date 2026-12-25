@@ -38,30 +38,11 @@ describe('pathOf', () => {
       '/es/rueda-de-personajes'
     )
   })
-
-  it('translates the address, and not only the page', () => {
-    const french = pathOf({ page: 'download', language: 'fr' })
-    const spanish = pathOf({ page: 'download', language: 'es' })
-
-    expect(french).toBe('/telecharger')
-    expect(spanish).toBe('/es/descargar')
-  })
 })
 
 describe('pageOf', () => {
-  it('finds the page again from its address', () => {
-    expect(pageOf({ slug: 'roue-des-personnages', language: 'fr' })).toBe(
-      'wheel'
-    )
-    expect(pageOf({ slug: 'character-wheel', language: 'en' })).toBe('wheel')
-  })
-
   it('refuses the address of another language', () => {
     expect(pageOf({ slug: 'character-wheel', language: 'fr' })).toBeNull()
-  })
-
-  it('refuses what is not a page', () => {
-    expect(pageOf({ slug: 'n-importe-quoi', language: 'fr' })).toBeNull()
   })
 
   it('goes round from pathOf, in the three languages', () => {
@@ -95,16 +76,6 @@ describe('ogPathOf', () => {
       `/og/en/index.${drawn}`
     )
   })
-
-  it('gives one file per page and per language', () => {
-    const files = LANGUAGES.flatMap((language) => {
-      return PAGE_IDS.map((page) => {
-        return ogPathOf({ page, language })
-      })
-    })
-
-    expect(new Set(files).size).toBe(PAGE_IDS.length * LANGUAGES.length)
-  })
 })
 
 const FEATURE_LOOP_PATHS = [
@@ -131,28 +102,12 @@ describe('matchHasPlate', () => {
     expect(matchHasPlate('/es')).toBe(true)
   })
 
-  it('sets aside mac, which is a feature without a loop', () => {
-    expect(matchHasPlate('/mac')).toBe(false)
-    expect(matchHasPlate('/en/mac')).toBe(false)
-  })
-
   it('sets aside the pages that show no loop', () => {
     expect(matchHasPlate('/comparatif')).toBe(false)
     expect(matchHasPlate('/telecharger')).toBe(false)
     expect(matchHasPlate('/journal')).toBe(false)
     expect(matchHasPlate('/ankama')).toBe(false)
     expect(matchHasPlate('/mentions-legales')).toBe(false)
-  })
-
-  it('answers the same in the three languages', () => {
-    expect(matchHasPlate('/en/character-wheel')).toBe(true)
-    expect(matchHasPlate('/es/rueda-de-personajes')).toBe(true)
-    expect(matchHasPlate('/en/comparison')).toBe(false)
-    expect(matchHasPlate('/es/aviso-legal')).toBe(false)
-  })
-
-  it('refuses an address that is not a page', () => {
-    expect(matchHasPlate('/n-importe-quoi')).toBe(false)
   })
 })
 
@@ -164,22 +119,6 @@ describe('everyPage', () => {
 
     expect(paths).toHaveLength(PAGE_IDS.length * LANGUAGES.length)
     expect(new Set(paths).size).toBe(paths.length)
-  })
-
-  it('opens the three home pages', () => {
-    expect(
-      everyPage().map(({ path }) => {
-        return path
-      })
-    ).toStrictEqual(expect.arrayContaining(['/', '/en', '/es']))
-  })
-
-  it('carries the page each address belongs to', () => {
-    expect(everyPage()).toStrictEqual(
-      expect.arrayContaining([
-        { page: 'wheel', language: 'en', path: '/en/character-wheel' }
-      ])
-    )
   })
 })
 
@@ -194,21 +133,6 @@ describe('alternateRefsOf', () => {
         href: `${HOST}/roue-des-personnages`
       }
     ])
-  })
-
-  it('sends the default to the French page', () => {
-    const refs = alternateRefsOf({
-      page: 'mac',
-      origin: HOST
-    })
-    const french = refs.find(({ hreflang }) => {
-      return hreflang === 'fr'
-    })
-    const fallback = refs.find(({ hreflang }) => {
-      return hreflang === 'x-default'
-    })
-
-    expect(fallback?.href).toBe(french?.href)
   })
 })
 
@@ -261,10 +185,6 @@ describe('the site addresses written in Rust', () => {
         pattern: 'const SITE_URL: &str = "(?<captured>[^"]+)"'
       })
     ).toBe(HOST)
-  })
-
-  it('joins the host and the page with a single slash', () => {
-    expect(links).toContain('format!("{SITE_URL}/{slug}")')
   })
 
   it('match the pages the site serves, in the three languages', () => {

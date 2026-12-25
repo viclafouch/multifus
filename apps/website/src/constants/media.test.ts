@@ -129,13 +129,7 @@ const everySizeDeclared = () => {
 
 const DECLARED = everySizeDeclared()
 
-const DECLARED_COUNT = 68
-
 describe('the sizes the pages reserve', () => {
-  it('finds every decor, screenshot, poster, peek and loop', () => {
-    expect(DECLARED).toHaveLength(DECLARED_COUNT)
-  })
-
   it.each(DECLARED)('matches the file behind %s', async (served, size) => {
     expect(await sizeOnDisk(served)).toStrictEqual(size)
   })

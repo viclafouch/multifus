@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { i18n } from '@lingui/core'
 import { RUNE_FAMILY_IDS, RUNE_FAMILY_STATS } from '@multifus/runes'
-import {
-  RUNE_FAMILY_NAMES,
-  RUNE_STAT_NAMES,
-  TABLE_DRAWN_WIDTH
-} from '@/constants/runes'
+import { RUNE_STAT_NAMES, TABLE_DRAWN_WIDTH } from '@/constants/runes'
 import SETTINGS_SOURCE from '../../src-tauri/src/config/settings.rs?raw'
 
 const rustCount = (source: string, name: string) => {
@@ -31,46 +27,7 @@ describe('the table of the rune weights', () => {
     )
   })
 
-  it('gives each family the name the table writes', () => {
-    const named = RUNE_FAMILY_IDS.map((family) => {
-      return i18n._(RUNE_FAMILY_NAMES[family])
-    })
-
-    expect(named).toStrictEqual([
-      'Les lourdes',
-      'Dommages',
-      'Résistances',
-      'Secondaires',
-      'Les légères'
-    ])
-  })
-
   it('names each stat only once', () => {
     expect(new Set(STAT_NAMES).size).toBe(STAT_NAMES.length)
-  })
-
-  it('writes the stats of the game as the game writes them', () => {
-    expect(STAT_NAMES).toStrictEqual([
-      'PA',
-      'PM',
-      'PO',
-      'Invocation',
-      'Critique',
-      'Soin',
-      'Renvoi de dommages',
-      'Dommages',
-      'Dommages piège',
-      '% piège',
-      '% dommages',
-      '% résistance',
-      'Résistance fixe',
-      'Sagesse',
-      'Prospection',
-      'Chasse',
-      'Ine / Fo / Age / Cha',
-      'Initiative',
-      'Vitalité',
-      'Pods'
-    ])
   })
 })

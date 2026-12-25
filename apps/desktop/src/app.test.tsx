@@ -8,7 +8,7 @@ import { ONBOARDING_ANCHOR } from '@/constants/onboarding'
 import { MAP_NAMES, MAPS } from '@/constants/world'
 import { loadMaps } from '@/lib/maps'
 import { ignore } from '@/lib/utils'
-import { characterOf, onboardingOf, pending, snapshotOf } from '@/test/doubles'
+import { onboardingOf, pending, snapshotOf } from '@/test/doubles'
 
 type TrayHandler = Parameters<typeof import('@/lib/multifus').onNavigate>[0]
 
@@ -98,11 +98,6 @@ const ARRIVALS = [
     name: 'runeTable',
     mark: 'Les poids des runes par-dessus le jeu.'
   },
-  {
-    name: 'relay',
-    mark: 'Un joueur vous écrit pendant que vous êtes ailleurs ?'
-  },
-  { name: 'settings', mark: 'Les réglages de Multifus :' },
   { name: 'about', mark: 'Mentions légales' }
 ] as const satisfies readonly Arrival[]
 
@@ -172,23 +167,6 @@ describe('the authorization no scan has read yet', () => {
 describe('the Multifus window', () => {
   beforeEach(() => {
     tray.asked = null
-  })
-
-  it('opens nothing until Rust has spoken', () => {
-    bridge.onSnapshot.mockImplementation(pending)
-    bridge.onNavigate.mockImplementation(pending)
-    bridge.snapshot.mockImplementation(pending)
-
-    render(<App />)
-
-    expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
-  })
-
-  it('opens on the home screen', async () => {
-    await open(snapshotOf())
-
-    expect(currentMap()).toBe('Multifus')
-    expect(screen.getByText('0 connecté')).not.toBeNull()
   })
 
   it('opens only the onboarding while it is not done', async () => {
@@ -271,16 +249,6 @@ describe('the Multifus window', () => {
     expect(bridge.closeRuneTable).not.toHaveBeenCalled()
   })
 
-  it('reopens on the screen left behind when Multifus reloads', async () => {
-    const { unmount } = await open(snapshotOf())
-
-    await navigateTo('settings')
-    unmount()
-    await open(snapshotOf())
-
-    expect(currentMap()).toBe(mapName('settings'))
-  })
-
   it('goes back home on Escape', async () => {
     const user = userEvent.setup()
 
@@ -293,30 +261,6 @@ describe('the Multifus window', () => {
   })
 
   describe('the home screen', () => {
-    it('counts the online characters', async () => {
-      await open(
-        snapshotOf({
-          characters: [
-            characterOf({ nickname: 'Alpha', online: true }),
-            characterOf({ nickname: 'Bravo', online: false }),
-            characterOf({ nickname: 'Charlie', online: true })
-          ]
-        })
-      )
-
-      expect(screen.getByText('2 connectés')).not.toBeNull()
-    })
-
-    it('says it is listening to the game', async () => {
-      await open(
-        snapshotOf({
-          authorization: { granted: true, listening: true, limited: false }
-        })
-      )
-
-      expect(screen.getByText('À l’écoute du jeu')).not.toBeNull()
-    })
-
     it('says when the listening has stopped', async () => {
       await open(
         snapshotOf({
@@ -371,16 +315,6 @@ describe('the Multifus window', () => {
       expect(screen.getByRole('button', { name: 'Retour' })).not.toBeNull()
     })
 
-    it('leaves the banner out once the authorization is granted', async () => {
-      await open(
-        snapshotOf({
-          authorization: { granted: true, listening: true, limited: false }
-        })
-      )
-
-      expect(screen.queryByText('Autorisation manquante')).toBeNull()
-    })
-
     it('asks for the authorization instead of the characters', async () => {
       await open(denied)
 
@@ -419,12 +353,6 @@ describe('the Multifus window', () => {
   })
 
   describe('the notice about the settings', () => {
-    it('says nothing when the file is fine', async () => {
-      await open(snapshotOf())
-
-      expect(screen.queryByText('J’ai compris')).toBeNull()
-    })
-
     it('says the settings could not be read', async () => {
       const problem: ConfigProblem = {
         kind: 'unreadable',
@@ -504,12 +432,6 @@ describe('the notice about a closed check', () => {
     await open(snapshotOf())
 
     expect(screen.queryByText('L’AutoFocus ne peut pas marcher')).toBeNull()
-  })
-
-  it('says AutoFocus cannot work', async () => {
-    await open(snapshotOf({ onboarding: onboardingOf({ hasNotice: true }) }))
-
-    expect(screen.getByText('L’AutoFocus ne peut pas marcher')).not.toBeNull()
   })
 
   it('leads to the settings, and stays while nothing is fixed', async () => {

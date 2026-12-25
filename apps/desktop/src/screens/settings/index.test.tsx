@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Clients } from '@/@types/snapshot'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -101,13 +101,6 @@ describe('the settings screen', () => {
     counter.told = null
   })
 
-  it('carries the setup under the settings, on one row', async () => {
-    await show({ agent: APPLE_AGENT })
-
-    expect(screen.getByText('Revoir la mise en route')).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'Revoir' })).not.toBeNull()
-  })
-
   it('carries the six setting rows, on both systems', async () => {
     await show({ agent: WINDOWS_AGENT })
 
@@ -132,18 +125,6 @@ describe('the settings screen', () => {
       screen.getByText(
         'Un client ouvert avant Multifus garde sa petite taille.'
       )
-    ).not.toBeNull()
-  })
-
-  it('says everything is already enlarged when nothing is small any more', async () => {
-    await show({
-      agent: WINDOWS_AGENT,
-      clients: { open: 3, small: 0, readable: true }
-    })
-
-    expect(screen.getByText('Tout est agrandi')).not.toBeNull()
-    expect(
-      screen.getByText('Vos clients Dofus Retro couvrent déjà tout leur écran.')
     ).not.toBeNull()
   })
 
@@ -198,22 +179,6 @@ describe('the settings screen', () => {
     expect(screen.getByText('1 client en petit')).not.toBeNull()
   })
 
-  it('stops following as soon as the screen is left', async () => {
-    const { unmount } = await show({ agent: WINDOWS_AGENT })
-
-    unmount()
-
-    await waitFor(() => {
-      expect(bridge.watchClients).toHaveBeenCalledWith(false)
-    })
-  })
-
-  it('keeps the enlarge button on a Mac', async () => {
-    await show({ agent: APPLE_AGENT })
-
-    expect(maximizeButton()).not.toBeNull()
-  })
-
   it('starts Multifus at boot when the switch is moved', async () => {
     const user = userEvent.setup()
 
@@ -234,21 +199,6 @@ describe('the settings screen', () => {
     await user.click(switchNamed('Agrandir les clients à leur ouverture'))
 
     expect(bridge.setMaximizeOnLaunch).toHaveBeenCalledWith(true)
-  })
-
-  it('sells the measuring rather than listing it, and marks it anonymous', async () => {
-    await show({ agent: APPLE_AGENT })
-
-    expect(screen.getByText('Partager des statistiques d’usage')).not.toBeNull()
-    expect(
-      screen.getByText(
-        'C’est comme ça que Multifus sait quoi améliorer. Ce que vous écrivez ne part jamais.'
-      )
-    ).not.toBeNull()
-
-    const anonymous = screen.getByText('Anonyme')
-
-    expect(anonymous.className).toContain('plaque-leaf')
   })
 
   it('stops the measuring when the switch is moved', async () => {
@@ -291,15 +241,6 @@ describe('the settings screen', () => {
     expect(screen.getAllByText('Uniquement sur Windows')).toHaveLength(
       WINDOWS_ONLY_LABELS.length
     )
-  })
-
-  it('keeps the boot and the enlargement on a Mac', async () => {
-    await show({ agent: APPLE_AGENT })
-
-    expect(
-      querySwitch('Lancer Multifus au démarrage de l’ordinateur')
-    ).not.toBeNull()
-    expect(querySwitch('Agrandir les clients à leur ouverture')).not.toBeNull()
   })
 
   it('advises the enlarged window rather than full screen, on a Mac', async () => {

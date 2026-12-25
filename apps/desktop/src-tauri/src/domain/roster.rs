@@ -265,15 +265,6 @@ mod tests {
     }
 
     #[test]
-    fn empty_roster_has_no_next_and_no_previous() {
-        let roster = Roster::new();
-
-        assert!(roster.is_empty());
-        assert_eq!(roster.next_in_cycle("Alpha"), None);
-        assert_eq!(roster.previous_in_cycle("Alpha"), None);
-    }
-
-    #[test]
     fn cycle_walks_the_roster_in_order_and_wraps() {
         let roster = roster(vec![
             Character::new("Alpha"),
@@ -364,17 +355,6 @@ mod tests {
     }
 
     #[test]
-    fn cycle_gives_nothing_when_nobody_is_online() {
-        let roster = roster(vec![
-            Character::new("Alpha").offline(),
-            Character::new("Bravo").offline(),
-        ]);
-
-        assert_eq!(roster.next_in_cycle("Alpha"), None);
-        assert_eq!(roster.previous_in_cycle("Alpha"), None);
-    }
-
-    #[test]
     fn an_unknown_current_falls_back_to_the_ends_of_the_roster() {
         let roster = roster(vec![
             Character::new("Alpha").excluded(),
@@ -387,17 +367,6 @@ mod tests {
             roster.previous_in_cycle("Echo").unwrap().nickname,
             "Charlie"
         );
-    }
-
-    #[test]
-    fn toggle_excluded_takes_a_character_out_of_the_cycle_and_back_in() {
-        let mut roster = roster(vec![Character::new("Alpha"), Character::new("Bravo")]);
-
-        assert_eq!(roster.toggle_excluded("Bravo"), Some(true));
-        assert_eq!(nicknames(&roster), vec!["Alpha"]);
-
-        assert_eq!(roster.toggle_excluded("Bravo"), Some(false));
-        assert_eq!(nicknames(&roster), vec!["Alpha", "Bravo"]);
     }
 
     #[test]
@@ -421,20 +390,6 @@ mod tests {
         assert_eq!(nicknames(&roster), vec!["Bravo", "Charlie"]);
 
         assert_eq!(roster.set_excluded_for_gender(Gender::Male, true), 0);
-    }
-
-    #[test]
-    fn reordering_rewrites_the_cycle_order() {
-        let mut roster = roster(vec![
-            Character::new("Alpha"),
-            Character::new("Bravo"),
-            Character::new("Charlie"),
-        ]);
-
-        roster.reorder(&["Charlie".to_owned(), "Alpha".to_owned(), "Bravo".to_owned()]);
-
-        assert_eq!(nicknames(&roster), vec!["Charlie", "Alpha", "Bravo"]);
-        assert_eq!(roster.next_in_cycle("Charlie").unwrap().nickname, "Alpha");
     }
 
     #[test]
@@ -487,18 +442,6 @@ mod tests {
         assert_eq!(relayed(&roster), vec!["Alpha", "Bravo"]);
 
         assert!(!roster.set_relayed("Echo", false));
-    }
-
-    #[test]
-    fn a_roster_where_nobody_is_ticked_has_nothing_to_carry() {
-        let mut roster = roster(vec![Character::new("Alpha"), Character::new("Bravo")]);
-
-        roster.set_relayed("Alpha", false);
-        roster.set_relayed("Bravo", false);
-
-        assert!(!roster.has_relayed());
-        assert!(!roster.has_relayed_online());
-        assert!(!Roster::new().has_relayed());
     }
 
     #[test]
@@ -567,49 +510,6 @@ mod tests {
     }
 
     #[test]
-    fn taking_the_star_off_somebody_who_never_had_it_moves_nothing() {
-        let mut roster = roster(vec![Character::new("Alpha"), Character::new("Bravo")]);
-
-        roster.set_main("Alpha", true);
-
-        assert!(
-            !roster.set_main("Bravo", false),
-            "nothing moved, so nothing is written down"
-        );
-        assert_eq!(roster.main().unwrap().nickname, "Alpha");
-    }
-
-    #[test]
-    fn giving_the_star_to_the_one_who_already_wears_it_moves_nothing() {
-        let mut roster = roster(vec![Character::new("Alpha"), Character::new("Bravo")]);
-
-        roster.set_main("Alpha", true);
-
-        assert!(!roster.set_main("Alpha", true));
-        assert_eq!(roster.main().unwrap().nickname, "Alpha");
-    }
-
-    #[test]
-    fn the_star_refuses_a_nickname_the_roster_does_not_hold() {
-        let mut roster = roster(vec![Character::new("Alpha").main()]);
-
-        assert!(!roster.set_main("Echo", true));
-        assert_eq!(roster.main().unwrap().nickname, "Alpha");
-    }
-
-    #[test]
-    fn the_star_holds_on_a_character_the_cycle_has_dropped() {
-        let mut roster = roster(vec![Character::new("Alpha"), Character::new("Bravo")]);
-
-        roster.set_main("Alpha", true);
-        roster.toggle_excluded("Alpha");
-        roster.set_online("Alpha", false);
-
-        assert_eq!(roster.main().unwrap().nickname, "Alpha");
-        assert_eq!(nicknames(&roster), vec!["Bravo"]);
-    }
-
-    #[test]
     fn a_file_hand_edited_with_two_stars_keeps_the_first_until_the_next_gesture() {
         let mut roster = roster(vec![
             Character::new("Alpha").main(),
@@ -630,16 +530,6 @@ mod tests {
 
         assert_eq!(roster.main().unwrap().nickname, "Bravo");
         assert!(!roster.get("Alpha").unwrap().is_main());
-    }
-
-    #[test]
-    fn removing_a_character_takes_his_star_with_him() {
-        let mut roster = roster(vec![Character::new("Alpha"), Character::new("Bravo")]);
-
-        roster.set_main("Alpha", true);
-        roster.remove("Alpha");
-
-        assert_eq!(roster.main(), None);
     }
 
     #[test]

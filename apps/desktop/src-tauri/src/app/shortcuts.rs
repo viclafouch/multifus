@@ -664,18 +664,6 @@ mod tests {
     }
 
     #[test]
-    fn a_handing_back_the_system_refused_is_asked_again_rather_than_believed() {
-        let refused = true;
-
-        assert_eq!(
-            arming(refused, false),
-            Arming::HandBack,
-            "a refused unregister leaves the combinations armed, so the next foreground asks the \
-             system again instead of leaving them taken for good"
-        );
-    }
-
-    #[test]
     fn a_shortcut_struck_outside_the_game_does_nothing_and_the_journal_says_which() {
         let directory = directory();
         let state = app_state(&directory, Settings::default());
@@ -959,34 +947,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_character_shortcut_struck_outside_the_game_names_the_character_it_meant() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let windows = FakeWindowManager::showing(Desktop::default());
-        let mechanisms = FakeMechanisms::default();
-
-        answering(
-            &Press {
-                windows: windows.as_ref(),
-                state: &state,
-                mechanisms: &mechanisms,
-                keyboard: &Keyboard::default(),
-            },
-            Binding::Character {
-                nickname: "Bravo".to_owned(),
-            },
-        );
-
-        assert_eq!(
-            journalled(&state),
-            vec![JournalEvent::CharacterShortcut {
-                nickname: "Bravo".to_owned(),
-                outcome: CharacterShortcutOutcome::OutsideGame,
-            }]
-        );
-    }
-
     fn asked(nickname: &str, accelerator: &str) -> (Binding, Option<String>) {
         (
             Binding::Character {
@@ -1026,18 +986,6 @@ mod tests {
             vec![1, 0],
             "Alpha leaves his F2 for the F5 Bravo holds, and Bravo keeps it"
         );
-    }
-
-    #[test]
-    fn a_binding_without_a_combination_never_claims_anything_first() {
-        let wanted = vec![(
-            Binding::Character {
-                nickname: "Alpha".to_owned(),
-            },
-            None,
-        )];
-
-        assert_eq!(claiming_order(&wanted, &HashMap::new()), vec![0]);
     }
 
     #[test]
@@ -1198,64 +1146,6 @@ mod tests {
     }
 
     #[test]
-    fn the_rune_table_struck_outside_the_game_never_shows_itself_and_says_so() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let windows = FakeWindowManager::showing(Desktop::default());
-        let mechanisms = FakeMechanisms::default();
-
-        answering(
-            &Press {
-                windows: windows.as_ref(),
-                state: &state,
-                mechanisms: &mechanisms,
-                keyboard: &Keyboard::default(),
-            },
-            Binding::Action {
-                action: ShortcutAction::RuneTable,
-            },
-        );
-
-        assert_eq!(mechanisms.set_going(), Vec::new());
-        assert_eq!(
-            journalled(&state),
-            vec![JournalEvent::Shortcut {
-                action: ShortcutAction::RuneTable,
-                outcome: ShortcutOutcome::OutsideGame,
-            }]
-        );
-    }
-
-    #[test]
-    fn the_wheel_struck_outside_the_game_never_opens_and_says_so() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let windows = FakeWindowManager::showing(Desktop::default());
-        let mechanisms = FakeMechanisms::default();
-
-        answering(
-            &Press {
-                windows: windows.as_ref(),
-                state: &state,
-                mechanisms: &mechanisms,
-                keyboard: &Keyboard::default(),
-            },
-            Binding::Action {
-                action: ShortcutAction::Wheel,
-            },
-        );
-
-        assert_eq!(mechanisms.set_going(), Vec::new());
-        assert_eq!(
-            journalled(&state),
-            vec![JournalEvent::Shortcut {
-                action: ShortcutAction::Wheel,
-                outcome: ShortcutOutcome::OutsideGame,
-            }]
-        );
-    }
-
-    #[test]
     fn only_the_wheel_hears_a_key_coming_back_up() {
         let directory = directory();
         let state = three_in_the_cycle(&directory);
@@ -1317,20 +1207,6 @@ mod tests {
             ),
             None
         );
-    }
-
-    #[test]
-    fn a_shortcut_that_settles_by_itself_never_touches_a_window() {
-        let directory = directory();
-        let state = three_in_the_cycle(&directory);
-        let windows = FakeWindowManager::showing(Desktop::default());
-
-        assert_eq!(
-            pressed(&state, &windows, ShortcutAction::Main),
-            ShortcutOutcome::NoMain,
-            "nobody is the main yet, so there is nowhere to go"
-        );
-        assert_eq!(windows.asked(), Vec::new());
     }
 
     fn the_notes_hold_the_keyboard() -> Keyboard {

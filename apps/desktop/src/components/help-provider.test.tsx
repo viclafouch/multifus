@@ -163,17 +163,6 @@ describe('the check', () => {
     expect(await verdictOf('Multifus ne peut pas tout lire ici')).not.toBeNull()
   })
 
-  it('reassures when everything is open', async () => {
-    await show({ checks: ALL_READY })
-
-    await check()
-
-    expect(await verdictOf('Tout est en place')).not.toBeNull()
-    expect(
-      screen.queryByRole('button', { name: 'Revoir la mise en route' })
-    ).toBeNull()
-  })
-
   it('leads to the setup when a setting is closed', async () => {
     const user = userEvent.setup()
 

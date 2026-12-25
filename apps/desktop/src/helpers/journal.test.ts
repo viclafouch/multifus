@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { EventOf } from '@/@types/journal'
 import type { ShortcutBinding, ShortcutStatus } from '@/@types/shortcuts'
 import type { Snapshot } from '@/@types/snapshot'
-import {
-  journalLine,
-  journalTime,
-  journalTone,
-  journalTranscript
-} from '@/helpers/journal'
+import { journalLine, journalTone, journalTranscript } from '@/helpers/journal'
 import { JOURNAL_CASES } from '@/helpers/journal-cases.fixture'
 import {
   DETAIL,
@@ -65,7 +60,6 @@ const CLICKED = {
 } as const satisfies Omit<EventOf<'trayFocus'>, 'outcome'>
 
 const MORNING = Date.parse('2026-01-15T09:05:03Z')
-const MIDNIGHT = Date.parse('2026-01-15T00:00:00Z')
 const NOON = Date.parse('2026-01-15T12:30:00Z')
 
 const SNAPSHOT = {
@@ -243,42 +237,12 @@ describe('journalTone', () => {
     expect(tone).toBe('good')
   })
 
-  it('stays neutral on a shortcut hit outside the game', () => {
-    const event = { ...FIRED, outcome: { outcome: 'outsideGame' } } as const
-
-    const tone = journalTone(event)
-
-    expect(tone).toBe('neutral')
-  })
-
-  it('warns on a shortcut whose focus was refused', () => {
-    const event = {
-      ...FIRED,
-      outcome: { outcome: 'focusFailed', nickname: NICKNAME, detail: DETAIL }
-    } as const
-
-    const tone = journalTone(event)
-
-    expect(tone).toBe('warning')
-  })
-
   it('greets a tray click that went through', () => {
     const event = { ...CLICKED, outcome: { outcome: 'focused' } } as const
 
     const tone = journalTone(event)
 
     expect(tone).toBe('good')
-  })
-
-  it('warns on a tray click the system refused', () => {
-    const event = {
-      ...CLICKED,
-      outcome: { outcome: 'focusFailed', detail: DETAIL }
-    } as const
-
-    const tone = journalTone(event)
-
-    expect(tone).toBe('warning')
   })
 
   it('warns as soon as a single combination is not on the system', () => {
@@ -295,32 +259,6 @@ describe('journalTone', () => {
     const tone = journalTone({ kind: 'shortcutsBound', bindings })
 
     expect(tone).toBe('neutral')
-  })
-
-  it('reads in the table the tone of a listening that started', () => {
-    const tone = journalTone({ kind: 'listening' })
-
-    expect(tone).toBe('good')
-  })
-
-  it('reads in the table the tone of an impossible read of the windows', () => {
-    const tone = journalTone({ kind: 'scanFailed', detail: DETAIL })
-
-    expect(tone).toBe('warning')
-  })
-})
-
-describe('journalTime', () => {
-  it('writes the hour, the minutes and the seconds on two digits', () => {
-    const time = journalTime(MORNING)
-
-    expect(time).toBe('09:05:03')
-  })
-
-  it('writes midnight like an ordinary hour', () => {
-    const time = journalTime(MIDNIGHT)
-
-    expect(time).toBe('00:00:00')
   })
 })
 

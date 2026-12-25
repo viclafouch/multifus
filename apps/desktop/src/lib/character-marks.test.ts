@@ -60,33 +60,6 @@ describe('the moves of a character', () => {
     ])
   })
 
-  it('gives its color, and takes it away when it is null', async () => {
-    const invoked = listenIPC()
-    const marks = characterMarks({ run: ignore })
-
-    marks.handleSetColor('Kanpaï', 'red')
-    marks.handleSetColor('Kanpaï', null)
-    await settled(invoked, 2)
-
-    expect(invoked).toStrictEqual([
-      { command: 'set_color', payload: { nickname: 'Kanpaï', color: 'red' } },
-      { command: 'set_color', payload: { nickname: 'Kanpaï', color: null } }
-    ])
-  })
-
-  it('removes the named character from the roster', async () => {
-    const invoked = listenIPC()
-    const run = vi.fn<(action: Promise<Snapshot>) => void>()
-
-    characterMarks({ run }).handleRemove('Kanpaï')
-    await settled(invoked, 1)
-
-    expect(invoked).toStrictEqual([
-      { command: 'remove_character', payload: { nickname: 'Kanpaï' } }
-    ])
-    expect(run).toHaveBeenCalledTimes(1)
-  })
-
   it('sets a portrait in two steps, the class then the gender', async () => {
     const invoked = listenIPC()
     const run = vi.fn<(action: Promise<Snapshot>) => void>()

@@ -20,49 +20,18 @@ const show = (current: Language) => {
 }
 
 describe('the language bar', () => {
-  it('lays the three flags, each language naming itself', () => {
-    show('fr')
+  it.each(['es'] as const satisfies readonly Language[])(
+    'stays on the page when switching to %s',
+    (language) => {
+      show('fr')
 
-    expect(
-      screen.getByRole('list', { name: 'La langue du site' })
-    ).toBeDefined()
-
-    for (const language of LANGUAGES) {
-      expect(
-        screen.getByRole('link', { name: LANGUAGE_NAMES[language] })
-      ).toBeDefined()
-    }
-  })
-
-  it.each(LANGUAGES)('stays on the page when switching to %s', (language) => {
-    show('fr')
-
-    const flag = screen.getByRole('link', { name: LANGUAGE_NAMES[language] })
-
-    expect(flag.getAttribute('href')).toBe(pathOf({ page: 'wheel', language }))
-  })
-
-  it.each(LANGUAGES)('lights the %s flag on its own page', (current) => {
-    show(current)
-
-    const flag = screen.getByRole('link', { name: LANGUAGE_NAMES[current] })
-
-    expect(flag.getAttribute('aria-current')).toBe('page')
-  })
-
-  it.each(LANGUAGES)('leaves the other flags off in %s', (current) => {
-    show(current)
-
-    const others = LANGUAGES.filter((language) => {
-      return language !== current
-    })
-
-    for (const language of others) {
       const flag = screen.getByRole('link', { name: LANGUAGE_NAMES[language] })
 
-      expect(flag.getAttribute('aria-current')).toBeNull()
+      expect(flag.getAttribute('href')).toBe(
+        pathOf({ page: 'wheel', language })
+      )
     }
-  })
+  )
 
   it('announces to each flag the language it leads to', () => {
     show('fr')

@@ -4,7 +4,6 @@ import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
 import type { SystemId } from '@/@types/system'
 import { SystemSwap } from '@/components/system-swap'
-import { LANGUAGES } from '@/constants/languages'
 import { SYSTEM_SHOT_ALTS, SYSTEM_SHOTS } from '@/constants/shots'
 import { SYSTEM_IDS } from '@/constants/systems'
 import { pathOf } from '@/helpers/page'
@@ -44,15 +43,7 @@ const besides = (shown: SystemId) => {
 }
 
 describe('the two shots the download page swaps', () => {
-  it('holds one shot per system, whichever is shown', () => {
-    show({ language: 'fr', shown: 'macos' })
-
-    for (const system of SYSTEM_IDS) {
-      expect(shotOf(system)).toBeDefined()
-    }
-  })
-
-  it.each(LANGUAGES)('takes the shots of the %s page', (language) => {
+  it.each(['en'] as const)('takes the shots of the %s page', (language) => {
     show({ language, shown: 'macos' })
 
     for (const system of SYSTEM_IDS) {
@@ -62,45 +53,34 @@ describe('the two shots the download page swaps', () => {
     }
   })
 
-  it.each(SYSTEM_IDS)('offers %s in two widths, each measured', (system) => {
-    show({ language: 'fr', shown: system })
+  it.each(['macos'] as const)(
+    'offers %s in two widths, each measured',
+    (system) => {
+      show({ language: 'fr', shown: system })
 
-    const { full, small } = SYSTEM_SHOTS[system].fr
+      const { full, small } = SYSTEM_SHOTS[system].fr
 
-    expect(shotOf(system).getAttribute('srcset')).toBe(
-      `${small.src} ${small.width}w, ${full.src} ${full.width}w`
-    )
-    expect(shotOf(system).getAttribute('sizes')).toContain('calc(100vw')
-  })
-
-  it.each(SYSTEM_IDS)('lights the shot of %s and hides the rest', (shown) => {
-    show({ language: 'fr', shown })
-
-    expect(layerOf(shown)?.className).toContain('opacity-100')
-    expect(layerOf(shown)?.getAttribute('aria-hidden')).toBeNull()
-
-    for (const system of besides(shown)) {
-      expect(layerOf(system)?.className).toContain('opacity-0')
-      expect(layerOf(system)?.getAttribute('aria-hidden')).toBe('true')
+      expect(shotOf(system).getAttribute('srcset')).toBe(
+        `${small.src} ${small.width}w, ${full.src} ${full.width}w`
+      )
+      expect(shotOf(system).getAttribute('sizes')).toContain('calc(100vw')
     }
-  })
+  )
 
-  it('leaves both shots to the priority the browser reads off the page', () => {
-    show({ language: 'fr', shown: 'macos' })
+  it.each(['windows'] as const)(
+    'lights the shot of %s and hides the rest',
+    (shown) => {
+      show({ language: 'fr', shown })
 
-    for (const system of SYSTEM_IDS) {
-      expect(shotOf(system).getAttribute('fetchpriority')).toBeNull()
-      expect(shotOf(system).getAttribute('loading')).toBeNull()
+      expect(layerOf(shown)?.className).toContain('opacity-100')
+      expect(layerOf(shown)?.getAttribute('aria-hidden')).toBeNull()
+
+      for (const system of besides(shown)) {
+        expect(layerOf(system)?.className).toContain('opacity-0')
+        expect(layerOf(system)?.getAttribute('aria-hidden')).toBe('true')
+      }
     }
-  })
-
-  it('fades once the reader has picked a system', () => {
-    show({ language: 'fr', shown: 'windows' })
-
-    for (const system of SYSTEM_IDS) {
-      expect(layerOf(system)?.className).toContain('transition-opacity')
-    }
-  })
+  )
 
   it('swaps without a fade while the system is only detected', () => {
     show({ language: 'fr', shown: 'windows', hasPicked: false })

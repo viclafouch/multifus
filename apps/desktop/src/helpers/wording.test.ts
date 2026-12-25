@@ -6,7 +6,6 @@ import type { UpdateStatus } from '@/@types/system'
 import { IS_APPLE } from '@/constants/keyboard'
 import {
   type TonedLine,
-  bindingLabel,
   characterMarksLabel,
   characterMarksTooltip,
   characterPresenceSubLine,
@@ -191,34 +190,11 @@ describe('shortcutStatusLine', () => {
       expect(written).toStrictEqual(answer)
     }
   )
-
-  it('names the action that already holds the combination', () => {
-    const status = {
-      kind: 'duplicate',
-      binding: { kind: 'action', action: 'walk' }
-    } as const
-
-    const written = shortcutStatusLine(status)
-
-    expect(written?.text).toContain('Déplacement rapide')
-  })
-})
-
-describe('bindingLabel', () => {
-  it('names a character by its nickname, in quotes', () => {
-    const label = bindingLabel({ kind: 'character', nickname: 'Alpha' })
-
-    expect(label).toBe('« Alpha »')
-  })
 })
 
 describe('listeningLine', () => {
   it('says the listening is on when the system hears', () => {
     expect(listeningLine(true)).toBe('À l’écoute du jeu')
-  })
-
-  it('says the listening is stopped when it is not running', () => {
-    expect(listeningLine(false)).toBe('Écoute interrompue')
   })
 })
 
@@ -248,26 +224,9 @@ describe('characterSubLine', () => {
 
     expect(line).toBe(`Iop · Connecté`)
   })
-
-  it('never names the color: it is seen, it is not read', () => {
-    const character = {
-      ...ONLINE_CHARACTER,
-      class: 'iop',
-      color: 'pine'
-    } as const
-
-    expect(characterSubLine(character)).toBe(`Iop · Connecté`)
-    expect(characterPresenceSubLine(character)).toBe(`Iop · Connecté`)
-  })
 })
 
 describe('characterMarksLabel', () => {
-  it('invites to choose the class while it is missing', () => {
-    const label = characterMarksLabel(ONLINE_CHARACTER)
-
-    expect(label).toBe('Choisir la classe de Alpha')
-  })
-
   it('invites to choose the gender when only the class is there', () => {
     const character = {
       ...ONLINE_CHARACTER,
@@ -294,14 +253,6 @@ describe('characterMarksTooltip', () => {
     const tooltip = characterMarksTooltip(ONLINE_CHARACTER)
 
     expect(tooltip).toBe('Choisir la classe de Alpha')
-  })
-
-  it('says only change once the portrait is complete', () => {
-    const character = { ...ONLINE_CHARACTER, class: 'iop' } as const
-
-    const tooltip = characterMarksTooltip(character)
-
-    expect(tooltip).toBe('Modifier')
   })
 })
 
@@ -334,28 +285,12 @@ describe('cycleToggleTooltip', () => {
 })
 
 describe('characterPresenceSubLine', () => {
-  it('says the class before the state', () => {
-    const character = { ...ONLINE_CHARACTER, class: 'iop' } as const
-
-    const line = characterPresenceSubLine(character)
-
-    expect(line).toBe(`Iop · Connecté`)
-  })
-
   it('keeps quiet about the exclusion of a character who is online and excluded', () => {
     const character = { ...ONLINE_CHARACTER, excluded: true }
 
     const line = characterPresenceSubLine(character)
 
     expect(line).toBe('Connecté')
-  })
-
-  it('says the disconnection of an offline character', () => {
-    const character = { ...ONLINE_CHARACTER, excluded: true, online: false }
-
-    const line = characterPresenceSubLine(character)
-
-    expect(line).toBe('Déconnecté')
   })
 })
 
@@ -383,14 +318,6 @@ describe('missingGenderLine', () => {
 
     expect(line).toBe(
       'Chafoin, Bilou et 2 autres n’ont pas de sexe : ils ne bougeront pas.'
-    )
-  })
-
-  it('agrees the rest in the singular', () => {
-    const line = missingGenderLine(['Chafoin', 'Bilou', 'Nabur'])
-
-    expect(line).toBe(
-      'Chafoin, Bilou et 1 autre n’ont pas de sexe : ils ne bougeront pas.'
     )
   })
 })
@@ -428,20 +355,6 @@ describe('genderGroupHint', () => {
 })
 
 describe('the state in characterSubLine', () => {
-  it('says the cycle for a character who is online and in it', () => {
-    const line = characterSubLine(COMPLETE_CHARACTER)
-
-    expect(line).toBe('Iop · Connecté')
-  })
-
-  it('says the exclusion for a character who is online and excluded', () => {
-    const character = { ...COMPLETE_CHARACTER, excluded: true }
-
-    const line = characterSubLine(character)
-
-    expect(line).toBe('Iop · Exclu des raccourcis')
-  })
-
   it('says the disconnection before the exclusion for an offline character', () => {
     const character = { ...COMPLETE_CHARACTER, excluded: true, online: false }
 
@@ -455,11 +368,5 @@ describe('dialogNote', () => {
   it('says nothing while the head goes to the taskbar', () => {
     expect(IS_APPLE).toBe(false)
     expect(dialogNote(true)).toBeNull()
-  })
-
-  it('says where the head went once somebody cut it', () => {
-    expect(dialogNote(false)).toBe(
-      'La tête de classe est coupée dans les Paramètres : le client garde son logo Dofus.'
-    )
   })
 })

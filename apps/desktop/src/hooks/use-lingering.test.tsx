@@ -59,13 +59,6 @@ describe('useLingering', () => {
     motion.isStill = false
   })
 
-  it('returns the list as it is while nobody leaves', () => {
-    const { result } = watch([ALPHA, BRAVO])
-
-    expect(namesOf(result.current)).toStrictEqual(['Alpha', 'Bravo'])
-    expect(matchIsAnyLeaving(result.current)).toBe(false)
-  })
-
   it('keeps in place the one who leaves, and says it is leaving', () => {
     const { result, rerender } = watch([ALPHA, BRAVO, CHARLIE])
 

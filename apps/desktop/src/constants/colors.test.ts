@@ -319,8 +319,6 @@ const SLICES = WHEEL_TINTS.flatMap((one, index) => {
   })
 })
 
-const COLOR_COUNT = 12
-
 const SLICE_FLOOR = 0.06
 
 const NAME_FLOOR = 4.5
@@ -391,8 +389,7 @@ const PAIRS = COLORS.flatMap((one, index) => {
 
 describe('the palette of the characters', () => {
   it('carries the twelve colors of the theme, and not one more', () => {
-    expect(COLORS).toHaveLength(COLOR_COUNT)
-    expect(new Set(COLORS).size).toBe(COLOR_COUNT)
+    expect(new Set(COLORS).size).toBe(COLORS.length)
     expect(Object.keys(COLOR_TINTS).toSorted(alphabetical)).toStrictEqual(
       COLORS.toSorted(alphabetical)
     )

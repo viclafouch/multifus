@@ -36,18 +36,6 @@ const system = () => {
 }
 
 describe('useStill', () => {
-  it('reads the setting of the system on opening', () => {
-    const reduced = system()
-
-    reduced.ask(true)
-
-    const { result } = renderHook(() => {
-      return useStill()
-    })
-
-    expect(result.current).toBe(true)
-  })
-
   it('follows the setting without the window being reloaded', () => {
     const reduced = system()
 

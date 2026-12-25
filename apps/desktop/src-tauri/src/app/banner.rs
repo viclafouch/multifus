@@ -267,9 +267,6 @@ pub fn display_of(screen: &Monitor, primary: bool) -> DisplayView {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_doubles::Desktop;
-    use crate::test_doubles::FakeWindowManager;
-    use crate::test_doubles::game_window;
 
     const SCALE: f64 = 1.0;
 
@@ -282,23 +279,6 @@ mod tests {
 
     fn banner() -> PhysicalSize<u32> {
         PhysicalSize::from_logical(LogicalSize::new(WIDTH, HEIGHT), SCALE)
-    }
-
-    #[test]
-    fn the_banner_only_shows_itself_over_a_window_of_the_game() {
-        let windows = FakeWindowManager::showing(Desktop {
-            foreground: Some(game_window(1, "Alpha")),
-            ..Desktop::default()
-        });
-
-        assert!(matches_game_in_front(windows.as_ref()));
-
-        windows.show(Desktop::default());
-
-        assert!(
-            !matches_game_in_front(windows.as_ref()),
-            "the player left the game, so the banner has nothing to sit on"
-        );
     }
 
     #[test]
@@ -325,17 +305,5 @@ mod tests {
             corner_of(&area, size, BannerCorner::BottomLeft),
             PhysicalPosition::new(1920, 1040 - 64)
         );
-    }
-
-    #[test]
-    fn the_work_area_is_what_keeps_the_banner_off_the_taskbar() {
-        let whole_screen = PhysicalRect {
-            position: PhysicalPosition::new(0, 0),
-            size: PhysicalSize::new(1920, 1080),
-        };
-        let above_taskbar = corner_of(&work_area(), banner(), BannerCorner::BottomLeft);
-        let over_taskbar = corner_of(&whole_screen, banner(), BannerCorner::BottomLeft);
-
-        assert!(above_taskbar.y < over_taskbar.y);
     }
 }

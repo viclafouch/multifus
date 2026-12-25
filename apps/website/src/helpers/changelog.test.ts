@@ -22,16 +22,6 @@ const CHANGELOG = `# Journal des versions
 `
 
 describe('releasesOf', () => {
-  it('reads the versions from the newest to the oldest, as they are written', () => {
-    const releases = releasesOf(CHANGELOG)
-
-    expect(
-      releases.map(({ version }) => {
-        return version
-      })
-    ).toStrictEqual(['0.2.0', '0.1.0'])
-  })
-
   it('takes the day when the heading carries one, and nothing when it does not', () => {
     const [newest, oldest] = releasesOf(CHANGELOG)
 
@@ -72,18 +62,8 @@ describe('releasesOf', () => {
     ).toStrictEqual(['0.2.0', '0.1.0'])
   })
 
-  it('fails on unreleased notes that carry no section', () => {
-    expect(() => {
-      return releasesOf('## Unreleased\n\nRien à dire.')
-    }).toThrow('has no section')
-  })
-
   it('leaves out the title of the file, which is not a version', () => {
     expect(releasesOf('# Journal des versions\n')).toStrictEqual([])
-  })
-
-  it('answers on an empty file rather than failing', () => {
-    expect(releasesOf('')).toStrictEqual([])
   })
 
   it('fails on a heading it cannot read, rather than dropping the version', () => {

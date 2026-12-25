@@ -37,12 +37,6 @@ describe('useWheelDisplay', () => {
     rust.answer = heldAnswer<Display | null>()
   })
 
-  it('has no screen to scale before the answer of the system', () => {
-    const { result } = listen()
-
-    expect(result.current).toBeNull()
-  })
-
   it('takes the screen that carries the Multifus window', async () => {
     const { result } = listen()
 

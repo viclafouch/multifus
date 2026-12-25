@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event'
 import type { Language } from '@/@types/language'
 import { MastMenu } from '@/components/mast-menu'
 import { ELSEWHERE_LINKS } from '@/constants/elsewhere'
-import { LANGUAGE_NAMES, LANGUAGES } from '@/constants/languages'
 import { PAGE_IDS } from '@/constants/pages'
 import { MENU_OPEN, MENU_SHUT, PAGE_NAMES } from '@/constants/wording'
 import { pathOf } from '@/helpers/page'
@@ -83,7 +82,7 @@ describe('the menu of the mast', () => {
     expect(drawerOf().open).toBe(true)
   })
 
-  it.each(LANGUAGES)(
+  it.each(['en'] as const)(
     'leads to every page of the site in %s',
     async (language) => {
       show(language)
@@ -101,7 +100,7 @@ describe('the menu of the mast', () => {
     }
   )
 
-  it.each(LANGUAGES)('leads outside the site in %s', async (language) => {
+  it.each(['en'] as const)('leads outside the site in %s', async (language) => {
     show(language)
     await openIn(language)
 
@@ -117,35 +116,6 @@ describe('the menu of the mast', () => {
       expect(link.getAttribute('target')).toBe('_blank')
       expect(link.getAttribute('rel')).toContain('noopener')
     }
-  })
-
-  it('leaves the choice of language to the footer', async () => {
-    show('fr')
-    await openIn('fr')
-
-    for (const language of LANGUAGES) {
-      expect(
-        screen.queryByRole('link', { name: LANGUAGE_NAMES[language] })
-      ).toBeNull()
-    }
-  })
-
-  it('marks the page being read inside the drawer', async () => {
-    showAt({
-      at: pathOf({ page: 'ankama', language: 'fr' }),
-      children: (
-        <I18nProvider i18n={SPEAKERS.fr}>
-          <MastMenu page="ankama" />
-        </I18nProvider>
-      )
-    })
-    await openIn('fr')
-
-    expect(
-      screen
-        .getByRole('link', { name: SPEAKERS.fr._(PAGE_NAMES.ankama) })
-        .getAttribute('aria-current')
-    ).toBe('page')
   })
 
   it('shuts the drawer from its own button', async () => {

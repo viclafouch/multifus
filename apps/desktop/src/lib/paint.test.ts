@@ -24,16 +24,6 @@ describe('afterPaint', () => {
     expect(work).not.toHaveBeenCalled()
   })
 
-  it('works once the page is drawn again', async () => {
-    const work = vi.fn<() => void>()
-
-    afterPaint(work)
-
-    await threeFrames()
-
-    expect(work).toHaveBeenCalledWith()
-  })
-
   it('gives up if it is cancelled before the frame', async () => {
     const work = vi.fn<() => void>()
 

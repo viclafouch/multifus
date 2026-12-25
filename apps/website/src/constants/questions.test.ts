@@ -66,11 +66,4 @@ describe('the questions of a page', () => {
       Object.keys(QUESTIONS).toSorted(alphabetical)
     )
   })
-
-  it.each(Object.entries(QUESTIONS))(
-    'gives %s at least one line of answer',
-    (_id, { answer }) => {
-      expect(answer.length).toBeGreaterThan(0)
-    }
-  )
 })

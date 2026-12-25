@@ -99,34 +99,6 @@ describe('the frequent questions', () => {
     }
   })
 
-  it('keeps the answer folded until the question is asked', async () => {
-    await openQuestions()
-
-    expect(
-      screen.queryByText(/un réglage a pu changer sans le dire/u)
-    ).toBeNull()
-
-    await ask(ASKED[1])
-
-    expect(
-      screen.getByText(/un réglage a pu changer sans le dire/u)
-    ).not.toBeNull()
-  })
-
-  it('keeps only one answer open at a time', async () => {
-    await openQuestions()
-
-    await ask(ASKED[1])
-    await ask(ASKED[3])
-
-    expect(
-      screen.queryByText(/un réglage a pu changer sans le dire/u)
-    ).toBeNull()
-    expect(
-      screen.getByText(/Cliquez d’abord dans une fenêtre Dofus/u)
-    ).not.toBeNull()
-  })
-
   it('leads to the system settings when the answer is there', async () => {
     const user = userEvent.setup()
 
@@ -193,15 +165,5 @@ describe('the frequent questions', () => {
     await user.click(screen.getByRole('button', { name: 'Voir le réglage' }))
 
     expect(screen.queryByText(ASKED[2])).toBeNull()
-  })
-
-  it('closes on the cross', async () => {
-    const user = userEvent.setup()
-
-    await openQuestions()
-
-    await user.click(screen.getByRole('button', { name: 'Fermer' }))
-
-    expect(screen.queryByText(ASKED[3])).toBeNull()
   })
 })

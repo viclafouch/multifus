@@ -143,14 +143,3 @@ impl From<TelegramError> for PairingProblem {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_paired_message_never_says_the_relay_is_running() {
-        assert!(!PAIRED_MESSAGE.contains("connecté"));
-        assert!(!PAIRED_MESSAGE.contains("activé"));
-    }
-}

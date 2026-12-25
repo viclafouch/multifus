@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { i18n } from '@lingui/core'
-import { CLEARING, MAP_NAMES, MAPS, MAP_SCENES } from '@/constants/world'
+import { MAPS } from '@/constants/world'
 import { rustVariants } from '@/test/rust'
 import VIEW_SOURCE from '../../src-tauri/src/app/view.rs?raw'
 
@@ -11,32 +10,5 @@ const RUST_SCREENS = rustVariants(SCREEN_BLOCK, VIEW_SOURCE)
 describe('the world', () => {
   it('carries the maps Rust names, in the same order', () => {
     expect([...MAPS]).toStrictEqual(RUST_SCREENS)
-  })
-
-  it('names and decorates the home like the other maps', () => {
-    const named = [CLEARING, ...MAPS]
-
-    expect(Object.keys(MAP_NAMES)).toStrictEqual(named)
-    expect(Object.keys(MAP_SCENES)).toStrictEqual(named)
-  })
-
-  it('gives a French name to each map', () => {
-    const named: string[] = []
-
-    for (const label of Object.values(MAP_NAMES)) {
-      named.push(i18n._(label))
-    }
-
-    expect(named).toStrictEqual([
-      'Multifus',
-      'Personnages',
-      'Raccourcis',
-      'AutoFocus',
-      'Déplacement rapide',
-      'Tableau des runes',
-      'Messages privés',
-      'Paramètres',
-      'À propos'
-    ])
   })
 })

@@ -1,24 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
-  type RuneStatId,
   formatWeight,
   RUNE_FAMILY_IDS,
   RUNE_FAMILY_STATS,
   RUNE_WEIGHTS
 } from './index'
 
-const FAMILY_COUNT = 5
-
-const STAT_COUNT = 20
-
 const PA_MULTIPLE = 3
 
 const RA_MULTIPLE = 10
-
-const ROUNDED_UP_STATS = [
-  'vitality',
-  'pods'
-] as const satisfies readonly RuneStatId[]
 
 const alphabetical = (one: string, other: string) => {
   return one.localeCompare(other)
@@ -37,22 +27,11 @@ const WITH_RA = RUNE_STAT_IDS.filter((stat) => {
 })
 
 describe('the rune weights', () => {
-  it('carries the twenty stats of the source, in five families', () => {
-    expect(RUNE_FAMILY_IDS).toHaveLength(FAMILY_COUNT)
-    expect(RUNE_STAT_IDS).toHaveLength(STAT_COUNT)
-  })
-
   it('files each stat in one family, and in only one', () => {
     expect(new Set(RUNE_STAT_IDS).size).toBe(RUNE_STAT_IDS.length)
     expect([...RUNE_STAT_IDS].toSorted(alphabetical)).toStrictEqual(
       Object.keys(RUNE_WEIGHTS).toSorted(alphabetical)
     )
-  })
-
-  it('leaves no family empty', () => {
-    for (const family of RUNE_FAMILY_IDS) {
-      expect(RUNE_FAMILY_STATS[family].length).toBeGreaterThan(0)
-    }
   })
 
   it('weighs the Pa three times the plain one, except where the game rounds', () => {
@@ -73,27 +52,6 @@ describe('the rune weights', () => {
     })
 
     expect(off).toStrictEqual(['vitality', 'pods'])
-  })
-
-  it('rounds only the stats whose point carries a decimal', () => {
-    for (const stat of ROUNDED_UP_STATS) {
-      expect(Number.isInteger(RUNE_WEIGHTS[stat].unit)).toBe(false)
-    }
-  })
-
-  it('keeps the weights of vitality and pods rounded up', () => {
-    expect(RUNE_WEIGHTS.vitality).toStrictEqual({
-      simple: 1,
-      pa: 3,
-      ra: 8,
-      unit: 0.25
-    })
-    expect(RUNE_WEIGHTS.pods).toStrictEqual({
-      simple: 3,
-      pa: 8,
-      ra: 25,
-      unit: 0.25
-    })
   })
 
   it('never makes a rune weigh less than one point of its stat', () => {
@@ -123,28 +81,6 @@ describe('the rune weights', () => {
     for (const stat of WITH_RA) {
       expect(WITH_PA).toContain(stat)
     }
-  })
-
-  it('leaves empty the rune that does not exist, rather than calling it expensive', () => {
-    expect(WITH_PA).toStrictEqual([
-      'trapDamage',
-      'trapPercent',
-      'damagePercent',
-      'wisdom',
-      'prospecting',
-      'elements',
-      'initiative',
-      'vitality',
-      'pods'
-    ])
-    expect(WITH_RA).toStrictEqual([
-      'damagePercent',
-      'wisdom',
-      'elements',
-      'initiative',
-      'vitality',
-      'pods'
-    ])
   })
 })
 

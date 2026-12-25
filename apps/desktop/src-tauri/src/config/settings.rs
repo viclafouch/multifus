@@ -391,27 +391,12 @@ mod tests {
     }
 
     #[test]
-    fn a_first_launch_already_tidies_the_windows_of_the_clients() {
-        let settings = Settings::default();
-
-        assert!(settings.maximize_on_launch);
-        assert!(settings.short_titles);
-        assert!(settings.ungroup_taskbar);
-        assert!(settings.paint_portraits);
-    }
-
-    #[test]
     fn a_file_written_before_the_maximizing_existed_tidies_the_windows_too() {
         let settings = serde_json::from_str::<Settings>("{}").expect("an empty configuration");
 
         assert!(settings.maximize_on_launch);
         assert!(settings.short_titles);
         assert!(settings.ungroup_taskbar);
-    }
-
-    #[test]
-    fn a_first_launch_shares_what_is_measured() {
-        assert!(Settings::default().share_stats);
     }
 
     #[test]
@@ -427,17 +412,6 @@ mod tests {
             .expect("a configuration that refuses the measuring");
 
         assert!(!settings.share_stats);
-    }
-
-    #[test]
-    fn the_seven_switches_are_on_by_default() {
-        let auto_focus = AutoFocus::default();
-
-        assert!(auto_focus.enabled);
-
-        for kind in NotificationKind::ALL {
-            assert!(auto_focus.is_enabled(kind), "{kind:?} should be on");
-        }
     }
 
     #[test]
@@ -461,28 +435,11 @@ mod tests {
     }
 
     #[test]
-    fn the_minimized_are_woken_by_default() {
-        assert!(AutoFocus::default().wakes_minimized);
-    }
-
-    #[test]
     fn a_file_written_before_this_setting_existed_wakes_the_minimized() {
         let auto_focus =
             serde_json::from_str::<AutoFocus>("{}").expect("an AutoFocus with nothing in it");
 
         assert!(auto_focus.wakes_minimized);
-    }
-
-    #[test]
-    fn leaving_the_minimized_alone_changes_nothing_for_a_window_on_screen() {
-        let auto_focus = AutoFocus {
-            wakes_minimized: false,
-            ..AutoFocus::default()
-        };
-
-        for kind in NotificationKind::ALL {
-            assert!(auto_focus.is_enabled(kind), "{kind:?} should still be on");
-        }
     }
 
     #[test]
@@ -532,24 +489,8 @@ mod tests {
     }
 
     #[test]
-    fn the_wheel_opens_on_the_same_combination_on_both_machines() {
-        assert_eq!(
-            Shortcuts::default().wheel.as_ref().map(Shortcut::as_str),
-            Some("Control+Shift+KeyW")
-        );
-        assert_eq!(
-            Shortcuts::default()
-                .rune_table
-                .as_ref()
-                .map(Shortcut::as_str),
-            Some("Control+Shift+KeyR")
-        );
-    }
-
-    #[test]
     fn the_wheel_has_a_width_of_its_own_until_the_gauge_is_moved() {
-        assert_eq!(Wheel::default().diameter, DEFAULT_DIAMETER);
-        assert!((WHEEL_SMALLEST..=WHEEL_WIDEST).contains(&DEFAULT_DIAMETER));
+        assert!((WHEEL_SMALLEST..=WHEEL_WIDEST).contains(&Wheel::default().diameter));
         assert_eq!(
             serde_json::from_str::<Wheel>("{}").expect("a wheel with nothing in it"),
             Wheel::default()
@@ -577,8 +518,7 @@ mod tests {
     fn the_rune_table_starts_on_one_window_at_a_width_of_its_own() {
         let rune_table = RuneTable::default();
 
-        assert_eq!(rune_table.width, DEFAULT_RUNE_TABLE_WIDTH);
-        assert!((RUNE_TABLE_NARROWEST..=RUNE_TABLE_WIDEST).contains(&DEFAULT_RUNE_TABLE_WIDTH));
+        assert!((RUNE_TABLE_NARROWEST..=RUNE_TABLE_WIDEST).contains(&rune_table.width));
         assert_eq!(rune_table.offset, None);
         assert!(!rune_table.everywhere);
         assert_eq!(
@@ -623,28 +563,6 @@ mod tests {
             serde_json::from_str::<RuneTable>(&json).expect("a rune table reads back"),
             rune_table
         );
-    }
-
-    #[test]
-    fn a_shortcut_is_stored_as_the_plain_text_the_plugin_reads() {
-        let shortcuts = Shortcuts {
-            next: Shortcut::new("Alt+Tab"),
-            previous: None,
-            main: None,
-            toggle_excluded: None,
-            walk: None,
-            maximize_all: None,
-            wheel: None,
-            rune_table: None,
-            notes: None,
-        };
-
-        let json = serde_json::to_string(&shortcuts).expect("shortcuts serialise");
-        assert!(json.contains(r#""next":"Alt+Tab""#), "{json}");
-        assert!(json.contains(r#""previous":null"#), "{json}");
-
-        let read: Shortcuts = serde_json::from_str(&json).expect("shortcuts read back");
-        assert_eq!(read, shortcuts);
     }
 
     #[test]

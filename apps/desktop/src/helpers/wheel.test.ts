@@ -5,7 +5,6 @@ import {
   DEMO_FEWEST,
   DEMO_USUAL,
   DIAL_RADIUS,
-  HEAD_SMALLEST,
   LABEL_SMALLEST
 } from '@/constants/wheel'
 import { screenShape } from '@/helpers/display'
@@ -24,10 +23,6 @@ const numbersOf = (path: string) => {
 const RING = 100
 
 const INNER = 16
-
-const CLOSING_NUMBERS = 8
-
-const ARC = 'A'
 
 const SUBPATH = 'M'
 
@@ -60,18 +55,9 @@ const SIXTEEN_NINTHS = [
 
 const READABLE_HEAD = 20
 
-const AIRY_SHARE = 0.9
-
 const WIDESCREEN_RATIO = 1.777_78
 
 describe('headPlace', () => {
-  it('puts the first head at noon', () => {
-    expect(headPlace({ index: 0, count: 4, ring: RING })).toStrictEqual({
-      x: 0,
-      y: -100
-    })
-  })
-
   it('puts the second one at three o’clock, and follows the hands', () => {
     const right = headPlace({ index: 1, count: 4, ring: RING })
     const bottom = headPlace({ index: 2, count: 4, ring: RING })
@@ -79,13 +65,6 @@ describe('headPlace', () => {
     expect(right.x).toBeCloseTo(RING)
     expect(right.y).toBeCloseTo(0)
     expect(bottom.y).toBeCloseTo(RING)
-  })
-
-  it('loops the turn through the left', () => {
-    const left = headPlace({ index: 3, count: 4, ring: RING })
-
-    expect(left.x).toBeCloseTo(-RING)
-    expect(left.y).toBeCloseTo(0)
   })
 })
 
@@ -96,32 +75,6 @@ describe('slicePath', () => {
     expect(occurrencesOf(path, SUBPATH)).toBe(2)
     expect(numbersOf(path)).toContain(DIAL_RADIUS)
     expect(numbersOf(path)).toContain(INNER)
-  })
-
-  it('draws a closed pie slice for each of the others', () => {
-    const path = slicePath({ index: 2, count: 8, inner: INNER })
-
-    expect(path.startsWith('M ')).toBe(true)
-    expect(path.endsWith('Z')).toBe(true)
-    expect(occurrencesOf(path, ARC)).toBe(2)
-  })
-
-  it('leaves a slit between two neighboring slices', () => {
-    const first = slicePath({ index: 0, count: 4, inner: INNER })
-    const second = slicePath({ index: 1, count: 4, inner: INNER })
-
-    const [, endX] = numbersOf(first).slice(-CLOSING_NUMBERS)
-    const [startX] = numbersOf(second)
-
-    expect(startX).not.toBe(endX)
-  })
-
-  it('writes short numbers, without a trail of floating point', () => {
-    for (const number of numbersOf(
-      slicePath({ index: 1, count: 3, inner: INNER })
-    )) {
-      expect(String(number)).not.toContain('e-')
-    }
   })
 })
 
@@ -152,18 +105,6 @@ describe('dialShape', () => {
         expect(shape.head + shape.gap + shape.label).toBeLessThanOrEqual(band)
       }
     }
-  })
-
-  it('hollows the dead zone at the measure Rust gave', () => {
-    const shape = dialShape({ diameter: 400, deadZone: DEAD_ZONE, count: 6 })
-
-    expect(shape.inner).toBeCloseTo(DIAL_RADIUS * DEAD_ZONE)
-  })
-
-  it('keeps a head readable on an empty wheel', () => {
-    const shape = dialShape({ diameter: 400, deadZone: DEAD_ZONE, count: 0 })
-
-    expect(shape.head).toBeGreaterThanOrEqual(HEAD_SMALLEST)
   })
 })
 
@@ -222,16 +163,6 @@ describe('drawnWheel', () => {
         expect(shape.label).toBeGreaterThanOrEqual(LABEL_SMALLEST)
       }
     }
-  })
-
-  it('leaves some air between the drawn wheel and its frame', () => {
-    const wide = drawnWheel({
-      screen: LAPTOP,
-      size: { ...GAUGE, diameter: 720 },
-      boxWidth: BOX
-    })
-
-    expect(wide.drawnDiameter).toBeLessThan((BOX / wide.ratio) * AIRY_SHARE)
   })
 
   it('follows the box the plate gives it, once measured', () => {

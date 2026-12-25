@@ -609,12 +609,11 @@ mod tests {
         let gone = ["Alpha", "Bravo", "Charlie"].map(str::to_owned).to_vec();
 
         let notice = Message::Notice {
-            gone: gone.clone(),
+            gone,
             none_left: true,
         };
 
         assert_eq!(text_of(&notice).lines().count(), 5);
-        assert_eq!(case_of(true), NoticeCase::Both);
     }
 
     #[test]

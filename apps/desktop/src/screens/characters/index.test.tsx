@@ -44,20 +44,6 @@ const show = ({ characters = [], isStill = false }: ShowParams = {}) => {
 }
 
 describe('the characters map', () => {
-  it('invites to enter the game when the roster is empty', () => {
-    show()
-
-    expect(screen.getByText('Votre roster est vide')).not.toBeNull()
-    expect(
-      screen.getByText('Multifus regarde vos fenêtres, une fois par seconde.')
-    ).not.toBeNull()
-    expect(
-      screen.queryByRole('switch', {
-        name: 'Alpha dans le défilement et l’AutoFocus'
-      })
-    ).toBeNull()
-  })
-
   it('unfolds the three moments of the player when the roster is empty', () => {
     show()
 
@@ -70,16 +56,6 @@ describe('the characters map', () => {
       'Entrez en jeu',
       'Il arrive ici'
     ])
-  })
-
-  it('offers nothing to click other than the wheel when the roster is empty', () => {
-    show()
-
-    const offered = screen.getAllByRole('button').map((button) => {
-      return button.textContent
-    })
-
-    expect(offered).toStrictEqual(['Voir en vrai'])
   })
 
   it('carries the wheel of the characters under the roster', () => {

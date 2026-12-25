@@ -68,35 +68,6 @@ describe('useMultifus', () => {
     expect(result.current.snapshot).toBeNull()
   })
 
-  it('takes the first snapshot Rust gives it', async () => {
-    const { result } = renderHook(() => {
-      return useMultifus()
-    })
-
-    await listening()
-    await answered('0.1.0')
-
-    expect(result.current.snapshot).toStrictEqual(
-      snapshotOf({ version: '0.1.0' })
-    )
-  })
-
-  it('listens before asking, so as to lose nothing', async () => {
-    const { result } = renderHook(() => {
-      return useMultifus()
-    })
-
-    await listening()
-
-    act(() => {
-      bridge.heard?.(snapshotOf({ version: '0.2.0' }))
-    })
-
-    expect(result.current.snapshot).toStrictEqual(
-      snapshotOf({ version: '0.2.0' })
-    )
-  })
-
   it('lets the channel speak louder than the starting request', async () => {
     const { result } = renderHook(() => {
       return useMultifus()

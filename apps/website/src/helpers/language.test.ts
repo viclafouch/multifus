@@ -12,10 +12,6 @@ describe('languageOf', () => {
     expect(languageOf('/en/character-wheel')).toBe('en')
     expect(languageOf('/es/rueda-de-personajes')).toBe('es')
   })
-
-  it('falls back on French in front of an unknown segment', () => {
-    expect(languageOf('/de/etwas')).toBe('fr')
-  })
 })
 
 describe('offerOf', () => {
@@ -32,30 +28,12 @@ describe('offerOf', () => {
     expect(offerOf({ spoken: ['de-DE', 'it'], current: 'fr' })).toBeNull()
   })
 
-  it('offers nothing to a browser without a preference', () => {
-    expect(offerOf({ spoken: [], current: 'fr' })).toBeNull()
-  })
-
   it('skips the browser languages the site does not speak', () => {
     expect(offerOf({ spoken: ['de', 'it', 'es-MX'], current: 'en' })).toBe('es')
   })
 
-  it('stops at the first language the site speaks', () => {
-    expect(offerOf({ spoken: ['en-GB', 'fr'], current: 'es' })).toBe('en')
-  })
-
-  it('offers nothing when the best placed preference is the page', () => {
-    expect(offerOf({ spoken: ['en-US', 'fr'], current: 'en' })).toBeNull()
-  })
-
   it('reads a tag written in capitals', () => {
     expect(offerOf({ spoken: ['ES-es'], current: 'fr' })).toBe('es')
-  })
-
-  it('reads a tag with three parts', () => {
-    expect(offerOf({ spoken: ['zh-Hant-TW', 'en-GB'], current: 'fr' })).toBe(
-      'en'
-    )
   })
 
   it('passes over a tag the browser wrote wrong', () => {

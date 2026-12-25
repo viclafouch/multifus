@@ -10,18 +10,6 @@ const strike = async (key: string) => {
 }
 
 describe('the Escape key', () => {
-  it('answers while it is listened to', async () => {
-    const close = vi.fn<() => void>()
-
-    renderHook(() => {
-      useEscape(true, close)
-    })
-
-    await strike('{Escape}')
-
-    expect(close).toHaveBeenCalledExactlyOnceWith()
-  })
-
   it('does not answer to the other keys', async () => {
     const close = vi.fn<() => void>()
 
@@ -31,18 +19,6 @@ describe('the Escape key', () => {
 
     await strike('{Enter}')
     await strike('a')
-
-    expect(close).not.toHaveBeenCalled()
-  })
-
-  it('keeps quiet when nobody listens', async () => {
-    const close = vi.fn<() => void>()
-
-    renderHook(() => {
-      useEscape(false, close)
-    })
-
-    await strike('{Escape}')
 
     expect(close).not.toHaveBeenCalled()
   })

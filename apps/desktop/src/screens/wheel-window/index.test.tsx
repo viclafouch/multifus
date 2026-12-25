@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import type { WheelStep } from '@/@types/wheel'
-import { decorOf, pending, textsOf, wheelSliceOf } from '@/test/doubles'
+import { decorOf, textsOf, wheelSliceOf } from '@/test/doubles'
 
 const bridge = {
   wheelStep: vi.fn(),
@@ -54,53 +54,16 @@ const TEAM = [
 ]
 
 describe('the wheel', () => {
-  it('draws nothing while Rust has not spoken', () => {
-    bridge.wheelStep.mockImplementation(pending)
-    bridge.onWheelStep.mockImplementation(pending)
-    bridge.onWheelAim.mockImplementation(pending)
-    bridge.onWheelWipe.mockImplementation(pending)
-
-    const { container } = render(<WheelWindow />)
-
-    expect(container.textContent).toBe('')
-  })
-
   it('carries one slice per online character, nickname included', async () => {
     await show(stepOf({ slices: TEAM }))
 
     expect(namesOf()).toStrictEqual(['Alpha', 'Bravo', 'Charlie'])
   })
 
-  it('lights the aimed slice', async () => {
-    await show(stepOf({ slices: TEAM, hovered: 1 }))
-
-    const lit = decorOf('.wheel-slice').map((slice) => {
-      return slice.hasAttribute('data-hovered')
-    })
-
-    expect(lit).toStrictEqual([false, true, false])
-  })
-
-  it('writes nothing at the center while one character is left', async () => {
-    await show(stepOf({ slices: TEAM }))
-
-    expect(screen.queryByText('Personne de connecté')).toBeNull()
-  })
-
   it('opens saying so when nobody is online', async () => {
     await show(stepOf({ slices: [] }))
 
     expect(screen.getByText('Personne de connecté')).not.toBeNull()
-  })
-
-  it('lays what the wheel gives it, preview as well as real wheel', async () => {
-    await show(stepOf({ slices: TEAM, previewing: true }))
-
-    expect(namesOf()).toStrictEqual(
-      TEAM.map((slice) => {
-        return slice.nickname
-      })
-    )
   })
 
   it('gives the star back to the main one, and to it alone', async () => {

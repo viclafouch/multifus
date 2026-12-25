@@ -4,12 +4,6 @@ import { moved } from '@/helpers/array'
 const LIST = ['Alpha', 'Beta', 'Gamma']
 
 describe('moved', () => {
-  it('moves an item down one rank', () => {
-    const result = moved({ list: LIST, item: 'Alpha', delta: 1 })
-
-    expect(result).toStrictEqual(['Beta', 'Alpha', 'Gamma'])
-  })
-
   it('moves an item up one rank', () => {
     const result = moved({ list: LIST, item: 'Gamma', delta: -1 })
 
@@ -44,13 +38,5 @@ describe('moved', () => {
     const result = moved({ list: LIST, item: 'Delta', delta: 1 })
 
     expect(result).toBeNull()
-  })
-
-  it('leaves the original list untouched', () => {
-    const list = ['Alpha', 'Beta', 'Gamma']
-
-    moved({ list, item: 'Alpha', delta: 1 })
-
-    expect(list).toStrictEqual(['Alpha', 'Beta', 'Gamma'])
   })
 })

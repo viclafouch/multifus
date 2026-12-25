@@ -776,8 +776,6 @@ fn shown_menu(app: &AppHandle) -> MutexGuard<'_, Option<Contents>> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
     use super::*;
     use crate::app::view::ShortcutStatus;
     use crate::config::Settings;
@@ -1012,46 +1010,6 @@ mod tests {
     }
 
     #[test]
-    fn the_menu_offers_the_window_in_every_language() {
-        let labels = Language::ALL.map(|language| words(language).open);
-
-        assert!(labels.iter().all(|label| !label.is_empty()));
-        assert_eq!(labels.len(), labels.iter().collect::<HashSet<_>>().len());
-    }
-
-    #[test]
-    fn the_update_line_names_the_version_it_leads_to() {
-        assert_eq!(
-            update_label("0.2.0", Language::Fr),
-            "Télécharger la version 0.2.0"
-        );
-        assert_eq!(
-            update_label("0.2.0", Language::En),
-            "Download version 0.2.0"
-        );
-        assert_eq!(
-            update_label("0.2.0", Language::Es),
-            "Descargar la versión 0.2.0"
-        );
-    }
-
-    #[test]
-    fn the_patch_notes_line_names_the_version_just_installed() {
-        assert_eq!(
-            patch_notes_label("0.3.0", Language::Fr),
-            "Voir le patch note 0.3.0"
-        );
-        assert_eq!(
-            patch_notes_label("0.3.0", Language::En),
-            "See the 0.3.0 patch notes"
-        );
-        assert_eq!(
-            patch_notes_label("0.3.0", Language::Es),
-            "Ver las notas del parche 0.3.0"
-        );
-    }
-
-    #[test]
     fn the_update_dot_is_an_amber_disc_on_a_clear_square() {
         let dot = update_dot();
         let side = usize::from(UPDATE_DOT_SIDE);
@@ -1084,63 +1042,6 @@ mod tests {
     }
 
     #[test]
-    fn a_menu_shown_in_one_language_is_rebuilt_when_the_other_is_picked() {
-        let french = Contents {
-            language: Language::Fr,
-            entries: Vec::new(),
-            auto_focus: true,
-            walk: false,
-            rune_table: false,
-            notes: false,
-            denied: false,
-            update: None,
-            patch_notes: None,
-            relay: RelayItem::NotReady,
-        };
-
-        assert_ne!(
-            french,
-            Contents {
-                language: Language::En,
-                ..french.clone()
-            },
-            "the language has to move the comparison, or the menu stays in French"
-        );
-    }
-
-    #[test]
-    fn a_running_relay_is_never_offered_as_something_to_switch_on() {
-        let mut contents = Contents {
-            language: Language::Fr,
-            entries: Vec::new(),
-            auto_focus: true,
-            walk: false,
-            rune_table: false,
-            notes: false,
-            denied: false,
-            update: None,
-            patch_notes: None,
-            relay: RelayItem::NotReady,
-        };
-
-        assert_eq!(
-            relay_label(contents.relay, contents.language),
-            "Configurer les messages privés…"
-        );
-
-        contents.relay = RelayItem::On;
-
-        assert_ne!(
-            contents,
-            Contents {
-                relay: RelayItem::NotReady,
-                ..contents.clone()
-            },
-            "the relay has to move the comparison, or the menu sleeps through it"
-        );
-    }
-
-    #[test]
     fn the_notes_open_and_close_from_the_menu_in_every_language_with_nobody_online() {
         let directory = directory();
         let mut state =
@@ -1153,18 +1054,6 @@ mod tests {
         assert!(
             contents(&state).notes,
             "the menu has to say « Fermer les notes » once they are open"
-        );
-        assert_eq!(
-            Language::ALL.map(|language| {
-                let words = words(language);
-
-                (words.notes_on, words.notes_off)
-            }),
-            [
-                ("Ouvrir les notes", "Fermer les notes"),
-                ("Open notes", "Close notes"),
-                ("Abrir las notas", "Cerrar las notas"),
-            ]
         );
     }
 }

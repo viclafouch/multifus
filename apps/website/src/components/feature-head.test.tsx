@@ -2,10 +2,9 @@ import React from 'react'
 import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@lingui/react'
 import { screen } from '@testing-library/react'
-import type { PageId } from '@/@types/page'
+import type { FeatureId, PageId } from '@/@types/page'
 import { Blazon } from '@/components/blazon'
 import { FeatureCard } from '@/components/feature-card'
-import { MENU_FEATURES } from '@/constants/pages'
 import { PAGE_PORTRAITS } from '@/constants/portraits'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
@@ -26,22 +25,28 @@ const show = (children: React.ReactNode) => {
 }
 
 describe('the head of a feature', () => {
-  it.each(MENU_FEATURES)('signs the card that leads to %s', (feature) => {
-    expect(show(<FeatureCard page={feature} sizes={MOSAIC_SIZES} />)).toContain(
-      PAGE_PORTRAITS[feature]
-    )
-  })
-
-  it.each(MENU_FEATURES)('crowns the title of the %s page', (feature) => {
-    expect(show(<Blazon page={feature} />)).toStrictEqual([
-      PAGE_PORTRAITS[feature]
-    ])
-  })
-
   it.each(['journal', 'legal'] as const satisfies readonly PageId[])(
     'leaves the %s title bare, no character stands for it',
     (page) => {
       expect(show(<Blazon page={page} />)).toStrictEqual([])
+    }
+  )
+
+  it.each(['wheel'] as const satisfies readonly FeatureId[])(
+    'signs the card that leads to %s',
+    (feature) => {
+      expect(
+        show(<FeatureCard page={feature} sizes={MOSAIC_SIZES} />)
+      ).toContain(PAGE_PORTRAITS[feature])
+    }
+  )
+
+  it.each(['wheel'] as const satisfies readonly FeatureId[])(
+    'crowns the title of the %s page',
+    (feature) => {
+      expect(show(<Blazon page={feature} />)).toStrictEqual([
+        PAGE_PORTRAITS[feature]
+      ])
     }
   )
 })

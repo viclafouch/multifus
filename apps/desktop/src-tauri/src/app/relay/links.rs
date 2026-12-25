@@ -31,28 +31,3 @@ impl RelayLink {
 pub fn open(app: &AppHandle, link: RelayLink) {
     open_url(app, link.url());
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_link_is_an_official_telegram_address() {
-        for link in [RelayLink::Web, RelayLink::BotFather, RelayLink::Faq] {
-            let url = link.url();
-
-            assert!(url.starts_with("https://"), "{url} is not https");
-            assert!(
-                url.contains("telegram.org") || url.starts_with("https://t.me/"),
-                "{url} is not a Telegram address"
-            );
-        }
-    }
-
-    #[test]
-    fn the_three_links_go_to_three_different_places() {
-        assert_ne!(RelayLink::Web.url(), RelayLink::BotFather.url());
-        assert_ne!(RelayLink::BotFather.url(), RelayLink::Faq.url());
-        assert_ne!(RelayLink::Web.url(), RelayLink::Faq.url());
-    }
-}

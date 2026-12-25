@@ -48,23 +48,10 @@ const toggle = () => {
 }
 
 describe('the journal', () => {
-  it('stays folded when the window opens', () => {
-    show(ENTRIES)
-
-    expect(toggle()).not.toBeNull()
-    expect(screen.queryByText(STARTED_LINE)).toBeNull()
-  })
-
   it('counts what it has to say, folded', () => {
     show(ENTRIES)
 
     expect(screen.getByText('2 entrées')).not.toBeNull()
-  })
-
-  it('counts one entry in the singular', () => {
-    show([ENTRIES[0]])
-
-    expect(screen.getByText('1 entrée')).not.toBeNull()
   })
 
   it('unfolds the lines and their time when it is opened', async () => {

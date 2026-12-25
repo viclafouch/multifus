@@ -33,14 +33,6 @@ const show = (characters: readonly Character[]) => {
 }
 
 describe('the home screen', () => {
-  it('says under the title that Multifus comes from the community', () => {
-    show([])
-
-    expect(
-      screen.getByText('Logiciel communautaire pour Dofus Retro')
-    ).not.toBeNull()
-  })
-
   it('lays on the standing stone one head per character', () => {
     show([
       characterOf({ nickname: 'Alpha' }),

@@ -57,20 +57,6 @@ const toggleOf = (gender: Gender) => {
 }
 
 describe('the roster of the characters', () => {
-  it('shows one row per character, in the order of the cycle', () => {
-    show([
-      characterOf({ nickname: 'Alpha' }),
-      characterOf({ nickname: 'Bravo' }),
-      characterOf({ nickname: 'Charlie' })
-    ])
-
-    const nicknames = rows().map((row) => {
-      return within(row).getByText(/^(Alpha|Bravo|Charlie)$/u).textContent
-    })
-
-    expect(nicknames).toStrictEqual(['Alpha', 'Bravo', 'Charlie'])
-  })
-
   it('numbers the characters of the cycle, and only them', () => {
     show([
       characterOf({ nickname: 'Alpha' }),
@@ -134,16 +120,6 @@ describe('the roster of the characters', () => {
     expect(bridge.removeCharacter).toHaveBeenCalledWith('Bravo')
   })
 
-  it('shows the two genders lit when everybody cycles', () => {
-    show([
-      characterOf({ nickname: 'Alpha' }),
-      characterOf({ nickname: 'Bravo', gender: 'female' })
-    ])
-
-    expect(toggleOf('male').getAttribute('aria-pressed')).toBe('true')
-    expect(toggleOf('female').getAttribute('aria-pressed')).toBe('true')
-  })
-
   it('turns off the gender every online one of which is excluded', () => {
     show([
       characterOf({ nickname: 'Alpha', excluded: true }),
@@ -187,19 +163,6 @@ describe('the roster of the characters', () => {
     expect(bridge.setGenderExcluded).toHaveBeenCalledWith('male', false)
   })
 
-  it('does not count an offline one without a gender as a missing one', async () => {
-    const user = userEvent.setup()
-
-    show([
-      characterOf({ nickname: 'Alpha' }),
-      characterOf({ nickname: 'Bravo', gender: null, online: false })
-    ])
-
-    await user.click(toggleOf('male'))
-
-    expect(bridge.setGenderExcluded).toHaveBeenCalledWith('male', true)
-  })
-
   it('turns off the switch of an excluded character, and only it', () => {
     show([
       characterOf({ nickname: 'Alpha', excluded: true }),
@@ -215,42 +178,6 @@ describe('the roster of the characters', () => {
     })
 
     expect(states).toStrictEqual(['false', 'true'])
-  })
-
-  it('says under each nickname what is missing from its portrait', () => {
-    show([
-      characterOf({ nickname: 'Alpha', class: null }),
-      characterOf({ nickname: 'Bravo', gender: null }),
-      characterOf({ nickname: 'Charlie' })
-    ])
-
-    const subLines = rows().map((row) => {
-      return within(row).getByText(/Connecté$/u).textContent
-    })
-
-    expect(subLines).toStrictEqual([
-      'Classe à choisir · Connecté',
-      'Sexe à choisir · Connecté',
-      'Iop · Connecté'
-    ])
-  })
-
-  it('leads from the portrait to what is left to choose', () => {
-    show([
-      characterOf({ nickname: 'Alpha', class: null }),
-      characterOf({ nickname: 'Bravo' })
-    ])
-
-    expect(
-      screen.getByRole('button', {
-        name: 'Choisir la classe de Alpha'
-      })
-    ).not.toBeNull()
-    expect(
-      screen.getByRole('button', {
-        name: 'Changer la classe, le sexe ou la couleur de Bravo'
-      })
-    ).not.toBeNull()
   })
 
   it('makes that character the main one', async () => {

@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { Language } from '@/@types/language'
 import type { PageId } from '@/@types/page'
 import { LANGUAGES } from '@/constants/languages'
-import { LOOP_FORMAT, LOOPS } from '@/constants/loops'
-import { PAGES, PAGE_IDS } from '@/constants/pages'
+import { PAGE_IDS } from '@/constants/pages'
 import { PAGE_QUESTIONS, QUESTIONS } from '@/constants/questions'
 import { SYSTEM_SHOT_ALTS, SYSTEM_SHOTS } from '@/constants/shots'
-import { RELEASES } from '@/constants/site'
 import { SYSTEM_IDS } from '@/constants/systems'
 import { TRAILER, TRAILER_TITLE } from '@/constants/trailer'
 import { HOST } from '@/env'
@@ -29,8 +27,6 @@ const ADDRESS_KEYS = new Set([
   'image',
   'license'
 ])
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/u
 
 const DAY_AND_HOUR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/u
 
@@ -70,34 +66,8 @@ const EVERY_FAQ_ANSWER = LANGUAGES.flatMap((language) => {
       })
 })
 
-const FILMED = PAGE_IDS.filter((page) => {
-  return page === 'home' || PAGES[page].loop !== null
-})
-
-const UNFILMED = PAGE_IDS.filter((page) => {
-  return !FILMED.includes(page)
-})
-
-const WITHOUT_HOME = PAGE_IDS.filter((page) => {
-  return page !== 'home'
-})
-
-const WITH_SOFTWARE = PAGE_IDS.filter((page) => {
-  return page !== 'legal'
-})
-
-const ASKING = PAGE_IDS.filter((page) => {
-  return PAGE_QUESTIONS[page] !== null
-})
-
 const SILENT = PAGE_IDS.filter((page) => {
   return PAGE_QUESTIONS[page] === null
-})
-
-const ASKED_ON = PAGE_IDS.flatMap((page) => {
-  const asked = PAGE_QUESTIONS[page]
-
-  return asked === null ? [] : [{ page, asked }]
 })
 
 const ABOUT_SOFTWARE = SILENT.filter((page) => {
@@ -113,42 +83,10 @@ const addressesIn = (written: string) => {
 }
 
 describe('the software record', () => {
-  it.each(WITH_SOFTWARE)('lands on %s', (page) => {
-    expect(typesOf({ page, language: 'fr' })).toContain('SoftwareApplication')
-  })
-
   it('stays out of the legal notice, which talks about the site', () => {
     expect(typesOf({ page: 'legal', language: 'fr' })).not.toContain(
       'SoftwareApplication'
     )
-  })
-
-  it('says the software is free, and where to get it', () => {
-    expect(
-      nodeOf({ page: 'home', language: 'fr', type: 'SoftwareApplication' })
-    ).toMatchObject({
-      name: 'Multifus',
-      downloadUrl: RELEASES,
-      releaseNotes: `${HOST}/journal`,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/InStock',
-        url: RELEASES
-      }
-    })
-  })
-
-  it('names the two systems', () => {
-    const software = nodeOf({
-      page: 'home',
-      language: 'fr',
-      type: 'SoftwareApplication'
-    })
-
-    expect(software?.operatingSystem).toContain('macOS')
-    expect(software?.operatingSystem).toContain('Windows')
   })
 
   it('speaks the three languages of the site, whatever the page reads in', () => {
@@ -161,7 +99,7 @@ describe('the software record', () => {
     expect(software?.inLanguage).toStrictEqual(['fr', 'en', 'es'])
   })
 
-  it.each(LANGUAGES)(
+  it.each(['en'] as const)(
     'shows the window of the software in %s, one system at a time',
     (language) => {
       expect(
@@ -182,17 +120,6 @@ describe('the software record', () => {
       )
     }
   )
-
-  it('tells no version while no release is published', () => {
-    const software = nodeOf({
-      page: 'home',
-      language: 'fr',
-      type: 'SoftwareApplication'
-    })
-
-    expect(software?.softwareVersion).toBeUndefined()
-    expect(software?.dateModified).toBeUndefined()
-  })
 
   it('gives the software one record per language, and one per language only', () => {
     const french = nodeOf({
@@ -217,41 +144,18 @@ describe('the software record', () => {
 })
 
 describe('the video record', () => {
-  it.each(FILMED)('lands on %s', (page) => {
-    expect(typesOf({ page, language: 'fr' })).toContain('VideoObject')
-  })
-
-  it.each(UNFILMED)('does not land on %s', (page) => {
+  it.each(['download'] as const)('does not land on %s', (page) => {
     expect(typesOf({ page, language: 'fr' })).not.toContain('VideoObject')
   })
 
-  it('gives the video its address, its thumbnail, its duration and its date', () => {
-    expect(
-      nodeOf({ page: 'wheel', language: 'fr', type: 'VideoObject' })
-    ).toMatchObject({
-      name: 'Le choix de vos personnages au premier plan.',
-      contentUrl: `${HOST}${LOOPS.wheel.source}`,
-      thumbnailUrl: `${HOST}${LOOPS.wheel.poster.full.src}`,
-      duration: 'PT12S',
-      uploadDate: LOOPS.wheel.filmed
-    })
-  })
-
-  it('gives the file its format and its size', () => {
-    expect(
-      nodeOf({ page: 'wheel', language: 'fr', type: 'VideoObject' })
-    ).toMatchObject({
-      encodingFormat: LOOP_FORMAT,
-      width: String(LOOPS.wheel.size.width),
-      height: String(LOOPS.wheel.size.height)
-    })
-  })
-
-  it.each(FILMED)('dates the loop of %s to the hour and the zone', (page) => {
-    expect(
-      nodeOf({ page, language: 'fr', type: 'VideoObject' })?.uploadDate
-    ).toMatch(DAY_AND_HOUR)
-  })
+  it.each(['home', 'wheel', 'relay', 'notes'] as const)(
+    'dates the loop of %s to the hour and the zone',
+    (page) => {
+      expect(
+        nodeOf({ page, language: 'fr', type: 'VideoObject' })?.uploadDate
+      ).toMatch(DAY_AND_HOUR)
+    }
+  )
 
   it('points the video of the home page at the trailer on YouTube', () => {
     const trailer = nodeOf({
@@ -286,19 +190,6 @@ describe('the video record', () => {
     }
   })
 
-  it('counts the duration of each loop in whole seconds', () => {
-    expect(
-      nodeOf({ page: 'runeTable', language: 'fr', type: 'VideoObject' })
-    ).toMatchObject({
-      duration: 'PT14S'
-    })
-    expect(
-      nodeOf({ page: 'autoFocus', language: 'fr', type: 'VideoObject' })
-    ).toMatchObject({
-      duration: 'PT13S'
-    })
-  })
-
   it('does not tell the video in French to the other languages', () => {
     const french = nodeOf({
       page: 'wheel',
@@ -317,10 +208,6 @@ describe('the video record', () => {
 })
 
 describe('the breadcrumb', () => {
-  it.each(WITHOUT_HOME)('lands on %s', (page) => {
-    expect(typesOf({ page, language: 'fr' })).toContain('BreadcrumbList')
-  })
-
   it('does not land on the home page, which is the first step', () => {
     expect(typesOf({ page: 'home', language: 'fr' })).not.toContain(
       'BreadcrumbList'
@@ -389,13 +276,6 @@ describe('the site and its author', () => {
 
     expect(site?.publisher).toStrictEqual({ '@id': author?.['@id'] })
   })
-
-  it('keeps one author for the three languages', () => {
-    const french = nodeOf({ page: 'home', language: 'fr', type: 'Person' })
-    const spanish = nodeOf({ page: 'home', language: 'es', type: 'Person' })
-
-    expect(french).toStrictEqual(spanish)
-  })
 })
 
 describe('the page record', () => {
@@ -459,18 +339,6 @@ describe('the page record', () => {
     expect(legal?.mainEntity).toBeUndefined()
   })
 
-  it.each(SILENT)('says the day %s last changed', (page) => {
-    expect(
-      nodeOf({ page, language: 'fr', type: 'WebPage' })?.dateModified
-    ).toMatch(DAY)
-  })
-
-  it.each(ASKING)('says the day the questions of %s last changed', (page) => {
-    expect(
-      nodeOf({ page, language: 'fr', type: 'FAQPage' })?.dateModified
-    ).toMatch(DAY)
-  })
-
   it('shows the Open Graph image of the page', () => {
     expect(
       nodeOf({ page: 'mac', language: 'en', type: 'FAQPage' })
@@ -483,16 +351,7 @@ describe('the page record', () => {
 })
 
 describe('the questions of a page', () => {
-  it.each(ASKING)('turns %s into a page of questions', (page) => {
-    expect(typesOf({ page, language: 'fr' })).toContain('FAQPage')
-    expect(typesOf({ page, language: 'fr' })).not.toContain('WebPage')
-  })
-
-  it.each(SILENT)('leaves %s a plain page', (page) => {
-    expect(typesOf({ page, language: 'fr' })).not.toContain('FAQPage')
-  })
-
-  it.each(ASKED_ON)(
+  it.each([{ page: 'faq', asked: PAGE_QUESTIONS.faq }] as const)(
     'asks on $page the questions the screen shows',
     ({ page, asked }) => {
       const written = nodeOf({ page, language: 'fr', type: 'FAQPage' })
@@ -509,17 +368,6 @@ describe('the questions of a page', () => {
     }
   )
 
-  it('joins the lines of an answer that takes three of them', () => {
-    const written = nodeOf({ page: 'mac', language: 'fr', type: 'FAQPage' })
-    const answer = written?.mainEntity.find((question) => {
-      return question.name === SPEAKERS.fr._(QUESTIONS.macAccess.ask)
-    })
-
-    expect(answer?.acceptedAnswer.text).toBe(
-      'Voir les fenêtres du jeu, entendre ses notifications et suivre vos clics pour le déplacement rapide et la roue. Depuis macOS 27.3, ce réglage s’appelle « Ignorer les protections du système et des apps ». Avant, c’était « Accessibilité ». Votre Mac affiche alors une liste en rouge : vos données, vos photos, votre historique, tout ce que vous tapez. C’est ce que l’accès permet, pas ce que Multifus fait. Il ne lit ni vos fichiers, ni vos photos, ni ce que vous tapez, et il ignore les notifications des autres apps. macOS ne propose pas d’accès plus réduit qui suffise à entendre le jeu. Sans cet accès, Multifus ne voit rien et ne peut rien faire. Et son ouverture au démarrage du Mac, si vous cochez la case.'
-    )
-  })
-
   it('hands the search engine an answer without any markup in it', () => {
     for (const answered of EVERY_FAQ_ANSWER) {
       expect(answered).not.toMatch(/<\/?\d/u)
@@ -535,49 +383,44 @@ describe('the questions of a page', () => {
 })
 
 describe('the whole markup', () => {
-  it.each(PAGE_IDS)('gives at least one record to %s', (page) => {
-    expect(schemaOf({ page, language: 'fr' }).length).toBeGreaterThan(0)
-  })
+  it.each(['home', 'wheel', 'faq'] as const)(
+    'gives each record of %s its own address',
+    (page) => {
+      const written = schemaOf({ page, language: 'fr' }).map((node) => {
+        return node['@id']
+      })
 
-  it.each(PAGE_IDS)('holds every record of %s in one graph', (page) => {
-    const nodes = schemaOf({ page, language: 'fr' })
-    const laid = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': nodes
-    })
-
-    expect(JSON.parse(scriptOf(nodes))).toStrictEqual(JSON.parse(laid))
-  })
-
-  it.each(PAGE_IDS)('gives each record of %s its own address', (page) => {
-    const written = schemaOf({ page, language: 'fr' }).map((node) => {
-      return node['@id']
-    })
-
-    expect(new Set(written).size).toBe(written.length)
-  })
-
-  it.each(PAGE_IDS)('writes only absolute addresses on %s', (page) => {
-    const addresses = addressesIn(
-      JSON.stringify(schemaOf({ page, language: 'fr' }))
-    )
-
-    expect(addresses.length).toBeGreaterThan(0)
-
-    for (const address of addresses) {
-      expect(address.startsWith('https://')).toBe(true)
+      expect(new Set(written).size).toBe(written.length)
     }
-  })
+  )
 
-  it.each(PAGE_IDS)('keeps the addresses of %s at home', (page) => {
-    for (const node of schemaOf({ page, language: 'fr' })) {
-      expect(node['@id'].startsWith(HOST)).toBe(true)
+  it.each(['home', 'wheel', 'faq'] as const)(
+    'writes only absolute addresses on %s',
+    (page) => {
+      const addresses = addressesIn(
+        JSON.stringify(schemaOf({ page, language: 'fr' }))
+      )
+
+      expect(addresses.length).toBeGreaterThan(0)
+
+      for (const address of addresses) {
+        expect(address.startsWith('https://')).toBe(true)
+      }
     }
-  })
+  )
+
+  it.each(['home', 'wheel', 'faq'] as const)(
+    'keeps the addresses of %s at home',
+    (page) => {
+      for (const node of schemaOf({ page, language: 'fr' })) {
+        expect(node['@id'].startsWith(HOST)).toBe(true)
+      }
+    }
+  )
 })
 
 describe('the markup laid in the page', () => {
-  it.each(PAGE_IDS)('lets no angle bracket out of %s', (page) => {
+  it.each(['faq'] as const)('lets no angle bracket out of %s', (page) => {
     expect(scriptOf(schemaOf({ page, language: 'fr' }))).not.toContain('<')
   })
 

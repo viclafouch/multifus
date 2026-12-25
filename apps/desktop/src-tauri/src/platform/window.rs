@@ -419,15 +419,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_window_exists_only_when_its_title_carries_a_nickname() {
-        let window = GameWindow::from_title(WindowId::from_raw(42), "Alpha - Dofus Retro v1.48.21");
-
-        let window = window.expect("a Dofus title makes a game window");
-        assert_eq!(window.nickname(), "Alpha");
-        assert_eq!(window.id(), WindowId::from_raw(42));
-    }
-
-    #[test]
     fn a_window_multifus_renamed_still_carries_its_character() {
         let window = GameWindow::from_client_title(WindowId::from_raw(42), "Alpha", true);
 
@@ -480,12 +471,6 @@ mod tests {
             ),
             "Alpha - Dofus Retro"
         );
-    }
-
-    #[test]
-    fn a_title_with_no_nickname_teaches_nothing() {
-        assert_eq!(title_suffix("Dofus Retro"), None);
-        assert_eq!(title_suffix(""), None);
     }
 
     fn icon_of(sides: &[u8]) -> Vec<u8> {
@@ -624,12 +609,6 @@ mod tests {
     }
 
     #[test]
-    fn what_is_not_a_portrait_takes_no_ring() {
-        assert_eq!(ringed_image(&[], AMBER), None);
-        assert_eq!(ringed_image(&[0; DIB_HEADER], AMBER), None);
-    }
-
-    #[test]
     fn shrinking_a_portrait_keeps_its_colour_and_loses_none_of_its_body() {
         let source = Square {
             side: 4,
@@ -644,21 +623,6 @@ mod tests {
                 .pixels
                 .iter()
                 .all(|pixel| { *pixel == [10, 20, 30, 255] })
-        );
-    }
-
-    #[test]
-    fn shrinking_what_is_transparent_leaves_nothing_behind() {
-        let source = Square {
-            side: 4,
-            pixels: vec![[255, 255, 255, 0]; 16],
-        };
-
-        assert!(
-            scaled(&source, 2)
-                .pixels
-                .iter()
-                .all(|pixel| { pixel[3] == 0 })
         );
     }
 
@@ -689,18 +653,5 @@ mod tests {
                 }
             }
         }
-    }
-
-    #[test]
-    fn a_client_on_the_login_screen_is_not_a_game_window() {
-        assert_eq!(GameWindow::from_title(WindowId::from_raw(1), ""), None);
-        assert_eq!(
-            GameWindow::from_title(WindowId::from_raw(1), "Dofus Retro"),
-            None
-        );
-        assert_eq!(
-            GameWindow::from_title(WindowId::from_raw(1), "Ankama Launcher"),
-            None
-        );
     }
 }

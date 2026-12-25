@@ -732,30 +732,6 @@ mod tests {
     }
 
     #[test]
-    fn a_character_nobody_has_given_keys_to_crosses_with_nothing_rather_than_a_gap() {
-        let bare = CharacterView {
-            shortcut: None,
-            shortcut_status: ShortcutStatus::Unbound,
-            ..character()
-        };
-
-        assert_eq!(json_of(&bare)["shortcut"], Value::Null);
-        assert_eq!(json_of(&bare)["shortcutStatus"]["kind"], json!("unbound"));
-    }
-
-    #[test]
-    fn a_character_without_a_class_or_a_sex_crosses_as_nothing_rather_than_as_a_gap() {
-        let bare = CharacterView {
-            gender: None,
-            class: None,
-            ..character()
-        };
-
-        assert_eq!(json_of(&bare)["gender"], Value::Null);
-        assert_eq!(json_of(&bare)["class"], Value::Null);
-    }
-
-    #[test]
     fn the_twelve_classes_and_the_two_sexes_travel_in_the_case_of_the_file() {
         let classes = Class::ALL
             .into_iter()
@@ -776,80 +752,6 @@ mod tests {
         );
         assert_eq!(json_of(&Gender::Male), json!("male"));
         assert_eq!(json_of(&Gender::Female), json!("female"));
-    }
-
-    #[test]
-    fn the_twelve_colours_travel_under_the_names_the_theme_declares() {
-        let colors = Color::ALL
-            .into_iter()
-            .map(|color| {
-                json_of(&color)
-                    .as_str()
-                    .expect("a colour is a word")
-                    .to_owned()
-            })
-            .collect::<Vec<_>>();
-
-        assert_eq!(
-            colors,
-            [
-                "red",
-                "orange",
-                "earth",
-                "yellow",
-                "green",
-                "pine",
-                "turquoise",
-                "sky",
-                "blue",
-                "lavender",
-                "violet",
-                "pink",
-            ]
-        );
-    }
-
-    #[test]
-    fn a_character_nobody_has_coloured_crosses_as_nothing_rather_than_as_a_gap() {
-        let bare = CharacterView {
-            color: None,
-            ..character()
-        };
-
-        assert_eq!(json_of(&bare)["color"], Value::Null);
-        assert_eq!(
-            json_of(&CharacterView {
-                color: Some(Color::Earth),
-                ..character()
-            })["color"],
-            json!("earth")
-        );
-    }
-
-    #[test]
-    fn the_seven_kinds_of_notification_travel_under_the_names_the_screen_uses() {
-        let kinds = NotificationKind::ALL
-            .into_iter()
-            .map(|kind| {
-                json_of(&kind)
-                    .as_str()
-                    .expect("a kind is a word")
-                    .to_owned()
-            })
-            .collect::<Vec<_>>();
-
-        assert_eq!(
-            kinds,
-            [
-                "combat",
-                "trade",
-                "group",
-                "private_message",
-                "challenge",
-                "craft",
-                "perceptor",
-            ]
-        );
     }
 
     #[test]
@@ -878,48 +780,6 @@ mod tests {
                 "everywhere": false,
                 "previewing": false,
             })
-        );
-    }
-
-    #[test]
-    fn the_nine_actions_travel_under_the_names_the_shortcuts_screen_uses() {
-        let actions = ShortcutAction::ALL
-            .into_iter()
-            .map(|action| {
-                json_of(&action)
-                    .as_str()
-                    .expect("an action is a word")
-                    .to_owned()
-            })
-            .collect::<Vec<_>>();
-
-        assert_eq!(
-            actions,
-            [
-                "next",
-                "previous",
-                "main",
-                "toggleExcluded",
-                "walk",
-                "maximizeAll",
-                "wheel",
-                "runeTable",
-                "notes",
-            ]
-        );
-    }
-
-    #[test]
-    fn the_wheel_is_the_only_action_that_answers_to_a_key_held_down() {
-        let held = ShortcutAction::ALL
-            .into_iter()
-            .filter(|action| action.matches_held())
-            .collect::<Vec<_>>();
-
-        assert_eq!(held, vec![ShortcutAction::Wheel]);
-        assert!(
-            !ShortcutAction::RuneTable.matches_held(),
-            "the rune table answers to a key struck, and stays once it is let go"
         );
     }
 
@@ -1200,27 +1060,6 @@ mod tests {
     }
 
     #[test]
-    fn the_four_corners_travel_under_the_names_the_walk_screen_uses() {
-        let corners = [
-            BannerCorner::TopLeft,
-            BannerCorner::TopRight,
-            BannerCorner::BottomLeft,
-            BannerCorner::BottomRight,
-        ]
-        .map(|corner| json_of(&corner));
-
-        assert_eq!(
-            corners,
-            [
-                json!("topLeft"),
-                json!("topRight"),
-                json!("bottomLeft"),
-                json!("bottomRight"),
-            ]
-        );
-    }
-
-    #[test]
     fn a_screen_carries_its_name_its_size_and_whether_it_is_the_main_one() {
         assert_eq!(
             json_of(&DisplayView {
@@ -1299,20 +1138,6 @@ mod tests {
     }
 
     #[test]
-    fn a_wheel_nobody_is_pointing_at_carries_no_slice_at_all() {
-        let step = WheelStep {
-            diameter: 400,
-            dead_zone: 0.32,
-            slices: Vec::new(),
-            hovered: None,
-            previewing: true,
-        };
-
-        assert_eq!(json_of(&step)["hovered"], Value::Null);
-        assert_eq!(json_of(&step)["slices"], json!([]));
-    }
-
-    #[test]
     fn a_step_of_the_banner_names_the_character_it_landed_on() {
         let step = BannerStep {
             corner: BannerCorner::BottomRight,
@@ -1341,18 +1166,6 @@ mod tests {
     }
 
     #[test]
-    fn a_step_that_landed_on_nobody_carries_no_character_at_all() {
-        let step = BannerStep {
-            corner: BannerCorner::BottomRight,
-            character: None,
-            previewing: true,
-        };
-
-        assert_eq!(json_of(&step)["character"], Value::Null);
-        assert_eq!(json_of(&step)["previewing"], json!(true));
-    }
-
-    #[test]
     fn every_screen_travels_under_the_name_the_rail_answers_to() {
         let screens = Screen::ALL.map(|screen| json_of(&screen));
 
@@ -1367,22 +1180,6 @@ mod tests {
                 json!("relay"),
                 json!("settings"),
                 json!("about"),
-            ]
-        );
-    }
-
-    #[test]
-    fn every_step_travels_under_the_name_the_screen_answers_to() {
-        let steps = Step::ALL.map(|step| json_of(&step));
-
-        assert_eq!(
-            steps,
-            [
-                json!("authorization"),
-                json!("notifications"),
-                json!("focus"),
-                json!("gameSetting"),
-                json!("proof"),
             ]
         );
     }

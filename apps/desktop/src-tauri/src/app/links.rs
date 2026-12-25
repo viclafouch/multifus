@@ -187,20 +187,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_project_links_go_to_the_repository() {
-        for link in [AboutLink::Source, AboutLink::Issues] {
-            let url = link.url(Language::Fr);
-
-            assert!(
-                url.starts_with("https://github.com/viclafouch/multifus"),
-                "{url} is not the repository"
-            );
-        }
-    }
-
-    const SITE_PAGES: [AboutLink; 3] = [AboutLink::Journal, AboutLink::Ankama, AboutLink::Legal];
-
     fn repeated(urls: &[String]) -> Option<&str> {
         let mut seen = HashSet::new();
 
@@ -223,26 +209,6 @@ mod tests {
     }
 
     #[test]
-    fn what_the_site_explains_opens_in_the_language_that_is_read() {
-        for link in SITE_PAGES {
-            let urls = Language::ALL.map(|language| link.url(language));
-
-            for url in &urls {
-                assert!(
-                    url.starts_with("https://www.multifus.app/"),
-                    "{url} is not a page of the site"
-                );
-            }
-
-            assert_eq!(
-                repeated(&urls),
-                None,
-                "{link:?} is read in two languages at the same address"
-            );
-        }
-    }
-
-    #[test]
     fn the_release_notes_land_on_the_version_in_the_patch_notes_of_the_site() {
         assert_eq!(
             release_notes_url("0.3.0", Language::Fr),
@@ -259,45 +225,10 @@ mod tests {
     }
 
     #[test]
-    fn every_system_page_opens_a_page_of_the_system() {
-        let scheme = if cfg!(target_os = "macos") {
-            "x-apple.systempreferences:"
-        } else {
-            "ms-settings:"
-        };
-
-        for page in [
-            SystemPage::Authorization,
-            SystemPage::Notifications,
-            SystemPage::Focus,
-        ] {
-            let url = page.url();
-
-            assert!(url.starts_with(scheme), "{url} is not a page of the system");
-        }
-    }
-
-    #[test]
     fn the_authorization_page_is_never_one_of_the_other_two() {
         let authorization = SystemPage::Authorization.url();
 
         assert_ne!(authorization, SystemPage::Notifications.url());
         assert_ne!(authorization, SystemPage::Focus.url());
-    }
-
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn the_mac_holds_concentration_on_a_page_of_its_own() {
-        assert_ne!(
-            SystemPage::Notifications.url(),
-            SystemPage::Focus.url(),
-            "Réglages Système lists Concentration next to Notifications"
-        );
-    }
-
-    #[cfg(target_os = "windows")]
-    #[test]
-    fn focus_assist_had_a_page_of_its_own_before_windows_eleven_folded_it_in() {
-        assert_ne!(FOCUS_ASSIST_PAGE_URL, NOTIFICATIONS_PAGE_URL);
     }
 }

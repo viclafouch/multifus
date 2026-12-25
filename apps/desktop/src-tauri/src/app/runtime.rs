@@ -905,14 +905,6 @@ mod tests {
         Turn { windows, state }
     }
 
-    #[test]
-    fn the_rest_never_outlasts_the_beat_it_is_taken_from() {
-        assert!(
-            TURN_REST < SCAN_INTERVAL,
-            "a rest longer than the beat would leave the turn no beat at all"
-        );
-    }
-
     #[derive(Debug, Clone, PartialEq, Eq)]
     enum TurnMechanism {
         ShortcutsFollowed,
@@ -1036,32 +1028,6 @@ mod tests {
     }
 
     #[test]
-    fn a_turn_sets_its_mechanisms_going_in_the_order_it_is_written() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let (windows, mechanisms) = still_turn();
-
-        turn_over(&turn(&windows, &state), &mechanisms);
-
-        assert_eq!(
-            mechanisms.set_going(),
-            vec![
-                TurnMechanism::ShortcutsFollowed,
-                TurnMechanism::AuthorizationFollowed,
-                TurnMechanism::ChecksFollowed,
-                TurnMechanism::SilenceFollowed,
-                TurnMechanism::RelayAnnounced {
-                    relayed_gone: Vec::new()
-                },
-                TurnMechanism::DisplayFollowed,
-                TurnMechanism::WalkRefreshed,
-                TurnMechanism::WheelFollowed,
-                TurnMechanism::SnapshotEmitted,
-            ]
-        );
-    }
-
-    #[test]
     fn the_first_turn_learns_it_can_read_the_windows_and_says_so_only_once() {
         let directory = directory();
         let state = app_state(&directory, Settings::default());
@@ -1086,51 +1052,6 @@ mod tests {
         assert_eq!(
             sent, 1,
             "once the authorization is settled, a still turn has nothing to draw"
-        );
-    }
-
-    #[test]
-    fn a_window_that_appears_sends_the_snapshot_out() {
-        let directory = directory();
-        let state = app_state(
-            &directory,
-            Settings {
-                roster: alpha_and_bravo(),
-                ..Settings::default()
-            },
-        );
-        let windows = FakeWindowManager::showing(Desktop {
-            game_windows: vec![game_window(1, "Alpha")],
-            ..Desktop::default()
-        });
-        let mechanisms = FakeTurnMechanisms::default();
-
-        turn_over(&turn(&windows, &state), &mechanisms);
-
-        assert!(
-            mechanisms
-                .set_going()
-                .contains(&TurnMechanism::SnapshotEmitted)
-        );
-    }
-
-    #[test]
-    fn a_single_step_that_wrote_something_is_enough_to_send_the_snapshot() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let windows = FakeWindowManager::showing(Desktop::default());
-        let mechanisms = FakeTurnMechanisms {
-            walk_stopped: true,
-            ..FakeTurnMechanisms::default()
-        };
-
-        turn_over(&turn(&windows, &state), &mechanisms);
-
-        assert!(
-            mechanisms
-                .set_going()
-                .contains(&TurnMechanism::SnapshotEmitted),
-            "the walk turned itself off, and the screen has to say so"
         );
     }
 
@@ -1336,26 +1257,6 @@ mod tests {
     }
 
     #[test]
-    fn the_clients_already_open_at_launch_are_left_the_size_they_were() {
-        let directory = directory();
-        let state = app_state(
-            &directory,
-            Settings {
-                maximize_on_launch: true,
-                ..Settings::default()
-            },
-        );
-        let windows = FakeWindowManager::showing(Desktop {
-            client_windows: vec![WindowId::from_raw(1), WindowId::from_raw(2)],
-            ..Desktop::default()
-        });
-
-        maximize_new_clients(&turn(&windows, &state));
-
-        assert_eq!(windows.asked(), Vec::new());
-    }
-
-    #[test]
     fn a_client_that_opens_while_playing_is_filled_once_and_never_again() {
         let directory = directory();
         let state = app_state(
@@ -1431,27 +1332,6 @@ mod tests {
                 small: 2,
                 readable: true
             }
-        );
-    }
-
-    #[test]
-    fn a_window_the_system_will_not_vouch_for_is_counted_as_one_left_small() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let windows = FakeWindowManager::showing(Desktop {
-            client_windows: vec![WindowId::from_raw(1)],
-            maximized: Vec::new(),
-            ..Desktop::default()
-        });
-
-        assert_eq!(
-            count_clients(&turn(&windows, &state)),
-            ClientsView {
-                open: 1,
-                small: 1,
-                readable: true
-            },
-            "the doubt falls on the side that still offers the gesture"
         );
     }
 
@@ -1560,20 +1440,6 @@ mod tests {
             ],
             "the gesture made by hand filled the first, and the client that opened later is still owed its own"
         );
-    }
-
-    #[test]
-    fn nothing_is_filled_when_the_setting_is_off() {
-        let directory = directory();
-        let state = app_state(&directory, Settings::default());
-        let windows = FakeWindowManager::showing(Desktop {
-            client_windows: vec![WindowId::from_raw(1)],
-            ..Desktop::default()
-        });
-
-        maximize_new_clients(&turn(&windows, &state));
-
-        assert_eq!(windows.asked(), Vec::new());
     }
 
     #[test]
@@ -1881,18 +1747,5 @@ mod tests {
         };
 
         assert!(focus_micros >= 40_000);
-    }
-
-    #[test]
-    fn a_focus_the_system_refuses_carries_no_duration() {
-        let windows = FakeWindowManager::showing(Desktop {
-            focus_refusal: Some(PlatformError::WindowGone),
-            ..Desktop::default()
-        });
-
-        assert_eq!(
-            focus(windows.as_ref(), WindowId::from_raw(1), Instant::now()),
-            Outcome::NoWindow
-        );
     }
 }

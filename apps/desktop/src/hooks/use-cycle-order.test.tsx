@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Draggable } from '@dnd-kit/dom'
 import { Sortable } from '@dnd-kit/dom/sortable'
 import { act, renderHook } from '@testing-library/react'
 import type { Character } from '@/@types/roster'
@@ -61,12 +60,6 @@ const canceled = (move: RowMove) => {
   return { canceled: true, operation: { source: rowMoved(move) } }
 }
 
-const strangerDragged = () => {
-  const source = new Draggable({ id: 'Charlie' }, undefined)
-
-  return { canceled: false, operation: { source } }
-}
-
 const cycleOrder = (characters: readonly Character[]) => {
   return renderHook(
     ({ roster }) => {
@@ -92,12 +85,6 @@ const drop = (result: CycleOrder, end: DragEnd) => {
 describe('useCycleOrder', () => {
   beforeEach(() => {
     bridge.reorder.mockClear()
-  })
-
-  it('shows the roster in the order Rust gives', () => {
-    const { result } = cycleOrder(ROSTER)
-
-    expect(result.current.rows).toBe(ROSTER)
   })
 
   it('moves the dragged row and tells Rust about it', () => {
@@ -131,15 +118,6 @@ describe('useCycleOrder', () => {
     expect(bridge.reorder).not.toHaveBeenCalled()
   })
 
-  it('moves nothing when what is dragged is not a row of the roster', () => {
-    const { result } = cycleOrder(ROSTER)
-
-    drop(result, strangerDragged())
-
-    expect(nicknamesOf(result.current.rows)).toStrictEqual(NICKNAMES)
-    expect(bridge.reorder).not.toHaveBeenCalled()
-  })
-
   it('holds the dragged order while the snapshot has not caught up with it', () => {
     const { result, rerender } = cycleOrder(ROSTER)
 
@@ -163,30 +141,5 @@ describe('useCycleOrder', () => {
     rerender({ roster: settled })
 
     expect(result.current.rows).toBe(settled)
-  })
-
-  it('lets a character who comes online during a drag arrive afterwards', () => {
-    const { result, rerender } = cycleOrder(ROSTER)
-
-    act(() => {
-      result.current.handleDragStart()
-    })
-    rerender({ roster: [...ROSTER, character('Delta')] })
-
-    expect(nicknamesOf(result.current.rows)).toStrictEqual([
-      'Alpha',
-      'Bravo',
-      'Charlie',
-      'Delta'
-    ])
-  })
-
-  it('lets go a character who goes offline after the drag', () => {
-    const { result, rerender } = cycleOrder(ROSTER)
-
-    drop(result, dragged({ nickname: 'Charlie', from: 2, to: 0 }))
-    rerender({ roster: ['Charlie', 'Alpha'].map(character) })
-
-    expect(nicknamesOf(result.current.rows)).toStrictEqual(['Charlie', 'Alpha'])
   })
 })

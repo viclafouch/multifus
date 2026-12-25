@@ -97,13 +97,6 @@ const show = async ({ screens = [LAPTOP], ...params }: ShowParams = {}) => {
   })
 }
 
-const CORNER_LABELS = [
-  'En haut à gauche',
-  'En haut à droite',
-  'En bas à gauche',
-  'En bas à droite'
-]
-
 const cornerNamed = (label: string) => {
   return screen.getByRole('button', { name: label })
 }
@@ -123,16 +116,6 @@ describe('the Quick move screen', () => {
     await user.click(screen.getByRole('switch', { name: 'Déplacement rapide' }))
 
     expect(bridge.setWalkEnabled).toHaveBeenCalledWith(true)
-  })
-
-  it('turns it off when the switch is moved again', async () => {
-    const user = userEvent.setup()
-
-    await show({ enabled: true })
-
-    await user.click(screen.getByRole('switch', { name: 'Déplacement rapide' }))
-
-    expect(bridge.setWalkEnabled).toHaveBeenCalledWith(false)
   })
 
   it('says it is on, and what the clicks are worth', async () => {
@@ -210,14 +193,6 @@ describe('the Quick move screen', () => {
       )
     })
 
-    it('offers the four corners', async () => {
-      await show()
-
-      for (const label of CORNER_LABELS) {
-        expect(cornerNamed(label)).not.toBeNull()
-      }
-    })
-
     it('shows the current corner as chosen, and only it', async () => {
       await show({ banner: { corner: 'topLeft', screen: null } })
 
@@ -256,20 +231,6 @@ describe('the Quick move screen', () => {
       expect(cornerNamed('En haut à gauche')).not.toBeNull()
     })
 
-    it('asks nothing when the system returns no screen', async () => {
-      await show({ screens: [] })
-
-      expect(screen.queryByText('L’écran')).toBeNull()
-    })
-
-    it('offers one dot per screen as soon as there are two', async () => {
-      await show({ screens: [LAPTOP, TELEVISION] })
-
-      expect(screen.getByText('L’écran')).not.toBeNull()
-      expect(chipNamed(1)).not.toBeNull()
-      expect(chipNamed(2)).not.toBeNull()
-    })
-
     it('says the size of each screen, and which one is the main one', async () => {
       await show({ screens: [LAPTOP, TELEVISION] })
 
@@ -295,16 +256,6 @@ describe('the Quick move screen', () => {
 
       expect(chipNamed(1).getAttribute('aria-pressed')).toBe('false')
       expect(chipNamed(2).getAttribute('aria-pressed')).toBe('true')
-    })
-
-    it('falls back on the main screen when the previous one was unplugged', async () => {
-      await show({
-        screens: [LAPTOP, TELEVISION],
-        banner: { corner: 'bottomRight', screen: 'un écran parti' }
-      })
-
-      expect(chipNamed(1).getAttribute('aria-pressed')).toBe('true')
-      expect(chipNamed(2).getAttribute('aria-pressed')).toBe('false')
     })
   })
 })

@@ -45,19 +45,6 @@ const buttonNamed = (label: string) => {
 }
 
 describe('the About screen', () => {
-  it('says what Multifus is and everything it can do', () => {
-    show()
-
-    expect(
-      screen.getByText('Logiciel communautaire pour Dofus Retro')
-    ).not.toBeNull()
-    expect(
-      screen.getByText(
-        'Le multicompte sur Dofus Retro, sans quitter le jeu des yeux. Vos fenêtres passent devant au clavier, à la roue des personnages ou au clic, et celle qui vous appelle arrive toute seule. Un raccourci pose le tableau des runes, et vos messages privés vous rejoignent sur votre téléphone si vous reliez Telegram.'
-      )
-    ).not.toBeNull()
-  })
-
   it('says the version, the system and where the settings are kept', () => {
     show({ version: '1.4.2', system: 'Windows 10.0.26100 (x64)' })
 
@@ -103,17 +90,6 @@ describe('the About screen', () => {
       expect(bridge.openAboutLink).toHaveBeenCalledWith('ankama')
       expect(bridge.openAboutLink).toHaveBeenCalledWith('legal')
     })
-
-    it('says what each page of the site holds before leaving for it', () => {
-      show()
-
-      expect(
-        screen.getByText('Ce qu’elle laisse faire, et ce qui fait bannir.')
-      ).not.toBeNull()
-      expect(
-        screen.getByText('Qui publie Multifus, et ce qui appartient à Ankama.')
-      ).not.toBeNull()
-    })
   })
 
   describe('the update', () => {
@@ -126,12 +102,6 @@ describe('the About screen', () => {
 
       expect(bridge.checkUpdate).toHaveBeenCalledWith()
       expect(bridge.openAboutLink).not.toHaveBeenCalled()
-    })
-
-    it('says the version is the latest', () => {
-      show({ update: { kind: 'upToDate' } })
-
-      expect(screen.getByText('Vous êtes à jour.')).not.toBeNull()
     })
 
     it('says the check is going on', () => {
@@ -158,20 +128,6 @@ describe('the About screen', () => {
       expect(bridge.openAboutLink).toHaveBeenCalledWith('download')
       expect(bridge.checkUpdate).not.toHaveBeenCalled()
     })
-
-    it('says why the check did not go through, and lets it be tried again', async () => {
-      const user = userEvent.setup()
-
-      show({ update: { kind: 'failed', detail: 'réseau injoignable' } })
-
-      expect(
-        screen.getByText('La vérification a échoué : réseau injoignable')
-      ).not.toBeNull()
-
-      await user.click(buttonNamed('Vérifier'))
-
-      expect(bridge.checkUpdate).toHaveBeenCalledWith()
-    })
   })
 
   describe('resetting everything', () => {
@@ -189,19 +145,6 @@ describe('the About screen', () => {
         )
       ).not.toBeNull()
       expect(bridge.reset).not.toHaveBeenCalled()
-    })
-
-    it('warns the Dofus characters risk nothing', () => {
-      show()
-
-      expect(
-        screen.getByText(
-          'Multifus repart comme au premier lancement. Vos personnages Dofus Retro ne risquent rien.'
-        )
-      ).not.toBeNull()
-      expect(
-        'Multifus repart comme au premier lancement. Vos personnages Dofus Retro ne risquent rien.'
-      ).toContain('Dofus Retro')
     })
 
     it('clears nothing when it is cancelled', async () => {

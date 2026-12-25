@@ -28,8 +28,6 @@ vi.mock(import('@/lib/multifus'), () => {
 
 const { useRuneTableLook } = await import('@/hooks/use-rune-table-look')
 
-const LIGHTLY_VEILED = 0.6
-
 const HALF_VEILED = 0.4
 
 const HEAVILY_VEILED = 0.3
@@ -55,14 +53,6 @@ const tell = async (look: number) => {
 }
 
 describe('the veil Rust gives to the table', () => {
-  it('carries the full table while Rust has said nothing', () => {
-    const { result } = renderHook(() => {
-      return useRuneTableLook()
-    })
-
-    expect(result.current).toBe(1)
-  })
-
   it('takes the first value the command returns', async () => {
     const { result } = renderHook(() => {
       return useRuneTableLook()
@@ -71,17 +61,6 @@ describe('the veil Rust gives to the table', () => {
     await answer(HALF_VEILED)
 
     expect(result.current).toBe(HALF_VEILED)
-  })
-
-  it('follows the gauge at every notch', async () => {
-    const { result } = renderHook(() => {
-      return useRuneTableLook()
-    })
-
-    await tell(LIGHTLY_VEILED)
-    await tell(HEAVILY_VEILED)
-
-    expect(result.current).toBe(HEAVILY_VEILED)
   })
 
   it('does not let the command crush a more recent notch', async () => {

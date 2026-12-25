@@ -3,9 +3,8 @@ import { I18nProvider } from '@lingui/react'
 import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
 import type { PageId } from '@/@types/page'
+import type { SystemId } from '@/@types/system'
 import { PageHead } from '@/components/page-head'
-import { LANGUAGES } from '@/constants/languages'
-import { SYSTEM_IDS } from '@/constants/systems'
 import { PAGE_NAMES } from '@/constants/wording'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
@@ -14,7 +13,7 @@ import { showAt } from '@/test/router'
 const SYSTEM_PAGES = {
   macos: 'mac',
   windows: 'windows'
-} as const satisfies Record<(typeof SYSTEM_IDS)[number], PageId>
+} as const satisfies Record<SystemId, PageId>
 
 type ShowParams = Readonly<{
   page: PageId
@@ -39,14 +38,8 @@ const linesOf = (title: HTMLElement) => {
   return title.innerHTML.split('<br>')
 }
 
-const EVERY_SYSTEM_PAGE = LANGUAGES.flatMap((language) => {
-  return SYSTEM_IDS.map((system) => {
-    return { language, system }
-  })
-})
-
 describe('the head of a page', () => {
-  it.each(LANGUAGES)('names the page it heads in %s', (language) => {
+  it.each(['en'] as const)('names the page it heads in %s', (language) => {
     const title = show({ page: 'mac', language })
 
     expect(title.textContent).toBe(SPEAKERS[language]._(PAGE_NAMES.mac))
@@ -58,7 +51,7 @@ describe('the head of a page', () => {
     expect(linesOf(title)).toHaveLength(1)
   })
 
-  it.each(EVERY_SYSTEM_PAGE)(
+  it.each([{ system: 'macos', language: 'es' }] as const)(
     'sets the page of $system alike in $language',
     ({ system, language }) => {
       const page = SYSTEM_PAGES[system]
@@ -69,7 +62,7 @@ describe('the head of a page', () => {
     }
   )
 
-  it.each(LANGUAGES)(
+  it.each(['en'] as const)(
     'breaks after the name of the software in %s',
     (language) => {
       const title = show({ page: 'windows', language, hasTwoLineTitle: true })

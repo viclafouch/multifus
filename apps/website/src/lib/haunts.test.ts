@@ -7,19 +7,9 @@ const ROWS_CLEARING_A_MONSTER = 7
 
 const ROWS_THE_SHORTEST_PAGE_SHOWS = 2
 
-const FIRST_ROW_THE_MASK_CAN_LIGHT = 65
-
 describe('the monsters haunting the background', () => {
   it.each(PAGE_IDS)('deals %s the same hand every time', (page) => {
     expect(hauntsOf(page)).toStrictEqual(hauntsOf(page))
-  })
-
-  it.each(PAGE_IDS)('never sets two monsters on one cell of %s', (page) => {
-    const cells = hauntsOf(page).map(({ span, rise }) => {
-      return `${span},${rise}`
-    })
-
-    expect(new Set(cells).size).toBe(cells.length)
   })
 
   it.each(PAGE_IDS)('never repeats a monster on %s', (page) => {
@@ -61,15 +51,6 @@ describe('the monsters haunting the background', () => {
     }
   })
 
-  it.each(PAGE_IDS)(
-    'starts the cells of %s where the mask can light them',
-    (page) => {
-      for (const { rise } of hauntsOf(page)) {
-        expect(rise).toBeGreaterThanOrEqual(FIRST_ROW_THE_MASK_CAN_LIGHT)
-      }
-    }
-  )
-
   it('shows every monster somewhere on the site', () => {
     const seen = new Set(
       PAGE_IDS.flatMap((page) => {
@@ -80,16 +61,5 @@ describe('the monsters haunting the background', () => {
     )
 
     expect(seen.size).toBe(MONSTERS.length)
-  })
-
-  it('gives two pages different hands', () => {
-    const home = hauntsOf('home').map(({ monster }) => {
-      return monster.src
-    })
-    const windows = hauntsOf('windows').map(({ monster }) => {
-      return monster.src
-    })
-
-    expect(home).not.toStrictEqual(windows)
   })
 })

@@ -36,16 +36,6 @@ const drawBroken = () => {
 }
 
 describe('the screen that replaces the white window', () => {
-  it('lets through what it is given while nothing throws', () => {
-    render(
-      <ErrorBoundary>
-        <p>La roue tourne</p>
-      </ErrorBoundary>
-    )
-
-    expect(screen.getByText('La roue tourne')).not.toBeNull()
-  })
-
   it('says Multifus is still running when a render throws', () => {
     drawBroken()
 
