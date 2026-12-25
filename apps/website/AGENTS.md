@@ -1,9 +1,5 @@
 Le site.
 
-**Une seule facture.** Vercel est en plan Pro, et Vercel Analytics avec ses
-événements personnalisés tient dedans. Le reste est gratuit : la Search Console,
-et rien d'autre. Une fonctionnalité qui ajoute une facture n'existe pas.
-
 **Le téléphone d'abord.** Une mise en page se dessine et se vérifie en 390 px,
 puis on l'élargit à la tablette et au bureau.
 

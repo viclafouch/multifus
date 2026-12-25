@@ -23,7 +23,9 @@ allow-git = []
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
-deny = []
+deny = [
+  { crate = "tao:>=0.37.1", reason = "shows a non-focusable window with activation on Windows, which can minimise the game, until https://github.com/tauri-apps/tao/pull/1358 ships" },
+]
 
 [licenses]
 confidence-threshold = 0.93

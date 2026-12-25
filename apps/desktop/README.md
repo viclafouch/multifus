@@ -67,16 +67,14 @@ compromised version to every player. At launch it reads the latest published
 tag from the GitHub API, and a newer one opens the download page of the site.
 
 Copies up to 0.3.0 still carry the Tauri updater, which reads `latest.json`
-from the latest release. So the release keeps `createUpdaterArtifacts` and
-`plugins.updater.pubkey` until 0.4.0 is published, the version that carries
-those copies over. The key pair lives in `~/.tauri/multifus.key` and its
+from the latest release. So each release keeps `createUpdaterArtifacts` and
+`plugins.updater.pubkey`, which carry those copies over. The key pair lives in `~/.tauri/multifus.key` and its
 `.pub`, with an empty password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` stays
 unset.
 
 The Developer ID Application certificate expires on 17 September 2031. Its
-private key, the `.p12` and its password are in `~/.apple-developer-id/`. The
-first notarization of the account took Apple about ten hours; the next ones take
-minutes.
+private key, the `.p12` and its password are in `~/.apple-developer-id/`.
+Notarization takes minutes.
 
 The Windows installer is not Authenticode signed. SmartScreen warns on the first
 downloads of each version, an unsigned file carrying no reputation into the
