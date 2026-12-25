@@ -13,7 +13,7 @@ A line that reads as a mistake, and is not, may carry one comment of one line
 saying why it stays. A `SAFETY:` note on an `unsafe` block is such a line, and it
 names its invariant in one sentence.
 
-Everything else is a naming problem, or a line for `docs/plan-<subject>.md`.
+Everything else is a naming problem.
 
 ### Never
 
