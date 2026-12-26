@@ -24,7 +24,7 @@ const bridge = {
   wheelDisplay: vi.fn()
 }
 
-vi.mock(import('@/lib/multifus'), () => {
+vi.mock(import('@/lib/wheel'), () => {
   return bridge
 })
 

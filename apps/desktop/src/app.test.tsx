@@ -21,7 +21,6 @@ const bridge = {
   onNavigate: vi.fn(),
   snapshot: vi.fn(),
   bannerScreens: vi.fn(),
-  wheelDisplay: vi.fn(),
   clients: vi.fn(pending),
   watchClients: vi.fn(pending),
   onClients: vi.fn(pending),
@@ -30,12 +29,27 @@ const bridge = {
   revealJournal: vi.fn(pending),
   revealConfig: vi.fn(pending),
   revealQuarantinedConfig: vi.fn(pending),
-  closeRuneTable: vi.fn(pending),
   windowPainted: vi.fn(pending)
+}
+
+const wheelBridge = {
+  wheelDisplay: vi.fn()
+}
+
+const runeTableBridge = {
+  closeRuneTable: vi.fn(pending)
 }
 
 vi.mock(import('@/lib/multifus'), () => {
   return bridge
+})
+
+vi.mock(import('@/lib/wheel'), () => {
+  return wheelBridge
+})
+
+vi.mock(import('@/lib/rune-table'), () => {
+  return runeTableBridge
 })
 
 const { App } = await import('@/app')
@@ -44,7 +58,7 @@ const open = async (snapshot: Snapshot) => {
   bridge.onSnapshot.mockResolvedValue(ignore)
   bridge.snapshot.mockResolvedValue(snapshot)
   bridge.bannerScreens.mockResolvedValue([])
-  bridge.wheelDisplay.mockResolvedValue(null)
+  wheelBridge.wheelDisplay.mockResolvedValue(null)
   bridge.onNavigate.mockImplementation(async (handle: TrayHandler) => {
     tray.asked = handle
 
@@ -120,7 +134,7 @@ describe('the snapshot taken before the first scan', () => {
       })
     )
     bridge.bannerScreens.mockResolvedValue([])
-    bridge.wheelDisplay.mockResolvedValue(null)
+    wheelBridge.wheelDisplay.mockResolvedValue(null)
 
     render(<App />)
 
@@ -236,7 +250,7 @@ describe('the Multifus window', () => {
     await navigateTo('settings')
     await user.keyboard('{Escape}')
 
-    expect(bridge.closeRuneTable).toHaveBeenCalledExactlyOnceWith()
+    expect(runeTableBridge.closeRuneTable).toHaveBeenCalledExactlyOnceWith()
   })
 
   it('leaves Escape alone while no preview is open', async () => {
@@ -246,7 +260,7 @@ describe('the Multifus window', () => {
 
     await user.keyboard('{Escape}')
 
-    expect(bridge.closeRuneTable).not.toHaveBeenCalled()
+    expect(runeTableBridge.closeRuneTable).not.toHaveBeenCalled()
   })
 
   it('goes back home on Escape', async () => {

@@ -9,9 +9,11 @@ import { SYSTEM_IDS } from '@/constants/systems'
 import { TRAILER, TRAILER_TITLE } from '@/constants/trailer'
 import { HOST } from '@/env'
 import type { PathParams } from '@/helpers/page'
-import { type SchemaNode, schemaOf, scriptOf } from '@/helpers/schema'
+import { schemaOf, scriptOf } from '@/helpers/schema'
 import { SPEAKERS } from '@/lib/i18n'
 import { embedOf } from '@/lib/youtube'
+
+type SchemaNode = Parameters<typeof scriptOf>[0][number]
 
 const ADDRESS_KEYS = new Set([
   '@id',

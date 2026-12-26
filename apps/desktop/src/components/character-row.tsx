@@ -15,15 +15,15 @@ import {
   TooltipContent,
   TooltipTrigger
 } from '@/components/ui/tooltip'
-import type { ColorHolders } from '@/helpers/colors'
-import { portraitFor } from '@/helpers/portrait'
 import {
   characterMarksLabel,
   characterMarksTooltip,
   characterRemoveLabel,
   characterState,
   characterSubLine
-} from '@/helpers/wording'
+} from '@/helpers/character-lines'
+import type { ColorHolders } from '@/helpers/colors'
+import { portraitFor } from '@/helpers/portrait'
 import type { characterMarks } from '@/lib/character-marks'
 
 type RowActions = ReturnType<typeof characterMarks> &

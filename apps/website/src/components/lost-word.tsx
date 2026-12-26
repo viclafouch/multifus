@@ -12,7 +12,7 @@ export const LOST_PROMISE = msg`L’adresse est peut-être mal recopiée, ou la 
 
 const BACK_HOME = msg`Retour à l’accueil`
 
-export type LostLevel = Extract<HeadingLevel, 1 | 2>
+type LostLevel = Extract<HeadingLevel, 1 | 2>
 
 const TITLE_SIZES = {
   1: 'text-banner',

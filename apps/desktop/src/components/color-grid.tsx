@@ -7,8 +7,8 @@ import { ColorSwatch } from '@/components/color-swatch'
 import { Legend } from '@/components/layout/legend'
 import { COLORS, COLOR_TINTS } from '@/constants/colors'
 import { COLOR_LABELS } from '@/constants/roster'
+import { colorReadout } from '@/helpers/character-lines'
 import { type ColorHolders, holderOf } from '@/helpers/colors'
-import { colorReadout } from '@/helpers/wording'
 
 const NO_COLOR = 'none'
 

@@ -15,7 +15,7 @@ import { DEMO_FEWEST, DEMO_USUAL } from '@/constants/wheel'
 import { acceleratorOf } from '@/helpers/accelerator'
 import { useDraft } from '@/hooks/use-draft'
 import { useWheelDisplay } from '@/hooks/use-wheel-display'
-import { previewWheel, setWheelDiameter } from '@/lib/multifus'
+import { previewWheel, setWheelDiameter } from '@/lib/wheel'
 import { WheelDrawing } from '@/screens/characters/wheel-drawing'
 
 type WheelPanelProps = Readonly<{

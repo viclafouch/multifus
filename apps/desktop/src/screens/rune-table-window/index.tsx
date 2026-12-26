@@ -9,7 +9,7 @@ import {
   moveRuneTable,
   runeTableMeasured,
   runeTableSettled
-} from '@/lib/multifus'
+} from '@/lib/rune-table'
 import { forget } from '@/lib/utils'
 import { RuneSheet } from '@/screens/rune-table-window/rune-sheet'
 

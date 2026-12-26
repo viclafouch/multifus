@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
-import { Button } from '@multifus/retro'
+import { buttonVariants, cn } from '@multifus/retro'
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/ssr/DownloadSimple'
 import type { PageId } from '@/@types/page'
 import { BrandMark } from '@/components/brand-mark'
@@ -44,15 +44,17 @@ export const SiteHeader = ({ page }: SiteHeaderProps) => {
           <MastLink page="comparison" />
           <HelpMenu page={page} />
           <LanguageBar page={page} className="ml-auto hidden lg:flex" />
-          <Button
-            variant={isOnDownload ? 'slate' : 'leaf'}
-            nativeButton={false}
-            className="hidden lg:inline-flex"
-            render={<PageLink page="download" isBare className="sighted" />}
+          <PageLink
+            page="download"
+            isBare
+            className={cn(
+              buttonVariants({ variant: isOnDownload ? 'slate' : 'leaf' }),
+              'hidden lg:inline-flex'
+            )}
           >
             <DownloadSimpleIcon weight="bold" aria-hidden />
             {i18n._(PAGE_NAMES.download)}
-          </Button>
+          </PageLink>
           <MastMenu page={page} />
         </nav>
         {offered === null ? null : (

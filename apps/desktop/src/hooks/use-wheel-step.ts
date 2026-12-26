@@ -1,8 +1,8 @@
 import React from 'react'
 import type { WheelStep } from '@/@types/wheel'
 import { useWheelWiped } from '@/hooks/use-wheel-wiped'
-import { onWheelAim, onWheelStep, onWheelWipe, wheelStep } from '@/lib/multifus'
 import { forget } from '@/lib/utils'
+import { onWheelAim, onWheelStep, onWheelWipe, wheelStep } from '@/lib/wheel'
 
 export const useWheelStep = () => {
   const [step, setStep] = React.useState<WheelStep | null>(null)

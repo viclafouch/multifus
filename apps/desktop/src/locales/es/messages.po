@@ -66,19 +66,19 @@ msgstr "{connected, plural, one {# conectado} other {# conectados}}"
 msgid "{draft} px"
 msgstr "{draft} px"
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : {nickname} au premier plan."
 msgstr "{label}: {nickname} al frente."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : {nickname} exclu."
 msgstr "{label}: {nickname} apartado."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : {nickname} n’est pas encore dans le roster."
 msgstr "{label}: {nickname} todavía no está en el roster."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : {nickname} réintégré."
 msgstr "{label}: {nickname} reintegrado."
 
@@ -86,31 +86,31 @@ msgstr "{label}: {nickname} reintegrado."
 msgid "{label} : homme ou femme ?"
 msgstr "{label}: ¿hombre o mujer?"
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : ignoré, aucune fenêtre Dofus au premier plan."
 msgstr "{label}: ignorado, ninguna ventana de Dofus al frente."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : impossible de savoir quelle fenêtre est au premier plan ({detail})."
 msgstr "{label}: no hay forma de saber qué ventana está al frente ({detail})."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : la fenêtre de {nickname} a disparu."
 msgstr "{label}: la ventana de {nickname} ha desaparecido."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : le système a refusé de ramener {nickname} au premier plan ({detail})."
 msgstr "{label}: el sistema se ha negado a traer a {nickname} al frente ({detail})."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : personne dans le défilement."
 msgstr "{label}: no hay nadie en el ciclo."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : vous êtes déjà sur {nickname}."
 msgstr "{label}: ya estás en {nickname}."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "{label} : vous n’en avez pas encore choisi un."
 msgstr "{label}: todavía no has elegido ninguno."
 
@@ -126,11 +126,11 @@ msgstr "{label} hombre"
 msgid "{label} pour {nickname}"
 msgstr "{label} para {nickname}"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "{names} n’a pas de sexe : il ne bougera pas."
 msgstr "{names} no tiene sexo: no se moverá."
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "{names} n’ont pas de sexe : ils ne bougeront pas."
 msgstr "{names} no tienen sexo: no se moverán."
 
@@ -142,7 +142,7 @@ msgstr "{nickname}: mensaje privado enviado al teléfono."
 msgid "{nickname} comme personnage principal"
 msgstr "{nickname} como personaje principal"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "{nickname} dans le défilement et l’AutoFocus"
 msgstr "{nickname} en el ciclo y en el AutoFocus"
 
@@ -214,7 +214,7 @@ msgstr "{nickname} retirado del roster."
 msgid "{online, plural, one {Multifus voit # personnage} other {Multifus voit # personnages}}"
 msgstr "{online, plural, one {Multifus ve # personaje} other {Multifus ve # personajes}}"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "{rest, plural, one {# autre} other {# autres}}"
 msgstr "{rest, plural, one {# más} other {# más}}"
 
@@ -477,7 +477,7 @@ msgstr "al mantener"
 msgid "Aucun client ouvert"
 msgstr "Ningún cliente abierto"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Aucun homme connecté"
 msgstr "Ningún hombre conectado"
 
@@ -496,7 +496,7 @@ msgstr "Ninguna"
 msgid "aucune combinaison"
 msgstr "ninguna combinación"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Aucune couleur"
 msgstr "Ningún color"
 
@@ -504,7 +504,7 @@ msgstr "Ningún color"
 msgid "aucune entrée"
 msgstr "ninguna entrada"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Aucune femme connectée"
 msgstr "Ninguna mujer conectada"
 
@@ -600,15 +600,15 @@ msgstr "Aviso enviado: un personaje reenviado se ha desconectado."
 msgid "Avis envoyé : une déconnexion, et plus personne de relayé connecté."
 msgstr "Aviso enviado: una desconexión, y ya no queda nadie reenviado conectado."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Barre système : {nickname} au premier plan."
 msgstr "Bandeja del sistema: {nickname} al frente."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Barre système : la fenêtre de {nickname} a disparu."
 msgstr "Bandeja del sistema: la ventana de {nickname} ha desaparecido."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Barre système : le système a refusé de ramener {nickname} au premier plan ({detail})."
 msgstr "Bandeja del sistema: el sistema se ha negado a traer a {nickname} al frente ({detail})."
 
@@ -700,7 +700,7 @@ msgstr "Esta tecla no puede servir de atajo."
 msgid "Changer de classe"
 msgstr "Cambiar de clase"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Changer la classe, le sexe ou la couleur de {nickname}"
 msgstr "Cambiar la clase, el sexo o el color de {nickname}"
 
@@ -728,11 +728,11 @@ msgstr "Caza"
 msgid "Chemin copié"
 msgstr "Ruta copiada"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Choisir la classe de {nickname}"
 msgstr "Elegir la clase de {nickname}"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Choisir le sexe de {nickname}"
 msgstr "Elegir el sexo de {nickname}"
 
@@ -744,7 +744,7 @@ msgstr "Cielo"
 msgid "Classe"
 msgstr "Clase"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Classe à choisir"
 msgstr "Clase por elegir"
 
@@ -868,7 +868,7 @@ msgstr "Configuración no guardada"
 msgid "Configuration remise à zéro."
 msgstr "Configuración restablecida."
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Connecté"
 msgstr "Conectado"
 
@@ -944,11 +944,11 @@ msgstr "En el juego"
 msgid "De faux personnages ici comme à l’essai, les vôtres en jeu."
 msgstr "Personajes falsos aquí y en la prueba, los tuyos en el juego."
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Déconnecté"
 msgstr "Desconectado"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Déconnecté, il ne défile pas"
 msgstr "Desconectado, no entra en el ciclo"
 
@@ -964,7 +964,7 @@ msgstr "Desafío"
 msgid "Déjà fait : votre Windows ne colle jamais les fenêtres ensemble."
 msgstr "Ya está hecho: tu Windows nunca pega las ventanas unas con otras."
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "déjà pris par {holder}"
 msgstr "ya lo tiene {holder}"
 
@@ -1224,7 +1224,7 @@ msgstr "apagado"
 msgid "Éteint"
 msgstr "Apagado"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Exclu des raccourcis"
 msgstr "Apartado de los atajos"
 
@@ -1232,11 +1232,11 @@ msgstr "Apartado de los atajos"
 msgid "Exclure ou réintégrer"
 msgstr "Apartar o reintegrar"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Exclure tous les hommes"
 msgstr "Apartar a todos los hombres"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Exclure toutes les femmes"
 msgstr "Apartar a todas las mujeres"
 
@@ -1256,7 +1256,7 @@ msgstr "Feca"
 msgid "Femme"
 msgstr "Mujer"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Femmes dans le défilement et l’AutoFocus"
 msgstr "Mujeres en el ciclo y en el AutoFocus"
 
@@ -1323,7 +1323,7 @@ msgstr "Grupo"
 msgid "Homme"
 msgstr "Hombre"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Hommes dans le défilement et l’AutoFocus"
 msgstr "Hombres en el ciclo y en el AutoFocus"
 
@@ -1428,7 +1428,7 @@ msgstr "Esta pantalla se ha parado"
 msgid "L’essai"
 msgstr "La prueba"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "L’exclure du défilement, du Déplacement rapide et de l’AutoFocus"
 msgstr "Apartarlo del ciclo, del Movimiento rápido y del AutoFocus"
 
@@ -1508,15 +1508,15 @@ msgstr "La respuesta a un atajo"
 msgid "La roue"
 msgstr "La rueda"
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "La roue : la fenêtre de {nickname} a disparu."
 msgstr "La rueda: la ventana de {nickname} ha desaparecido."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "La roue : le système a refusé de ramener {nickname} devant ({detail})."
 msgstr "La rueda: el sistema se ha negado a traer a {nickname} al frente ({detail})."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "La roue a ramené {nickname} devant."
 msgstr "La rueda ha traído a {nickname} al frente."
 
@@ -1549,7 +1549,7 @@ msgstr "El tamaño de tus ventanas de Dofus Retro"
 msgid "La tête de classe dans la barre des tâches"
 msgstr "El icono de clase en la barra de tareas"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "La tête de classe est coupée dans les Paramètres : le client garde son logo Dofus."
 msgstr "El icono de clase está apagado en Ajustes: el cliente conserva su logo de Dofus."
 
@@ -1661,7 +1661,7 @@ msgstr "El peso de las runas, sobre la ventana del juego."
 msgid "Le projet"
 msgstr "El proyecto"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Le réintégrer au défilement, au Déplacement rapide et à l’AutoFocus"
 msgstr "Devolverlo al ciclo, al Movimiento rápido y al AutoFocus"
 
@@ -1888,7 +1888,7 @@ msgstr "Actualización: {update}"
 msgid "Mise en route"
 msgstr "Puesta en marcha"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Modifier"
 msgstr "Editar"
 
@@ -2356,31 +2356,31 @@ msgstr "Ra"
 msgid "Raccourci"
 msgstr "Atajo"
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : ignoré, aucune fenêtre Dofus au premier plan."
 msgstr "Atajo de {nickname}: ignorado, ninguna ventana de Dofus al frente."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : il n’est plus dans le roster."
 msgstr "Atajo de {nickname}: ya no está en el roster."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : impossible de savoir quelle fenêtre est au premier plan ({detail})."
 msgstr "Atajo de {nickname}: no hay forma de saber qué ventana está al frente ({detail})."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : le système a refusé de le ramener au premier plan ({detail})."
 msgstr "Atajo de {nickname}: el sistema se ha negado a traerlo al frente ({detail})."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : sa fenêtre a disparu."
 msgstr "Atajo de {nickname}: su ventana ha desaparecido."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : sa fenêtre passe au premier plan."
 msgstr "Atajo de {nickname}: su ventana pasa al frente."
 
-#: src/helpers/journal-action-lines.ts
+#: src/helpers/journal-focus-lines.ts
 msgid "Raccourci de {nickname} : vous y êtes déjà."
 msgstr "Atajo de {nickname}: ya estás ahí."
 
@@ -2436,11 +2436,11 @@ msgstr "Ajustar"
 msgid "Réinitialiser"
 msgstr "Restablecer"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Réintégrer tous les hommes"
 msgstr "Reintegrar a todos los hombres"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Réintégrer toutes les femmes"
 msgstr "Reintegrar a todas las mujeres"
 
@@ -2497,7 +2497,7 @@ msgstr "Resistencia fija"
 msgid "Résistances"
 msgstr "Resistencias"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Retirer {nickname} du roster"
 msgstr "Quitar a {nickname} del roster"
 
@@ -2639,7 +2639,7 @@ msgstr "Solo el apodo en la barra de tareas"
 msgid "Sexe"
 msgstr "Sexo"
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Sexe à choisir"
 msgstr "Sexo por elegir"
 
@@ -2680,7 +2680,7 @@ msgstr "Carac."
 msgid "Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie."
 msgstr "En Mac, Multifus va mejor sin pantalla completa: mantén todos tus clientes de Dofus Retro en el mismo escritorio, en ventana maximizada."
 
-#: src/helpers/wording.ts
+#: src/helpers/character-lines.ts
 msgid "Sur votre Mac, la tête reste ici : le client garde son logo Dofus."
 msgstr "En tu Mac, la cabeza se queda aquí: el cliente mantiene su logo de Dofus."
 

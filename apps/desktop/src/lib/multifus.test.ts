@@ -9,6 +9,10 @@ import WHEEL_SOURCE from '../../src-tauri/src/app/wheel.rs?raw'
 import HANDLER_SOURCE from '../../src-tauri/src/lib.rs?raw'
 
 const multifus = await import('@/lib/multifus')
+const runeTable = await import('@/lib/rune-table')
+const wheel = await import('@/lib/wheel')
+
+const bridge = { ...multifus, ...runeTable, ...wheel }
 
 declare global {
   // oxlint-disable-next-line consistent-type-definitions -- a global augmentation only takes an interface
@@ -127,7 +131,7 @@ const sorted = (names: readonly string[]) => {
   return names.toSorted(alphabetically)
 }
 
-type Bridge = typeof multifus
+type Bridge = typeof bridge
 
 type CommandName = Exclude<keyof Bridge, `on${Capitalize<string>}`>
 
@@ -141,7 +145,7 @@ type Commands = {
   ) => ReturnType<Bridge[Name]>
 }
 
-const commands: Commands = multifus
+const commands: Commands = bridge
 
 const callOf = <Name extends CommandName>(
   name: Name,
@@ -286,13 +290,13 @@ describe('the bridge to Rust', () => {
     clearMocks()
   })
 
-  it('covers every function of the module', () => {
+  it('covers every function of the modules', () => {
     const covered = CALLS.map((call) => {
       return call.name
     })
 
     expect(sorted([...covered, ...LISTENERS])).toStrictEqual(
-      sorted(Object.keys(multifus))
+      sorted(Object.keys(bridge))
     )
   })
 
@@ -340,25 +344,25 @@ describe('the bridge to Rust', () => {
   })
 
   it('listens to the wheel on the channel wheel.rs emits', async () => {
-    await multifus.onWheelStep(() => {})
+    await wheel.onWheelStep(() => {})
 
     expect(listenedEvent()).toBe(rustConstant(WHEEL_SOURCE, 'STEP_EVENT'))
   })
 
   it('listens to the aimed slice on the channel the wheel thread emits', async () => {
-    await multifus.onWheelAim(() => {})
+    await wheel.onWheelAim(() => {})
 
     expect(listenedEvent()).toBe(rustConstant(WHEEL_SOURCE, 'AIM_EVENT'))
   })
 
   it('listens to the wiping of the wheel on the channel wheel.rs emits', async () => {
-    await multifus.onWheelWipe(() => {})
+    await wheel.onWheelWipe(() => {})
 
     expect(listenedEvent()).toBe(rustConstant(WHEEL_SOURCE, 'WIPE_EVENT'))
   })
 
   it('listens to the veil of the table on the channel rune_table.rs emits', async () => {
-    await multifus.onRuneTableLook(() => {})
+    await runeTable.onRuneTableLook(() => {})
 
     expect(listenedEvent()).toBe(rustConstant(RUNE_TABLE_SOURCE, 'LOOK_EVENT'))
   })

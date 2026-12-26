@@ -25,11 +25,11 @@ import { useShowWhenPainted } from '@/hooks/use-show-when-painted'
 import { useTrayNavigation } from '@/hooks/use-tray-navigation'
 import { showAnchor } from '@/lib/anchor'
 import {
-  closeRuneTable,
   dismissCheckNotice,
   dismissConfigProblem,
   revealQuarantinedConfig
 } from '@/lib/multifus'
+import { closeRuneTable } from '@/lib/rune-table'
 import { forget } from '@/lib/utils'
 import { ClearingScreen } from '@/screens/clearing'
 import { DeferredMap } from '@/screens/deferred-map'

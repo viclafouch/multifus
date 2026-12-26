@@ -6,14 +6,21 @@ import { characterOf, displayOf, pending, wheelSizeOf } from '@/test/doubles'
 import { askForLessMotion } from '@/test/media'
 
 const bridge = {
+  setLoopSeen: vi.fn(pending)
+}
+
+const wheelBridge = {
   wheelDisplay: vi.fn(),
   setWheelDiameter: vi.fn(pending),
-  setLoopSeen: vi.fn(pending),
   previewWheel: vi.fn(pending)
 }
 
 vi.mock(import('@/lib/multifus'), () => {
   return bridge
+})
+
+vi.mock(import('@/lib/wheel'), () => {
+  return wheelBridge
 })
 
 const { CharactersScreen } = await import('@/screens/characters')
@@ -28,7 +35,7 @@ const show = ({ characters = [], isStill = false }: ShowParams = {}) => {
     askForLessMotion()
   }
 
-  bridge.wheelDisplay.mockResolvedValue(displayOf())
+  wheelBridge.wheelDisplay.mockResolvedValue(displayOf())
 
   return render(
     <TooltipProvider>

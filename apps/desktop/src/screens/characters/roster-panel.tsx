@@ -7,13 +7,13 @@ import { CharacterRow } from '@/components/character-row'
 import { GenderToggle } from '@/components/gender-toggle'
 import { PanelHeader } from '@/components/layout/panel-header'
 import { GENDERS } from '@/constants/roster'
-import { colorHolders } from '@/helpers/colors'
-import { genderGroupOf, genderlessNicknames, rankOf } from '@/helpers/cycle'
 import {
   genderGroupHint,
   genderGroupLabel,
   missingGenderLine
-} from '@/helpers/wording'
+} from '@/helpers/character-lines'
+import { colorHolders } from '@/helpers/colors'
+import { genderGroupOf, genderlessNicknames, rankOf } from '@/helpers/cycle'
 import { useCycleOrder } from '@/hooks/use-cycle-order'
 import { characterMarks } from '@/lib/character-marks'
 import { DRAG_MODIFIERS, dragAccessibility } from '@/lib/drag'

@@ -12,7 +12,6 @@ import type { Class, Color, Gender } from '@/@types/roster'
 import type { ShortcutAction } from '@/@types/shortcuts'
 import type { Clients, ScreenName, Snapshot } from '@/@types/snapshot'
 import type { BannerCorner, BannerStep } from '@/@types/walk'
-import type { WheelStep } from '@/@types/wheel'
 
 const SNAPSHOT_EVENT = 'multifus://snapshot'
 
@@ -172,122 +171,8 @@ export const onBannerStep = async (handle: (step: BannerStep) => void) => {
 
 type BannerStepEvent = { readonly payload: BannerStep }
 
-export const setWheelDiameter = async (diameter: number) => {
-  return invoke<Snapshot>('set_wheel_diameter', { diameter })
-}
-
 export const setLoopSeen = async (loop: LoopName) => {
   return invoke<Snapshot>('set_loop_seen', { loop })
-}
-
-export const previewWheel = async (crowd: number) => {
-  return invoke<Snapshot>('preview_wheel', { crowd })
-}
-
-export const wheelDisplay = async () => {
-  return invoke<Display | null>('wheel_display')
-}
-
-export const wheelStep = async () => {
-  return invoke<WheelStep | null>('wheel_step')
-}
-
-export const wheelWiped = async (generation: number) => {
-  return invoke<null>('wheel_wiped', { generation })
-}
-
-const WHEEL_EVENT = 'multifus://wheel'
-
-export const onWheelStep = async (handle: (step: WheelStep) => void) => {
-  return listen<WheelStep>(WHEEL_EVENT, ({ payload }: WheelStepEvent) => {
-    handle(payload)
-  })
-}
-
-type WheelStepEvent = { readonly payload: WheelStep }
-
-const WHEEL_AIM_EVENT = 'multifus://wheel-aim'
-
-export const onWheelAim = async (handle: (hovered: number | null) => void) => {
-  return listen<number | null>(
-    WHEEL_AIM_EVENT,
-    ({ payload }: WheelAimEvent) => {
-      handle(payload)
-    }
-  )
-}
-
-type WheelAimEvent = { readonly payload: number | null }
-
-const WHEEL_WIPE_EVENT = 'multifus://wheel-wipe'
-
-export const onWheelWipe = async (handle: (generation: number) => void) => {
-  return listen<number>(WHEEL_WIPE_EVENT, ({ payload }: WheelWipeEvent) => {
-    handle(payload)
-  })
-}
-
-type WheelWipeEvent = { readonly payload: number }
-
-export const sizeRuneTable = async (width: number) => {
-  return invoke<null>('size_rune_table', { width })
-}
-
-export const setRuneTableWidth = async (width: number) => {
-  return invoke<Snapshot>('set_rune_table_width', { width })
-}
-
-export const fadeRuneTable = async (transparency: number) => {
-  return invoke<null>('fade_rune_table', { transparency })
-}
-
-export const setRuneTableTransparency = async (transparency: number) => {
-  return invoke<Snapshot>('set_rune_table_transparency', { transparency })
-}
-
-export const runeTableLook = async () => {
-  return invoke<number>('rune_table_look')
-}
-
-const RUNE_TABLE_LOOK_EVENT = 'multifus://rune-table-look'
-
-export const onRuneTableLook = async (handle: (look: number) => void) => {
-  return listen<number>(
-    RUNE_TABLE_LOOK_EVENT,
-    ({ payload }: RuneTableLookEvent) => {
-      handle(payload)
-    }
-  )
-}
-
-type RuneTableLookEvent = { readonly payload: number }
-
-export const setRuneTableEverywhere = async (everywhere: boolean) => {
-  return invoke<Snapshot>('set_rune_table_everywhere', { everywhere })
-}
-
-export const previewRuneTable = async () => {
-  return invoke<Snapshot>('preview_rune_table')
-}
-
-export const closeRuneTable = async () => {
-  return invoke<Snapshot>('close_rune_table')
-}
-
-export const moveRuneTable = async (byX: number, byY: number) => {
-  return invoke<null>('move_rune_table', { byX, byY })
-}
-
-export const runeTableSettled = async () => {
-  return invoke<null>('rune_table_settled')
-}
-
-export const recallRuneTable = async () => {
-  return invoke<Snapshot>('recall_rune_table')
-}
-
-export const runeTableMeasured = async (ratio: number) => {
-  return invoke<null>('rune_table_measured', { ratio })
 }
 
 export const note = async () => {

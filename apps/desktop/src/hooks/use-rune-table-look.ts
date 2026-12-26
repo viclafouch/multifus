@@ -1,5 +1,5 @@
 import React from 'react'
-import { onRuneTableLook, runeTableLook } from '@/lib/multifus'
+import { onRuneTableLook, runeTableLook } from '@/lib/rune-table'
 import { forget } from '@/lib/utils'
 
 export const useRuneTableLook = () => {

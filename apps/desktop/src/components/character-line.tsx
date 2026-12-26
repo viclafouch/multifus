@@ -2,8 +2,11 @@ import React from 'react'
 import type { Character } from '@/@types/roster'
 import { CharacterMedallion } from '@/components/character-medallion'
 import { ColorStripe } from '@/components/color-stripe'
+import {
+  characterPresence,
+  characterPresenceSubLine
+} from '@/helpers/character-lines'
 import { portraitFor } from '@/helpers/portrait'
-import { characterPresence, characterPresenceSubLine } from '@/helpers/wording'
 
 type CharacterLineProps = Readonly<{
   character: Character

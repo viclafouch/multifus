@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
-import { Button } from '@multifus/retro'
+import { Button, buttonVariants } from '@multifus/retro'
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/ssr/DownloadSimple'
 import { ListIcon } from '@phosphor-icons/react/dist/ssr/List'
 import { XIcon } from '@phosphor-icons/react/dist/ssr/X'
@@ -36,15 +36,17 @@ export const MastMenu = ({ page }: MastMenuProps) => {
   return (
     <>
       <div className="ml-auto flex items-center gap-2 lg:hidden">
-        <Button
-          variant={isOnDownload ? 'slate' : 'leaf'}
-          size="icon-thumb"
-          nativeButton={false}
+        <PageLink
+          page="download"
+          isBare
           aria-label={i18n._(PAGE_NAMES.download)}
-          render={<PageLink page="download" isBare className="sighted" />}
+          className={buttonVariants({
+            variant: isOnDownload ? 'slate' : 'leaf',
+            size: 'icon-thumb'
+          })}
         >
           <DownloadSimpleIcon weight="bold" aria-hidden className="size-5" />
-        </Button>
+        </PageLink>
         <Button
           variant="slate"
           size="icon-thumb"
