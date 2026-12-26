@@ -1,5 +1,11 @@
 # Patch notes
 
+## Unreleased
+
+### Fixed
+
+- On Mac, when Multifus started with the computer, it took the keyboard from the window you were in. It now starts without disturbing you.
+
 ## 0.4.2 - 2026-12-23
 
 ### Fixed

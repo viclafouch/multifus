@@ -41,13 +41,13 @@ export const RivalTable = ({ isPeek = false }: RivalTableProps) => {
 
   const ledger = (
     <div className="relative">
-      <div className="glass ledger overflow-x-auto overscroll-x-none">
+      <div className="glass overflow-x-auto overscroll-x-none ledger">
         <table
           aria-describedby={isPeek ? undefined : SURVEY_ANCHOR}
           className="w-full min-w-lintel border-collapse text-left"
         >
           <thead>
-            <tr className="rule border-b">
+            <tr className="border-b rule">
               <th
                 scope="col"
                 className={cn(NAME_CELL, 'text-aside font-normal text-band')}
@@ -78,7 +78,7 @@ export const RivalTable = ({ isPeek = false }: RivalTableProps) => {
           <tbody>
             {traits.map((trait) => {
               return (
-                <tr key={trait} className="rule border-b last:border-b-0">
+                <tr key={trait} className="border-b rule last:border-b-0">
                   <th
                     scope="row"
                     className={cn(

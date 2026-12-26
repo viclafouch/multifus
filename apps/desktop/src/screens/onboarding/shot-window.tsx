@@ -17,7 +17,7 @@ export const ShotWindow = ({ source, alt, variant, size }: ShotWindowProps) => {
         {t`Voir l’image`}
       </DialogTrigger>
       <ShotSheet alt={alt}>
-        <div className="frame pointer-events-auto relative min-w-0 rounded-sm p-2">
+        <div className="pointer-events-auto relative min-w-0 rounded-sm frame p-2">
           <img
             src={source}
             alt={alt}

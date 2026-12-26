@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Bold, List } from 'lucide-react'
+import { LetterB, List } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { Button } from '@multifus/retro'
 import type { Editor } from '@tiptap/core'
@@ -61,7 +61,7 @@ export const FormatButtons = ({ editor }: FormatButtonsProps) => {
         onPointerDown={handlePointerDown}
         onClick={handleBold}
       >
-        <Bold aria-hidden strokeWidth={2.5} />
+        <LetterB strokeWidth={2.5} />
       </Button>
       <Button
         variant="bare"
@@ -76,7 +76,7 @@ export const FormatButtons = ({ editor }: FormatButtonsProps) => {
         onPointerDown={handlePointerDown}
         onClick={handleList}
       >
-        <List aria-hidden strokeWidth={2} />
+        <List strokeWidth={2} />
       </Button>
     </>
   )

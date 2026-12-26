@@ -109,7 +109,7 @@ export const WindowsScreen = ({ page }: WindowsScreenProps) => {
             <Question ask={QUESTIONS.allowed.ask} icon={ShieldCheckIcon}>
               <Answer lines={QUESTIONS.allowed.answer} />
               <p>
-                <PageLink page="ankama" className="rule border-b text-cream">
+                <PageLink page="ankama" className="border-b rule text-cream">
                   {i18n._(PAGE_NAMES.ankama)}
                 </PageLink>
               </p>

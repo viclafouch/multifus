@@ -9,8 +9,19 @@ use tauri_plugin_autostart::MacosLauncher;
 
 use crate::app::main_window;
 
-pub fn run() {
+// Multifus opened with the session stays behind: the window a person opens takes the focus itself.
+#[cfg(target_os = "macos")]
+fn builder() -> tauri::Builder<tauri::Wry> {
+    tauri::Builder::default().activate_ignoring_other_apps(false)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn builder() -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
+}
+
+pub fn run() {
+    builder()
         .manage(main_window::Readiness::default())
         .plugin(tauri_plugin_single_instance::init(
             |app, arguments, _cwd| {

@@ -27,13 +27,13 @@ export const SiteFooter = ({ page }: SiteFooterProps) => {
   const { i18n } = useLingui()
 
   return (
-    <footer className="plinth relative">
+    <footer className="relative plinth">
       <span aria-hidden className="seam" />
-      <div className="gutter hemmed mx-auto flex max-w-world flex-col gap-10 pt-rest-sm">
+      <div className="mx-auto flex max-w-world flex-col gap-10 pt-rest-sm gutter hemmed">
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-brand">
           <div className="flex flex-col items-start gap-5">
             <BrandMark />
-            <p className="engraved max-w-blurb text-aside text-band">
+            <p className="max-w-blurb text-aside text-band engraved">
               {i18n._(FOOTER_PITCH)}
             </p>
             <PerkList perks={PERKS} />
@@ -49,7 +49,7 @@ export const SiteFooter = ({ page }: SiteFooterProps) => {
             <LanguageNav page={page} />
           </div>
         </div>
-        <div className="rule flex flex-col gap-1.5 border-t pt-6">
+        <div className="flex flex-col gap-1.5 border-t rule pt-6">
           <p className="text-aside text-khaki">© {AUTHOR_NAME}</p>
           <p className="text-aside text-band">{i18n._(ANKAMA_CREDIT)}</p>
         </div>

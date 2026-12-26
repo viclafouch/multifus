@@ -33,7 +33,7 @@ export const LostWord = ({ language, level }: LostWordProps) => {
       <Heading className={cn('surface-1 carved', TITLE_SIZES[level])}>
         {speaker._(LOST_TITLE)}
       </Heading>
-      <p className="surface-2 engraved max-w-lead text-herald text-balance text-cream">
+      <p className="max-w-lead surface-2 text-herald text-balance text-cream engraved">
         {speaker._(LOST_PROMISE)}
       </p>
       <Glint className="surface-3" />
@@ -41,7 +41,7 @@ export const LostWord = ({ language, level }: LostWordProps) => {
         page="home"
         language={language}
         hrefLang={language}
-        className="surface-4 tab text-deed"
+        className="tab surface-4 text-deed"
       >
         {speaker._(BACK_HOME)}
       </PageLink>

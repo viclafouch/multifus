@@ -30,7 +30,7 @@ export const ReleaseRail = ({ releases }: ReleaseRailProps) => {
             <li key={version}>
               <a
                 href={`#${anchorOf(version)}`}
-                className="sighted group flex flex-col"
+                className="group flex flex-col sighted"
               >
                 <span className="font-carve text-bar text-khaki transition-colors group-hover:text-cream">
                   {version}

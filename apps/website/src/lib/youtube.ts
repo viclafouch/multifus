@@ -1,7 +1,7 @@
 import type { Language } from '@/@types/language'
 import type { Trailer } from '@/@types/page'
 
-const YOUTUBE = 'https://www.youtube.com'
+const YOUTUBE = 'https://www.youtube-nocookie.com'
 
 export const YOUTUBE_ALLOWED =
   'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'

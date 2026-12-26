@@ -46,7 +46,7 @@ export const DownloadTake = ({ shown, onPick }: DownloadTakeProps) => {
           <DownloadSimpleIcon weight="bold" aria-hidden />
           {i18n._(SYSTEM_PACKAGES[shown])}
         </a>
-        <p className="engraved text-aside text-khaki">
+        <p className="text-aside text-khaki engraved">
           {i18n._(SYSTEM_FLOORS[shown])}
         </p>
       </div>

@@ -13,7 +13,7 @@ export const Question = ({ ask, icon: AskIcon, children }: QuestionProps) => {
   const { i18n } = useLingui()
 
   return (
-    <details data-ask data-bare className="ask asking swell slab">
+    <details data-ask data-bare className="slab asking swell ask">
       <summary className="sighted">
         <span className="flex items-center gap-3.5">
           <AskIcon
@@ -27,7 +27,7 @@ export const Question = ({ ask, icon: AskIcon, children }: QuestionProps) => {
         </span>
         <span aria-hidden className="askmark" />
       </summary>
-      <div className="answer flex flex-col gap-4 px-6 pt-5 pb-6 text-tale text-band">
+      <div className="flex answer flex-col gap-4 px-6 pt-5 pb-6 text-tale text-band">
         {children}
       </div>
     </details>

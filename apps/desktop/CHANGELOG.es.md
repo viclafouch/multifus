@@ -1,5 +1,11 @@
 # Notas del parche
 
+## Unreleased
+
+### Correcciones
+
+- En Mac, cuando Multifus se abría al arrancar el ordenador, le quitaba el teclado a la ventana en la que estabas. Ahora arranca sin molestarte.
+
 ## 0.4.2 - 2026-12-23
 
 ### Correcciones

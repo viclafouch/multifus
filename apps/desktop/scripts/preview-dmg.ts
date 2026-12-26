@@ -1,5 +1,5 @@
 import type { Buffer } from 'node:buffer'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtempDisposable, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -116,14 +116,12 @@ if (process.platform !== 'darwin') {
   throw new Error('the preview borrows the Applications icon, which macOS owns')
 }
 
-const stageDir = await mkdtemp(path.join(tmpdir(), 'multifus-preview-'))
+await using stage = await mkdtempDisposable(
+  path.join(tmpdir(), 'multifus-preview-')
+)
 
-try {
-  const { width, height } = await drawPreview(stageDir)
+const { width, height } = await drawPreview(stage.path)
 
-  process.stdout.write(
-    `${PREVIEW_FILE}\ndrawn at ${width}x${height}, open it to look\n`
-  )
-} finally {
-  await rm(stageDir, { recursive: true, force: true })
-}
+process.stdout.write(
+  `${PREVIEW_FILE}\ndrawn at ${width}x${height}, open it to look\n`
+)

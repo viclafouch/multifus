@@ -35,7 +35,7 @@ export const WheelDial = ({
   return (
     <div
       style={{ width: diameter, height: diameter }}
-      className="wheel-glass relative shrink-0 select-none"
+      className="relative shrink-0 wheel-glass select-none"
     >
       <svg
         aria-hidden
@@ -95,7 +95,7 @@ export const WheelDial = ({
       })}
       <span
         style={{ width: shape.hub, height: shape.hub }}
-        className="wheel-face pointer-events-none absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full"
+        className="pointer-events-none absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full wheel-face"
       >
         {face === null ? null : (
           <img alt="" src={face} className="size-full object-cover" />

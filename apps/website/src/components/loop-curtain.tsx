@@ -17,7 +17,7 @@ export const LoopCurtain = ({ isPlaying, onToggle }: LoopCurtainProps) => {
     <Curtain
       isPlaying={isPlaying}
       label={word}
-      caption={<span className="engraved rubric text-cream">{word}</span>}
+      caption={<span className="rubric text-cream engraved">{word}</span>}
       onToggle={onToggle}
     >
       {isPlaying ? (

@@ -14,7 +14,7 @@ export const KeyStone = ({ accelerator }: KeyStoneProps) => {
         return (
           <kbd
             key={token}
-            className="plaque inline-flex h-4 min-w-4 items-center justify-center rounded-xs px-1 font-carve text-mark leading-none tracking-wide uppercase"
+            className="inline-flex h-4 min-w-4 items-center justify-center rounded-xs plaque px-1 font-carve text-mark leading-none tracking-wide uppercase"
           >
             {keyLabel(token, printed)}
           </kbd>

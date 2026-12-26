@@ -18,7 +18,7 @@ export const LoopPlate = ({ loop }: LoopPlateProps) => {
   const { source, size, poster } = LOOPS[loop]
 
   return (
-    <div className="stage carried relative aspect-loop w-full">
+    <div className="relative aspect-loop w-full stage carried">
       <img
         src={poster.full.src}
         srcSet={sourcesOf(poster)}

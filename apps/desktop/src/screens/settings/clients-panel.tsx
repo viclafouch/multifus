@@ -28,7 +28,7 @@ export const ClientsPanel = ({ clients, run }: ClientsPanelProps) => {
           <h2 className="text-tale font-medium">
             {t`La taille de vos fenêtres Dofus Retro`}
           </h2>
-          <p className="max-w-tale text-pretty text-aside text-muted-foreground">
+          <p className="max-w-tale text-aside text-pretty text-muted-foreground">
             {lines.body}
           </p>
         </div>

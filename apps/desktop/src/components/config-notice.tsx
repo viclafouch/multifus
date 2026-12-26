@@ -30,7 +30,7 @@ export const ConfigNotice = ({
       onDismiss={onDismiss}
     >
       {quarantined === null ? null : (
-        <p className="selectable font-mono text-log wrap-anywhere text-khaki/75">
+        <p className="font-mono text-log wrap-anywhere text-khaki/75 selectable">
           {quarantined}
         </p>
       )}

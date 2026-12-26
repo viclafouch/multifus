@@ -6,7 +6,7 @@ type WorldSceneProps = Readonly<{
 
 export const WorldScene = ({ map }: WorldSceneProps) => {
   return (
-    <div aria-hidden className="grove pointer-events-none absolute inset-0">
+    <div aria-hidden className="pointer-events-none absolute inset-0 grove">
       {Object.entries(MAP_SCENES).map(([name, source]) => {
         return (
           <img
@@ -14,20 +14,20 @@ export const WorldScene = ({ map }: WorldSceneProps) => {
             src={source}
             alt=""
             data-here={name === map ? '' : undefined}
-            className="roam absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover roam"
           />
         )
       })}
-      <div className="veil absolute inset-0" />
+      <div className="absolute inset-0 veil" />
       <div
         data-here={map === CLEARING ? '' : undefined}
-        className="flank absolute inset-y-0 left-0 w-1/2"
+        className="absolute inset-y-0 left-0 w-1/2 flank"
       />
       <div
         data-deep={map === CLEARING ? undefined : ''}
-        className="deepen absolute inset-0"
+        className="absolute inset-0 deepen"
       />
-      <div className="grain absolute inset-0" />
+      <div className="absolute inset-0 grain" />
     </div>
   )
 }

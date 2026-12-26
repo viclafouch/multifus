@@ -39,7 +39,7 @@ export const AnkamaScreen = ({ page }: AnkamaScreenProps) => {
       </Band>
       <Band className="gap-7 pt-8 pb-rest-xs">
         <BandTitle>{i18n._(RULES_TITLE)}</BandTitle>
-        <ul className="surface-4 grid gap-drop md:grid-cols-2">
+        <ul className="grid surface-4 gap-drop md:grid-cols-2">
           {ANKAMA_RULES.map((rule) => {
             return <RuleCard key={rule.tone} rule={rule} />
           })}

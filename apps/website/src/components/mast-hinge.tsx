@@ -12,7 +12,7 @@ export const HingeTab = ({ label, isHere }: HingeTabProps) => {
   return (
     <summary
       aria-current={isHere ? 'location' : undefined}
-      className="tab sighted flex cursor-pointer list-none items-center gap-2 text-deed"
+      className="tab flex cursor-pointer list-none items-center gap-2 text-deed sighted"
     >
       {i18n._(label)}
       <span aria-hidden className="askmark" />

@@ -11,9 +11,9 @@ export const StepState = ({ check, line }: StepStateProps) => {
   return (
     <p
       data-check={check}
-      className="badge flex items-center gap-2.5 text-aside font-medium"
+      className="flex badge items-center gap-2.5 text-aside font-medium"
     >
-      <span aria-hidden className="pip size-2 shrink-0 rounded-full" />
+      <span aria-hidden className="size-2 shrink-0 rounded-full pip" />
       {line}
     </p>
   )

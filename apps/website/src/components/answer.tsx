@@ -5,7 +5,7 @@ import { PageLink } from '@/components/page-link'
 
 const markOf = (mark: AskMark) => {
   if (mark.kind === 'page') {
-    return <PageLink page={mark.page} className="rule border-b text-cream" />
+    return <PageLink page={mark.page} className="border-b rule text-cream" />
   }
 
   if (mark.kind === 'out') {

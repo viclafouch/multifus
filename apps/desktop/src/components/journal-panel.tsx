@@ -133,7 +133,7 @@ const JournalLine = ({ entry }: JournalLineProps) => {
       >
         {journalTime(entry.at)}
       </time>
-      <span className="selectable min-w-0 break-words text-muted-foreground group-data-[tone=warning]/line:text-foreground/90">
+      <span className="min-w-0 wrap-break-word text-muted-foreground selectable group-data-[tone=warning]/line:text-foreground/90">
         {journalLine(entry.event)}
       </span>
     </li>

@@ -8,14 +8,14 @@ type StepFenceProps = Readonly<{
 
 export const StepFence = ({ labels, current, onGo }: StepFenceProps) => {
   return (
-    <ol className="fenceline relative flex h-fence items-start justify-center gap-6">
+    <ol className="relative flex h-fence items-start justify-center gap-6 fenceline">
       <span
         aria-hidden
-        className="rail absolute inset-x-1 top-2.5 h-lath rounded-full"
+        className="absolute inset-x-1 top-2.5 h-lath rounded-full rail"
       />
       <span
         aria-hidden
-        className="rail absolute inset-x-1 top-5.5 h-lath rounded-full"
+        className="absolute inset-x-1 top-5.5 h-lath rounded-full rail"
       />
       {labels.map((label, rank) => {
         return (
@@ -30,8 +30,8 @@ export const StepFence = ({ labels, current, onGo }: StepFenceProps) => {
                 onGo(rank)
               }}
             >
-              <span className="knob size-knob shrink-0 rounded-full group-hover/button:knob-lit group-aria-[current=step]/button:knob-lit group-aria-[current=step]/button:knob-here group-data-passed/button:knob-lit" />
-              <span className="stake w-stake flex-1 rounded-b-xs" />
+              <span className="size-knob shrink-0 rounded-full knob group-hover/button:knob-lit group-aria-[current=step]/button:knob-lit group-aria-[current=step]/button:knob-here group-data-passed/button:knob-lit" />
+              <span className="w-stake flex-1 rounded-b-xs stake" />
             </Button>
           </li>
         )

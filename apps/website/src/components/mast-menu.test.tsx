@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -60,10 +60,6 @@ describe('the menu of the mast', () => {
     vi.stubGlobal('matchMedia', (query: string) => {
       return query === WIDE ? wide : new WatchedMedia(query)
     })
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
   })
 
   it('keeps the drawer shut until the menu button is pressed', async () => {

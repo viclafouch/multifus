@@ -3,13 +3,13 @@ import { FEATURES } from '@/constants/features'
 
 export const FeatureRoll = () => {
   return (
-    <ul className="roll grid w-full grid-cols-3 gap-x-6 gap-y-2 text-left">
+    <ul className="grid w-full grid-cols-3 gap-x-6 gap-y-2 text-left roll">
       {FEATURES.map((feature) => {
         return (
           <li key={feature.name.id} className="flex gap-2.5">
             <span
               aria-hidden
-              className="pip mt-1.5 size-1.5 shrink-0 rotate-45"
+              className="mt-1.5 size-1.5 shrink-0 rotate-45 pip"
             />
             <div>
               <p className="font-carve text-legend tracking-wide text-cream uppercase">

@@ -46,14 +46,14 @@ export const HomeScreen = () => {
     <>
       <Band
         id={FOLD_ANCHOR}
-        className="marquee grid gap-x-12 gap-y-12 pt-rest-sm pb-rest-lg"
+        className="grid marquee gap-x-12 gap-y-12 pt-rest-sm pb-rest-lg"
       >
         <div className="flex flex-col gap-8">
-          <h1 className="surface-1 headline limelight max-w-lintel text-balance">
+          <h1 className="max-w-lintel surface-1 headline text-balance limelight">
             <span className="text-cream">{i18n._(HERO_LEAD)}</span>
             <span className="block text-leaf-lit">{i18n._(HERO_TURN)}</span>
           </h1>
-          <p className="surface-2 engraved max-w-blurb text-herald text-khaki">
+          <p className="max-w-blurb surface-2 text-herald text-khaki engraved">
             <Trans>
               Multifus amène devant vous la fenêtre du personnage qui joue sur
               Dofus Retro,{' '}

@@ -15,9 +15,6 @@ pub fn reconcile(app: &AppHandle) {
 
     let outcome = if wanted {
         manager.enable()
-    // Removing nothing fails on Windows, at every launch of a fresh install.
-    } else if matches!(manager.is_enabled(), Ok(false)) {
-        Ok(())
     } else {
         manager.disable()
     };

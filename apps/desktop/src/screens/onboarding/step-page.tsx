@@ -42,20 +42,20 @@ export const StepPage = ({
     <section className="flex min-h-full w-full flex-col justify-center">
       <div
         data-wide={isProof ? '' : undefined}
-        className="plate unfurl group mx-auto w-full max-w-scene data-wide:max-w-roll"
+        className="group mx-auto w-full max-w-scene plate unfurl data-wide:max-w-roll"
       >
         <div className="flex flex-col items-center gap-4 px-8 py-6 text-center group-data-wide:py-4">
           <h1
             ref={title}
             tabIndex={-1}
-            className="lift lift-1 limelight font-carve text-sign tracking-wide text-balance text-cream uppercase outline-none"
+            className="font-carve text-sign tracking-wide text-balance text-cream uppercase lift outline-none lift-1 limelight"
           >
             {head.title}
           </h1>
           {isProof ? null : (
-            <span aria-hidden className="lift lift-1 crest w-crest" />
+            <span aria-hidden className="crest w-crest lift lift-1" />
           )}
-          <p className="lift lift-2 max-w-tale text-tale text-balance text-khaki">
+          <p className="max-w-tale text-tale text-balance text-khaki lift lift-2">
             {head.body}
           </p>
           {way.length === 0 ? null : (
@@ -64,7 +64,7 @@ export const StepPage = ({
             </div>
           )}
           {isProof ? (
-            <div className="lift lift-3 w-full">
+            <div className="w-full lift lift-3">
               <ProofBand characters={characters} check={check} />
             </div>
           ) : null}
@@ -81,7 +81,7 @@ export const StepPage = ({
               />
             </div>
           )}
-          <div className="lift lift-5 pt-1">
+          <div className="pt-1 lift lift-5">
             <StepActions
               page={page}
               language={language}

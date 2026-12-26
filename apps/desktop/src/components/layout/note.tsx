@@ -11,7 +11,7 @@ export const Note = ({ children, isWarning = false, className }: NoteProps) => {
   return (
     <aside
       className={cn(
-        'note flex max-w-tale items-start gap-2.5 px-3.5 py-2.5',
+        'flex max-w-tale items-start gap-2.5 note px-3.5 py-2.5',
         isWarning ? 'note-warning' : null,
         className
       )}

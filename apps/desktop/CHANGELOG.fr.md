@@ -1,5 +1,11 @@
 # Notes de mise à jour
 
+## Unreleased
+
+### Corrections
+
+- Sur Mac, quand Multifus se lançait au démarrage de l’ordinateur, il prenait le clavier à la fenêtre où vous étiez. Il démarre maintenant sans vous déranger.
+
 ## 0.4.2 - 2026-12-23
 
 ### Corrections

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -39,11 +39,6 @@ const loopShown = () => {
 describe('the loop plate', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', watchMotion)
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.restoreAllMocks()
   })
 
   it('leaves the loop stopped while nobody starts it', () => {

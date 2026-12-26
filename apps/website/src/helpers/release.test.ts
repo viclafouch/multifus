@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { latestRelease } from '@/helpers/release'
 
 const DOWNLOAD =
@@ -42,10 +42,6 @@ const githubAnswers = ({ body, ok = true }: AnswerParams) => {
 }
 
 describe('the latest release', () => {
-  beforeEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it('takes the dmg for the Mac and the exe for Windows', async () => {
     githubAnswers({ body: { ...RELEASE, assets: ASSETS } })
 

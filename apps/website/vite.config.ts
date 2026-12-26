@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { loadEnv } from 'vite'
-import { defineConfig } from 'vitest/config'
-import { lingui, linguiTransformerBabelPreset } from '@lingui/vite-plugin'
-import babel from '@rolldown/plugin-babel'
+import { defineConfig, type ViteUserConfig } from 'vitest/config'
+import { lingui } from '@lingui/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -28,12 +27,11 @@ const ASIDE_PAGES = [
   {
     path: LOST_PATH,
     sitemap: { exclude: true },
-    prerender: { enabled: true, outputPath: LOST_FILE }
+    prerender: { outputPath: LOST_FILE }
   },
   {
     path: ROBOTS_PATH,
-    sitemap: { exclude: true },
-    prerender: { enabled: true, outputPath: ROBOTS_PATH }
+    sitemap: { exclude: true }
   }
 ] as const satisfies readonly StartPage[]
 
@@ -44,9 +42,12 @@ export const SOURCE_ALIAS = {
 }
 
 export const SOURCE_PLUGINS = [
-  babel({ presets: [linguiTransformerBabelPreset()] }),
-  react({ compiler: true }),
-  lingui({ failOnMissing: true, failOnCompileError: true })
+  lingui({
+    macroTransform: true,
+    failOnMissing: true,
+    failOnCompileError: true
+  }),
+  react({ compiler: { reportDiagnostics: true } })
 ]
 
 const CHANGELOG_DIR = path.resolve(import.meta.dirname, '..', 'desktop')
@@ -137,21 +138,18 @@ export default defineConfig(async ({ mode }) => {
         prerender: {
           enabled: true,
           autoStaticPathsDiscovery: false,
-          crawlLinks: false,
-          failOnError: true
+          crawlLinks: false
         },
         pages: [
           ...everyPage().map(({ page, path: route }) => {
             return {
               path: route,
-              prerender: { enabled: true },
               sitemap: sitemapOf({ page, origin, day })
             }
           }),
           ...ASIDE_PAGES
         ],
         sitemap: {
-          enabled: true,
           host: origin
         }
       }),
@@ -163,7 +161,8 @@ export default defineConfig(async ({ mode }) => {
     },
     server: {
       port: Number(new URL(originOf('development')).port),
-      strictPort: true
+      strictPort: true,
+      fs: { strict: 'extended' }
     },
     preview: {
       host: LOOPBACK_THAT_THE_PRERENDER_REACHES_ON_WINDOWS
@@ -174,7 +173,13 @@ export default defineConfig(async ({ mode }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       pool: 'vmThreads',
-      mockReset: true
+      mockReset: true,
+      restoreMocks: true,
+      unstubGlobals: true,
+      unstubEnvs: true,
+      silent: false,
+      expect: { requireAssertions: true },
+      sequence: { shuffle: { files: true, tests: true } }
     }
-  }
+  } satisfies ViteUserConfig
 })

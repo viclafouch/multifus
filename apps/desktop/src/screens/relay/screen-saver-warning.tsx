@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { TriangleExclamationPoint } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { Panel } from '@multifus/retro'
 import { screenSaverDelay } from '@/helpers/format'
@@ -17,8 +17,7 @@ export const ScreenSaverWarning = ({ seconds }: ScreenSaverWarningProps) => {
   return (
     <Panel>
       <div className="flex items-start gap-3 px-4 py-3.5">
-        <TriangleAlert
-          aria-hidden
+        <TriangleExclamationPoint
           className="mt-0.5 size-4 shrink-0 text-destructive"
           strokeWidth={1.9}
         />

@@ -8,7 +8,7 @@ export const Glint = ({ className }: GlintProps) => {
   return (
     <span
       aria-hidden
-      className={cn('glint block h-0.5 w-thread rounded-full', className)}
+      className={cn('block h-0.5 w-thread rounded-full glint', className)}
     />
   )
 }

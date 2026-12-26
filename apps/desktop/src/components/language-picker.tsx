@@ -43,7 +43,7 @@ export const LanguagePicker = ({ current }: LanguagePickerProps) => {
                     setAsked(language)
                   }
                 }}
-                className="ensign h-4 w-6 sighted"
+                className="h-4 w-6 ensign sighted"
               >
                 <Flag language={language} />
               </button>

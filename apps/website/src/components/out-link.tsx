@@ -39,7 +39,7 @@ export const OutLink = ({
         isBare
           ? className
           : cn(
-              'sighted rule border-b text-cream transition-colors hover:border-cream',
+              'border-b rule text-cream sighted transition-colors hover:border-cream',
               isInline ? 'inline' : 'inline-flex items-center gap-1.5',
               className
             )

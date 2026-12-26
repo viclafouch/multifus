@@ -12,7 +12,7 @@ export const ColorStripe = ({ color, className }: ColorStripeProps) => {
     <span
       aria-hidden
       className={cn(
-        'stripe w-stripe shrink-0 rounded-full',
+        'w-stripe shrink-0 rounded-full stripe',
         COLOR_TINTS[color],
         className
       )}
