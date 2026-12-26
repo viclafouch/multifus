@@ -20,9 +20,9 @@ import {
 } from '@/components/ui/dialog'
 import { CLASSES, CLASS_PORTRAITS } from '@/constants/classes'
 import { CLASS_LABELS, GENDERS, GENDER_LABELS } from '@/constants/roster'
+import { characterState, dialogNote } from '@/helpers/character-lines'
 import type { ColorHolders } from '@/helpers/colors'
 import { portraitFor } from '@/helpers/portrait'
-import { characterState, dialogNote } from '@/helpers/wording'
 
 const UNANSWERED_GENDER = 'male'
 

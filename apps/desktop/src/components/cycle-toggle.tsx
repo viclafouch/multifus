@@ -6,8 +6,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { UnavailableTick } from '@/components/unavailable-tick'
+import { cycleToggleLabel, cycleToggleTooltip } from '@/helpers/character-lines'
 import { matchIsInCycle } from '@/helpers/cycle'
-import { cycleToggleLabel, cycleToggleTooltip } from '@/helpers/wording'
 
 const EXCLUDED_TINT = 'group-data-excluded:data-unchecked:bg-destructive/45'
 

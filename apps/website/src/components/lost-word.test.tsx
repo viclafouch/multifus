@@ -1,18 +1,16 @@
+import type React from 'react'
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import type { Language } from '@/@types/language'
-import {
-  type LostLevel,
-  LOST_PROMISE,
-  LOST_TITLE,
-  LostWord
-} from '@/components/lost-word'
+import { LOST_PROMISE, LOST_TITLE, LostWord } from '@/components/lost-word'
 import { SOURCE_LANGUAGE } from '@/constants/languages'
 import { pathOf } from '@/helpers/page'
 import { SPEAKERS } from '@/lib/i18n'
 import { showAt } from '@/test/router'
 
-const show = (language: Language, level: LostLevel = 1) => {
+type LostWordProps = React.ComponentProps<typeof LostWord>
+
+const show = (language: Language, level: LostWordProps['level'] = 1) => {
   return showAt({
     at: pathOf({ page: 'home', language: SOURCE_LANGUAGE }),
     children: <LostWord language={language} level={level} />

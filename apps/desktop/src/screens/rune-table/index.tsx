@@ -12,7 +12,7 @@ import { Tick } from '@/components/retro/tick'
 import { ShortcutRecall } from '@/components/shortcut-recall'
 import { MAP_NAMES } from '@/constants/world'
 import { acceleratorOf } from '@/helpers/accelerator'
-import { recallRuneTable, setRuneTableEverywhere } from '@/lib/multifus'
+import { recallRuneTable, setRuneTableEverywhere } from '@/lib/rune-table'
 import { PreviewPanel } from '@/screens/rune-table/preview-panel'
 
 type RuneTableScreenProps = Readonly<{

@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Display } from '@/@types/display'
-import { wheelDisplay } from '@/lib/multifus'
 import { forget } from '@/lib/utils'
+import { wheelDisplay } from '@/lib/wheel'
 
 export const useWheelDisplay = () => {
   const [screen, setScreen] = React.useState<Display | null>(null)

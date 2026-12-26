@@ -13,7 +13,7 @@ import {
   setRuneTableTransparency,
   setRuneTableWidth,
   sizeRuneTable
-} from '@/lib/multifus'
+} from '@/lib/rune-table'
 import { forget } from '@/lib/utils'
 
 type PreviewPanelProps = Readonly<{

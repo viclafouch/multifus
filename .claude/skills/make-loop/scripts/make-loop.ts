@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-import { execFile } from 'node:child_process'
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { basename, extname, join, resolve } from 'node:path'
+import { stat } from 'node:fs/promises'
+import { basename, extname, resolve } from 'node:path'
 import process from 'node:process'
-import { parseArgs, promisify } from 'node:util'
-
-// oxlint-disable-next-line typescript/strict-void-return -- util.promisify picks execFile's custom promisified form, not the callback overload the rule compares against
-const execFileAsync = promisify(execFile)
+import { parseArgs } from 'node:util'
+import {
+  MILLISECONDS_PER_SECOND,
+  renderGif,
+  renderVideo,
+  renderWebp
+} from './render-loop.ts'
+import { matchIsInstalled, messageOf, run } from './run-tool.ts'
 
 const USAGE = `make-loop <source> [options]
 
@@ -35,8 +37,6 @@ const DEFAULT_FRAMES_PER_SECOND = 50
 const DEFAULT_CRF = 22
 const DEFAULT_QUALITY = 50
 const CENTISECONDS_PER_SECOND = 100
-const MILLISECONDS_PER_SECOND = 1000
-const MAX_OUTPUT_BYTES = 67_108_864
 const BYTES_PER_KILOBYTE = 1000
 const BYTES_PER_MEGABYTE = 1_000_000
 
@@ -56,39 +56,6 @@ type Shape = keyof typeof SHAPES
 
 const matchIsShape = (value: string): value is Shape => {
   return Object.hasOwn(SHAPES, value)
-}
-
-const messageOf = (error: unknown) => {
-  return error instanceof Error ? error.message : String(error)
-}
-
-const reasonOf = (error: unknown) => {
-  return error instanceof Error &&
-    'stderr' in error &&
-    typeof error.stderr === 'string' &&
-    error.stderr !== ''
-    ? error.stderr
-    : messageOf(error)
-}
-
-const run = async (command: string, args: readonly string[]) => {
-  try {
-    return await execFileAsync(command, args, { maxBuffer: MAX_OUTPUT_BYTES })
-  } catch (error) {
-    throw new Error(`${command} a échoué : ${reasonOf(error)}`, {
-      cause: error
-    })
-  }
-}
-
-const matchIsInstalled = async (tool: string) => {
-  try {
-    await execFileAsync('which', [tool])
-
-    return true
-  } catch {
-    return false
-  }
 }
 
 const requireTools = async (shape: Shape) => {
@@ -169,158 +136,6 @@ const cropTo = ({ width, height, aspect }: CropToParams) => {
   return width / height > ratio
     ? { width: toEven(height * ratio), height: toEven(height), ratio }
     : { width: toEven(width), height: toEven(width / ratio), ratio }
-}
-
-type CutFromParams = Readonly<{
-  source: string
-  start: number
-  kept: number
-}>
-
-const cutFrom = ({ source, start, kept }: CutFromParams) => {
-  return [
-    '-y',
-    '-v',
-    'error',
-    '-ss',
-    String(start),
-    '-i',
-    source,
-    '-t',
-    String(kept)
-  ]
-}
-
-type WithFramesParams = CutFromParams & Readonly<{ filters: string }>
-
-type RenderVideoParams = WithFramesParams &
-  Readonly<{
-    crf: number
-    output: string
-  }>
-
-const renderVideo = async ({
-  source,
-  filters,
-  start,
-  kept,
-  crf,
-  output
-}: RenderVideoParams) => {
-  await run('ffmpeg', [
-    ...cutFrom({ source, start, kept }),
-    '-vf',
-    filters,
-    '-c:v',
-    'libx264',
-    '-crf',
-    String(crf),
-    '-preset',
-    'veryslow',
-    '-profile:v',
-    'high',
-    '-pix_fmt',
-    'yuv420p',
-    '-an',
-    '-movflags',
-    '+faststart',
-    output
-  ])
-}
-
-const withFrames = async (
-  { source, filters, start, kept }: WithFramesParams,
-  render: (frames: readonly string[]) => Promise<void>
-) => {
-  const folder = await mkdtemp(join(tmpdir(), 'make-loop-'))
-
-  try {
-    await run('ffmpeg', [
-      ...cutFrom({ source, start, kept }),
-      '-vf',
-      filters,
-      join(folder, 'f%06d.png')
-    ])
-
-    const names = await readdir(folder)
-
-    await render(
-      names.toSorted().map((name) => {
-        return join(folder, name)
-      })
-    )
-  } finally {
-    await rm(folder, { recursive: true, force: true })
-  }
-}
-
-type RenderWebpParams = WithFramesParams &
-  Readonly<{
-    framesPerSecond: number
-    quality: number
-    output: string
-  }>
-
-const renderWebp = async ({
-  source,
-  filters,
-  start,
-  kept,
-  framesPerSecond,
-  quality,
-  output
-}: RenderWebpParams) => {
-  await withFrames({ source, filters, start, kept }, async (frames) => {
-    await run('img2webp', [
-      '-loop',
-      '0',
-      '-d',
-      String(MILLISECONDS_PER_SECOND / framesPerSecond),
-      '-lossy',
-      '-q',
-      String(quality),
-      '-m',
-      '6',
-      ...frames,
-      '-o',
-      output
-    ])
-  })
-}
-
-type RenderGifParams = WithFramesParams &
-  Readonly<{
-    framesPerSecond: number
-    width: number
-    output: string
-  }>
-
-const renderGif = async ({
-  source,
-  filters,
-  start,
-  kept,
-  framesPerSecond,
-  width,
-  output
-}: RenderGifParams) => {
-  await withFrames({ source, filters, start, kept }, async (frames) => {
-    await run('gifski', [
-      '--fps',
-      String(framesPerSecond),
-      '--quality',
-      '100',
-      '--motion-quality',
-      '100',
-      '--lossy-quality',
-      '100',
-      '--width',
-      String(width),
-      '-o',
-      output,
-      ...frames
-    ])
-  })
 }
 
 const defaultOutput = (source: string, shape: Shape) => {

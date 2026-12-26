@@ -1,8 +1,8 @@
 import { afterEach, vi } from 'vitest'
-import type { SystemInternals } from '@/@types/system'
 import { SOURCE_LANGUAGE, speak } from '@/lib/i18n'
 import { ignore } from '@/lib/utils'
 import { mediaOf } from '@/test/media'
+import type { SystemInternals } from '@/test/system-internals'
 
 const APPLE_SYSTEM = {
   platform: 'macos',

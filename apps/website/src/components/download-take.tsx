@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
-import { Button } from '@multifus/retro'
+import { buttonVariants, cn } from '@multifus/retro'
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/ssr/DownloadSimple'
 import { track } from '@vercel/analytics/react'
 import type { SystemId } from '@/@types/system'
@@ -35,19 +35,17 @@ export const DownloadTake = ({ shown, onPick }: DownloadTakeProps) => {
     <div className="flex flex-col items-start gap-5">
       <SystemPick shown={shown} onPick={onPick} />
       <div className="flex flex-col items-start gap-3">
-        <Button
-          variant="leaf"
-          size="lead"
-          nativeButton={false}
-          className="h-auto max-w-full py-3 text-center whitespace-normal"
-          render={
-            /* oxlint-disable-next-line control-has-associated-label -- Base UI puts the children of the Button in this link, which the rule reads as empty */
-            <a className="sighted" href={takes[shown]} onClick={handleTake} />
-          }
+        <a
+          href={takes[shown]}
+          className={cn(
+            buttonVariants({ variant: 'leaf', size: 'lead' }),
+            'h-auto max-w-full py-3 text-center whitespace-normal'
+          )}
+          onClick={handleTake}
         >
           <DownloadSimpleIcon weight="bold" aria-hidden />
           {i18n._(SYSTEM_PACKAGES[shown])}
-        </Button>
+        </a>
         <p className="engraved text-aside text-khaki">
           {i18n._(SYSTEM_FLOORS[shown])}
         </p>

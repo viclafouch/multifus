@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { Button } from '@multifus/retro'
+import { buttonVariants } from '@multifus/retro'
 import { AuthorWord } from '@/components/author-word'
 import { Band } from '@/components/band'
 import { BandTitle } from '@/components/band-title'
@@ -95,13 +95,13 @@ export const HomeScreen = () => {
           <Prose>{i18n._(NO_HARM)}</Prose>
           <Prose>{i18n._(TRUST_PROOF)}</Prose>
           <div className="flex flex-wrap items-center gap-6">
-            <Button
-              variant="slate"
-              nativeButton={false}
-              render={<PageLink page="download" isBare className="sighted" />}
+            <PageLink
+              page="download"
+              isBare
+              className={buttonVariants({ variant: 'slate' })}
             >
               {i18n._(BEFORE_INSTALL)}
-            </Button>
+            </PageLink>
             <OutLink href={REPOSITORY}>{i18n._(SOURCE)}</OutLink>
           </div>
         </PlateBlock>

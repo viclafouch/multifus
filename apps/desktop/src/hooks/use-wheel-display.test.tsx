@@ -12,7 +12,7 @@ const bridge = {
   })
 }
 
-vi.mock(import('@/lib/multifus'), () => {
+vi.mock(import('@/lib/wheel'), () => {
   return bridge
 })
 

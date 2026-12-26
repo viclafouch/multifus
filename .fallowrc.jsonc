@@ -19,7 +19,7 @@
     {
       // The shadcn CLI writes the whole component, with parts no screen uses yet.
       "files": ["apps/desktop/src/components/ui/**"],
-      "rules": { "unused-export": "off", "unused-type": "off" }
+      "rules": { "unused-export": "off" }
     },
     {
       // The address is built from two constants of this repository, at build time.

@@ -5,7 +5,7 @@ const bridge = vi.hoisted(() => {
   return { answered: vi.fn() }
 })
 
-vi.mock(import('@/lib/multifus'), () => {
+vi.mock(import('@/lib/wheel'), () => {
   return {
     wheelWiped: (generation: number) => {
       bridge.answered(generation)

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { PairingStatus, RelayStatus, TestStatus } from '@/@types/relay'
+import type { RelayStatus, TestStatus } from '@/@types/relay'
 import type { Character } from '@/@types/roster'
 import { screenSaverDelay } from '@/helpers/format'
 import { characterOf, decorOf, itemAt, pending } from '@/test/doubles'
@@ -105,7 +105,7 @@ describe('the private messages screen, while the phone is not linked', () => {
   })
 
   it('recalls step 4 when the player has not said hello to their bot', () => {
-    const pairing: PairingStatus = {
+    const pairing: RelayStatus['pairing'] = {
       kind: 'failed',
       problem: { kind: 'noChat' }
     }
@@ -118,7 +118,7 @@ describe('the private messages screen, while the phone is not linked', () => {
   })
 
   it('marks the field at fault and links it to the reason of the refusal', () => {
-    const pairing: PairingStatus = {
+    const pairing: RelayStatus['pairing'] = {
       kind: 'failed',
       problem: { kind: 'tokenRefused', detail: '401' }
     }

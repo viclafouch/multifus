@@ -43,7 +43,7 @@ import { embedOf } from '@/lib/youtube'
 
 type Addressed<Node> = Node & Required<Pick<JsonLdObject, '@id'>>
 
-export type SchemaNode =
+type SchemaNode =
   | ReturnType<typeof crumbsOf>
   | ReturnType<typeof faqPageOf>
   | ReturnType<typeof personOf>

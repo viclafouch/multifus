@@ -6,12 +6,12 @@ import { RemoveButton } from '@/components/remove-button'
 import { KeyStone } from '@/components/world/key-stone'
 import { PORTRAIT_UNKNOWN } from '@/constants/classes'
 import { COLOR_TINTS } from '@/constants/colors'
-import { portraitFor } from '@/helpers/portrait'
 import {
   characterRemoveLabel,
   characterState,
   characterSubLine
-} from '@/helpers/wording'
+} from '@/helpers/character-lines'
+import { portraitFor } from '@/helpers/portrait'
 
 type HeadProps = Readonly<{
   character: Character

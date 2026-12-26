@@ -6,14 +6,25 @@ import { INK } from '../src/constants/ink.ts'
 import { LANGUAGES } from '../src/constants/languages.ts'
 import { FOLD_ANCHOR, LOST_FILE, ROBOTS_PATH } from '../src/constants/site.ts'
 import { everyPage } from '../src/helpers/page.ts'
-
-const CLIENT = join(import.meta.dirname, '..', 'dist', 'client')
+import {
+  CLIENT,
+  type DeliveredPage,
+  capturesOf,
+  complain,
+  complaints,
+  namedOf
+} from './delivered-page.ts'
+import {
+  checkHead,
+  checkLocales,
+  checkMetas,
+  checkTitle
+} from './verify-head.ts'
+import { checkSchema } from './verify-schema.ts'
 
 const SITEMAP = readFileSync(join(CLIENT, 'sitemap.xml'), 'utf8')
 
 const SUSPENSE_ERROR = '<!--$!-->'
-
-const TITLE_CEILING = 65
 
 const SITEMAP_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 
@@ -41,24 +52,12 @@ const kinOf = (pathname: string) => {
   })
 }
 
-const capturesOf = (text: string, pattern: RegExp) => {
-  return [...text.matchAll(pattern)].flatMap(([, captured]) => {
-    return captured === undefined ? [] : [captured]
-  })
-}
-
 const LINK_ADDRESS = /<a\b[^>]*href="([^"]*)"/gu
 
 const takesOf = (body: string) => {
   return capturesOf(body, LINK_ADDRESS).filter((href) => {
     return href.includes('/releases')
   })
-}
-
-const complaints: string[] = []
-
-const complain = (pathname: string, what: string) => {
-  complaints.push(`${pathname} : ${what}`)
 }
 
 const entries = capturesOf(SITEMAP, /<url>(.+?)<\/url>/gsu).map((entry) => {
@@ -77,71 +76,6 @@ const fileOf = (pathname: string) => {
   return pathname === '/'
     ? join(CLIENT, 'index.html')
     : join(CLIENT, pathname, 'index.html')
-}
-
-const SCHEMA = /<script type="application\/ld\+json">(?<graph>.+?)<\/script>/su
-
-const GRAPH = z.object({
-  '@context': z.unknown(),
-  '@graph': z.array(z.record(z.string(), z.unknown())).default([])
-})
-
-type SchemaNode = z.infer<typeof GRAPH>['@graph'][number]
-
-const QUESTIONS = z
-  .array(
-    z.object({
-      name: z.string().optional(),
-      acceptedAnswer: z.object({ text: z.string().optional() }).optional()
-    })
-  )
-  .default([])
-
-const ASK = /\sdata-ask\b/gu
-
-const VIDEO_WANTED = [
-  'name',
-  'description',
-  'thumbnailUrl',
-  'uploadDate',
-  'duration'
-] as const satisfies readonly string[]
-
-const FILE_WANTED = [
-  'contentUrl',
-  'encodingFormat',
-  'width',
-  'height'
-] as const satisfies readonly string[]
-
-const PLAYER_WANTED = ['embedUrl'] as const satisfies readonly string[]
-
-const videoWantedOf = (video: SchemaNode) => {
-  const served = video.embedUrl === undefined ? FILE_WANTED : PLAYER_WANTED
-
-  return [...VIDEO_WANTED, ...served]
-}
-
-const OG_IMAGE =
-  /<meta[^>]*property="og:image"[^>]*content="(?<address>[^"]+)"/u
-
-const TITLE = /<title>(?<title>[^<]*)<\/title>/u
-
-type MetasOfParams = Readonly<{
-  html: string
-  key: 'name' | 'property'
-  value: string
-}>
-
-const metasOf = ({ html, key, value }: MetasOfParams) => {
-  return capturesOf(
-    html,
-    new RegExp(`<meta[^>]*${key}="${value}"[^>]*content="([^"]*)"`, 'gu')
-  )
-}
-
-const namedOf = (html: string, name: string) => {
-  return metasOf({ html, key: 'name', value: name }).at(0) ?? null
 }
 
 const checkRendered = (pathname: string, html: string) => {
@@ -164,225 +98,6 @@ const checkRendered = (pathname: string, html: string) => {
   }
 
   return body
-}
-
-const titles = new Map<string, string>()
-
-const descriptions = new Map<string, string>()
-
-type RememberOnceParams = Readonly<{
-  kept: Map<string, string>
-  value: string
-  pathname: string
-  what: string
-}>
-
-const rememberOnce = ({ kept, value, pathname, what }: RememberOnceParams) => {
-  const taken = kept.get(value)
-
-  if (taken === undefined) {
-    kept.set(value, pathname)
-
-    return
-  }
-
-  complain(pathname, `the same ${what} as ${taken}`)
-}
-
-type DeliveredPage = Readonly<{
-  pathname: string
-  html: string
-  body: string
-}>
-
-type CheckNodesParams = Readonly<{
-  pathname: string
-  nodes: readonly SchemaNode[]
-}>
-
-const nodeOf = (nodes: readonly SchemaNode[], type: string) => {
-  return nodes.find((node) => {
-    return node['@type'] === type
-  })
-}
-
-const checkSheet = ({ pathname, nodes }: CheckNodesParams) => {
-  const sheet = nodeOf(nodes, 'WebPage') ?? nodeOf(nodes, 'FAQPage')
-
-  if (sheet === undefined) {
-    complain(pathname, 'no page record')
-  } else if (sheet.dateModified === undefined) {
-    complain(pathname, 'no day of last change on the page record')
-  }
-}
-
-type CheckQuestionsParams = CheckNodesParams & Readonly<{ shown: number }>
-
-const checkQuestions = ({ pathname, nodes, shown }: CheckQuestionsParams) => {
-  const written = QUESTIONS.parse(nodeOf(nodes, 'FAQPage')?.mainEntity)
-
-  if (written.length !== shown) {
-    complain(
-      pathname,
-      `${written.length} questions written down for ${shown} shown`
-    )
-  }
-
-  for (const { name, acceptedAnswer } of written) {
-    if (!name || !acceptedAnswer?.text) {
-      complain(pathname, 'a question written down without its answer')
-    }
-  }
-}
-
-const checkVideo = ({ pathname, nodes }: CheckNodesParams) => {
-  const video = nodeOf(nodes, 'VideoObject')
-
-  if (video === undefined) {
-    return
-  }
-
-  for (const wanted of videoWantedOf(video)) {
-    if (video[wanted] === undefined) {
-      complain(pathname, `a video written down without its ${wanted}`)
-    }
-  }
-}
-
-const checkSchema = ({ pathname, html, body }: DeliveredPage) => {
-  const written = SCHEMA.exec(html)?.groups?.graph
-
-  if (written === undefined) {
-    complain(pathname, 'no schema.org markup')
-
-    return
-  }
-
-  const graph = GRAPH.parse(JSON.parse(written))
-  const nodes = graph['@graph']
-
-  if (graph['@context'] !== 'https://schema.org') {
-    complain(pathname, 'a graph laid outside of schema.org')
-  }
-
-  for (const wanted of ['WebSite', 'Person']) {
-    if (nodeOf(nodes, wanted) === undefined) {
-      complain(pathname, `no ${wanted} record`)
-    }
-  }
-
-  checkSheet({ pathname, nodes })
-  checkQuestions({ pathname, nodes, shown: [...body.matchAll(ASK)].length })
-  checkVideo({ pathname, nodes })
-}
-
-const checkTitle = ({ pathname, html }: DeliveredPage) => {
-  const title = TITLE.exec(html)?.groups?.title
-
-  if (title === undefined) {
-    complain(pathname, 'no title')
-
-    return
-  }
-
-  if (title.length > TITLE_CEILING) {
-    complain(
-      pathname,
-      `a title of ${title.length} signs, more than ${TITLE_CEILING}`
-    )
-  }
-
-  rememberOnce({ kept: titles, value: title, pathname, what: 'title' })
-}
-
-const METAS_WANTED = [
-  'theme-color',
-  'color-scheme',
-  'author',
-  'twitter:title',
-  'twitter:description',
-  'twitter:image',
-  'twitter:site'
-] as const satisfies readonly string[]
-
-const checkMetas = ({ pathname, html }: DeliveredPage) => {
-  const promise = namedOf(html, 'description')
-
-  if (promise !== null) {
-    rememberOnce({
-      kept: descriptions,
-      value: promise,
-      pathname,
-      what: 'description'
-    })
-  }
-
-  const crawl = namedOf(html, 'robots')
-
-  if (crawl === null || !crawl.includes('max-image-preview:large')) {
-    complain(pathname, 'no large preview allowed to the crawler')
-  }
-
-  for (const wanted of METAS_WANTED) {
-    if (namedOf(html, wanted) === null) {
-      complain(pathname, `no ${wanted}`)
-    }
-  }
-}
-
-const checkLocales = ({ pathname, html }: DeliveredPage) => {
-  const [spoken] = metasOf({ html, key: 'property', value: 'og:locale' })
-
-  if (spoken === undefined || !/^[a-z]{2}_[A-Z]{2}$/u.test(spoken)) {
-    complain(pathname, `og:locale reads ${spoken}, not a language and a land`)
-  }
-
-  const others = metasOf({
-    html,
-    key: 'property',
-    value: 'og:locale:alternate'
-  })
-
-  if (others.length !== LANGUAGES.length - 1) {
-    complain(
-      pathname,
-      `${others.length} other locales named instead of ${LANGUAGES.length - 1}`
-    )
-  }
-
-  if (!html.includes('hrefLang="x-default"')) {
-    complain(pathname, 'no x-default')
-  }
-
-  if (!/<html lang="(?:fr|en|es)">/u.test(html)) {
-    complain(pathname, 'no language on the html tag')
-  }
-}
-
-const checkHead = ({ pathname, html }: DeliveredPage) => {
-  if (!html.includes('rel="expect"')) {
-    complain(pathname, 'no render expectation for the transition')
-  }
-
-  if (!html.includes('rel="canonical"')) {
-    complain(pathname, 'no canonical address')
-  }
-
-  if (!/<link[^>]*rel="preload"[^>]*as="font"/u.test(html)) {
-    complain(pathname, 'the carved font is not preloaded')
-  }
-
-  if (!html.includes('content="summary_large_image"')) {
-    complain(pathname, 'the Twitter card is not in large format')
-  }
-
-  const drawn = OG_IMAGE.exec(html)?.groups?.address
-
-  if (drawn === undefined) {
-    complain(pathname, 'no Open Graph image')
-  } else if (!existsSync(join(CLIENT, new URL(drawn).pathname))) {
-    complain(pathname, `the image ${drawn} is not delivered`)
-  }
 }
 
 const checkBody = ({ pathname, body }: DeliveredPage) => {

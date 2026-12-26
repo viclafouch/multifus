@@ -19,7 +19,7 @@ const bridge = {
   closeRuneTable: vi.fn(pending)
 }
 
-vi.mock(import('@/lib/multifus'), () => {
+vi.mock(import('@/lib/rune-table'), () => {
   return bridge
 })
 

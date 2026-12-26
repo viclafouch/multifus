@@ -11,7 +11,7 @@ const bridge = vi.hoisted(() => {
   }
 })
 
-vi.mock(import('@/lib/multifus'), () => {
+vi.mock(import('@/lib/rune-table'), () => {
   return {
     onRuneTableLook: (handle: (look: number) => void) => {
       bridge.heard = handle

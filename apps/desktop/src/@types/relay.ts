@@ -9,7 +9,7 @@ export type PairingProblem =
   | { readonly kind: 'tokenBlank' }
   | { readonly kind: 'tokenRefused'; readonly detail: string }
 
-export type PairingStatus =
+type PairingStatus =
   | { readonly kind: 'failed'; readonly problem: PairingProblem }
   | { readonly kind: 'idle' }
   | { readonly kind: 'working' }

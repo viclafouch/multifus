@@ -22,7 +22,7 @@ const bridge = vi.hoisted(() => {
   }
 })
 
-vi.mock(import('@/lib/multifus'), () => {
+vi.mock(import('@/lib/wheel'), () => {
   return {
     onWheelStep: (handle: (step: WheelStep) => void) => {
       bridge.heard = handle

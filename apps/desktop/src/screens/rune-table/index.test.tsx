@@ -14,19 +14,26 @@ import {
   speakFrench
 } from '@/test/doubles'
 
-const bridge = {
+const runeTableBridge = {
   sizeRuneTable: vi.fn(pending),
   fadeRuneTable: vi.fn(pending),
   setRuneTableTransparency: vi.fn(pending),
   setRuneTableWidth: vi.fn(pending),
   setRuneTableEverywhere: vi.fn(pending),
   previewRuneTable: vi.fn(pending),
-  recallRuneTable: vi.fn(pending),
+  recallRuneTable: vi.fn(pending)
+}
+
+const bridge = {
   setLoopSeen: vi.fn(pending)
 }
 
 vi.mock(import('@/lib/multifus'), () => {
   return bridge
+})
+
+vi.mock(import('@/lib/rune-table'), () => {
+  return runeTableBridge
 })
 
 const RUNE_TABLE: RuneTableStatus = snapshotOf().runeTable
@@ -125,8 +132,10 @@ describe('the rune table screen', () => {
 
     expect(await screen.findByText('440 px')).not.toBeNull()
 
-    expect(bridge.sizeRuneTable).toHaveBeenCalledWith(ONE_STEP_WIDER)
-    expect(bridge.setRuneTableWidth).toHaveBeenCalledWith(ONE_STEP_WIDER)
+    expect(runeTableBridge.sizeRuneTable).toHaveBeenCalledWith(ONE_STEP_WIDER)
+    expect(runeTableBridge.setRuneTableWidth).toHaveBeenCalledWith(
+      ONE_STEP_WIDER
+    )
   })
 
   it('carries the transparency gauge, from the full table to the ghost table', async () => {
@@ -150,8 +159,10 @@ describe('the rune table screen', () => {
 
     expect(await screen.findByText('5 %')).not.toBeNull()
 
-    expect(bridge.fadeRuneTable).toHaveBeenCalledWith(RUNE_TABLE.veilStep)
-    expect(bridge.setRuneTableTransparency).toHaveBeenCalledWith(
+    expect(runeTableBridge.fadeRuneTable).toHaveBeenCalledWith(
+      RUNE_TABLE.veilStep
+    )
+    expect(runeTableBridge.setRuneTableTransparency).toHaveBeenCalledWith(
       RUNE_TABLE.veilStep
     )
   })
@@ -169,7 +180,7 @@ describe('the rune table screen', () => {
 
     await user.click(everywhere)
 
-    expect(bridge.setRuneTableEverywhere).toHaveBeenCalledWith(true)
+    expect(runeTableBridge.setRuneTableEverywhere).toHaveBeenCalledWith(true)
   })
 
   it('turns off the switch that is on', async () => {
@@ -183,7 +194,7 @@ describe('the rune table screen', () => {
       })
     )
 
-    expect(bridge.setRuneTableEverywhere).toHaveBeenCalledWith(false)
+    expect(runeTableBridge.setRuneTableEverywhere).toHaveBeenCalledWith(false)
   })
 
   it('lays the real table on the button, and does not offer a second one', async () => {
@@ -195,7 +206,7 @@ describe('the rune table screen', () => {
 
     await user.click(itemAt(posers, 0))
 
-    expect(bridge.previewRuneTable).toHaveBeenCalledExactlyOnceWith()
+    expect(runeTableBridge.previewRuneTable).toHaveBeenCalledExactlyOnceWith()
     expect(posers).toHaveLength(1)
   })
 
@@ -206,7 +217,7 @@ describe('the rune table screen', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remettre' }))
 
-    expect(bridge.recallRuneTable).toHaveBeenCalledExactlyOnceWith()
+    expect(runeTableBridge.recallRuneTable).toHaveBeenCalledExactlyOnceWith()
   })
 
   it.each(FULL_SCREEN_SYSTEMS)(
