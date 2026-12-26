@@ -44,7 +44,7 @@ export const DownloadScreen = ({ page }: DownloadScreenProps) => {
     <>
       <Band
         id={FOLD_ANCHOR}
-        className="marquee grid gap-x-12 gap-y-10 pt-rest-sm pb-rest-md"
+        className="grid marquee gap-x-12 gap-y-10 pt-rest-sm pb-rest-md"
       >
         <div className="flex flex-col gap-7">
           <PageHead page={page} />
@@ -83,7 +83,7 @@ export const DownloadScreen = ({ page }: DownloadScreenProps) => {
             <Question ask={QUESTIONS.risk.ask} icon={ShieldCheckIcon}>
               <Answer lines={QUESTIONS.risk.answer} />
               <p>
-                <PageLink page="ankama" className="rule border-b text-cream">
+                <PageLink page="ankama" className="border-b rule text-cream">
                   {i18n._(PAGE_NAMES.ankama)}
                 </PageLink>
               </p>

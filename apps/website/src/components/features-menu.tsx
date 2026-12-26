@@ -23,7 +23,7 @@ export const FeaturesMenu = ({ page }: FeaturesMenuProps) => {
   return (
     <details ref={hinge} className="hinge hidden flex-col lg:flex">
       <HingeTab label={FEATURES_TAB} isHere={isHere} />
-      <ul className={cn(HINGE_PANEL, 'shelf grid grid-cols-1 sm:grid-cols-2')}>
+      <ul className={cn(HINGE_PANEL, 'grid shelf grid-cols-1 sm:grid-cols-2')}>
         {MENU_FEATURES.map((feature) => {
           return (
             <li key={feature}>
@@ -35,7 +35,7 @@ export const FeaturesMenu = ({ page }: FeaturesMenuProps) => {
                   height={PORTRAIT_SIDE}
                   loading="lazy"
                   decoding="async"
-                  className="effigy size-10 shrink-0"
+                  className="size-10 shrink-0 effigy"
                 />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className={HINGE_NAME}>

@@ -58,23 +58,23 @@ export const StandingStone = ({
   }).length
 
   return (
-    <div className="standing-stone-field pointer-events-none">
+    <div className="pointer-events-none standing-stone-field">
       <div
         ref={seat}
         data-crowd={crowdOf(characters.length)}
-        className="standing-stone-seat pointer-events-auto flex w-standing-stone flex-col items-center"
+        className="pointer-events-auto standing-stone-seat flex w-standing-stone flex-col items-center"
       >
         <span
           aria-hidden
-          className="glade pointer-events-none absolute -inset-x-6 -inset-y-8"
+          className="pointer-events-none absolute -inset-x-6 -inset-y-8 glade"
         />
         <span
           aria-hidden
-          className="hearth pointer-events-none absolute -inset-x-4 -inset-y-3"
+          className="pointer-events-none absolute -inset-x-4 -inset-y-3 hearth"
         />
         <div className="relative grid w-full place-items-center py-5">
           {places.length === 0 ? (
-            <p className="alight relative max-w-cluster text-center text-aside text-balance text-khaki">
+            <p className="relative max-w-cluster alight text-center text-aside text-balance text-khaki">
               {t`Ouvrez un client Dofus : votre personnage viendra se poser ici.`}
             </p>
           ) : (
@@ -105,7 +105,7 @@ export const StandingStone = ({
             </ul>
           )}
         </div>
-        <p className="plaque absolute top-full left-1/2 -mt-1 -translate-x-1/2 rounded-full px-3 py-0.5 font-carve text-legend tracking-widest text-khaki-lit uppercase">
+        <p className="absolute top-full left-1/2 -mt-1 -translate-x-1/2 rounded-full plaque px-3 py-0.5 font-carve text-legend tracking-widest text-khaki-lit uppercase">
           {plural(connected, {
             one: '# connecté',
             other: '# connectés'

@@ -30,6 +30,7 @@ const spotOn = (anchor: HTMLElement): Spot => {
 export const useTip = () => {
   const [spot, setSpot] = React.useState<Spot | null>(null)
   const leaving = React.useRef<number | null>(null)
+  const bubble = React.useRef<HTMLSpanElement>(null)
 
   React.useEffect(() => {
     const close = () => {
@@ -63,7 +64,7 @@ export const useTip = () => {
     }
   }, [])
 
-  const hold = () => {
+  const cancelLeaving = () => {
     if (leaving.current !== null) {
       window.clearTimeout(leaving.current)
       leaving.current = null
@@ -71,25 +72,29 @@ export const useTip = () => {
   }
 
   const show = (event: React.SyntheticEvent<HTMLElement>) => {
-    hold()
+    cancelLeaving()
     setSpot(spotOn(event.currentTarget))
   }
 
   const toggle = (event: React.SyntheticEvent<HTMLElement>) => {
     const anchor = event.currentTarget
 
-    hold()
+    cancelLeaving()
     setSpot((shown) => {
       return shown === null ? spotOn(anchor) : null
     })
   }
 
   const hide = () => {
-    hold()
+    cancelLeaving()
     leaving.current = window.setTimeout(() => {
-      setSpot(null)
+      if (bubble.current?.matches(':hover')) {
+        hide()
+      } else {
+        setSpot(null)
+      }
     }, LINGER)
   }
 
-  return { spot, show, toggle, hide, hold }
+  return { spot, bubble, show, toggle, hide }
 }

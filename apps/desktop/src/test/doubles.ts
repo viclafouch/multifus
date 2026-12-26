@@ -1,4 +1,5 @@
-import { act, screen } from '@testing-library/react'
+import { expect } from 'vitest'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Display } from '@/@types/display'
 import type { Onboarding } from '@/@types/onboarding'
@@ -207,6 +208,17 @@ const BLANK_SCREEN: Display = {
 
 export const displayOf = (fields: Partial<Display> = {}) => {
   return { ...BLANK_SCREEN, ...fields }
+}
+
+export const waitForFrame = async (
+  name: string,
+  { width, height }: Display
+) => {
+  await waitFor(() => {
+    expect(screen.getByRole('group', { name }).style.aspectRatio).toBe(
+      `${width / height} / 1`
+    )
+  })
 }
 
 const BLANK_SLICE: WheelSlice = {

@@ -22,7 +22,7 @@ export const LinkButton = ({
   return (
     <Button variant={variant} size={size} onClick={handleClick}>
       {label}
-      <ArrowUpRight aria-hidden className="size-3" strokeWidth={2.5} />
+      <ArrowUpRight className="size-3" strokeWidth={2.5} />
     </Button>
   )
 }

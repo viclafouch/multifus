@@ -23,14 +23,14 @@ export const StatePanel = ({ relay, run }: StatePanelProps) => {
   const failure = relay.switch.kind === 'failed' ? relay.switch.reason : null
 
   return (
-    <Panel data-relay={state} className={`${TONES} transition-row group`}>
+    <Panel data-relay={state} className={`${TONES} group transition-row`}>
       <section className="flex items-start gap-5 px-4 py-3.5">
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
           <StateBadge>{lines.badge}</StateBadge>
-          <h2 className="text-pretty text-tale font-medium text-cream">
+          <h2 className="text-tale font-medium text-pretty text-cream">
             {switchLabel}
           </h2>
-          <p className="max-w-tale text-pretty text-aside text-khaki">
+          <p className="max-w-tale text-aside text-pretty text-khaki">
             {lines.body}
           </p>
         </div>

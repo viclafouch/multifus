@@ -113,10 +113,10 @@ export const CharacterDialog = ({
             className="absolute top-4 right-4"
             render={<Button variant="bare" size="icon" />}
           >
-            <X aria-hidden strokeWidth={2} />
+            <X strokeWidth={2} />
           </DialogClose>
         </DialogHeader>
-        <div className="dialog-body -mx-1 flex flex-col gap-5 overflow-y-auto px-1">
+        <div className="-mx-1 flex dialog-body flex-col gap-5 overflow-y-auto px-1">
           {asked === null ? (
             <MarksStep
               character={character}
@@ -227,7 +227,7 @@ const MarksStep = ({
               }}
             >
               <span className="flex size-thumbnail items-center justify-center rounded-md border border-dashed border-border text-muted-foreground/60">
-                <Ban aria-hidden className="size-4" strokeWidth={1.75} />
+                <Ban className="size-4" strokeWidth={1.75} />
               </span>
             </ClassThumbnail>
           </li>
@@ -295,7 +295,7 @@ const GenderStep = ({ asked, onPickGender, onGoBack }: GenderStepProps) => {
         className="mx-auto text-muted-foreground"
         onClick={onGoBack}
       >
-        <ChevronLeft aria-hidden strokeWidth={2} />
+        <ChevronLeft strokeWidth={2} />
         {t`Changer de classe`}
       </Button>
     </>

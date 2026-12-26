@@ -54,7 +54,7 @@ export const FaqScreen = ({ page }: FaqScreenProps) => {
         <ul className="slab surface-4">
           {FAQ_ASKS.map((ask) => {
             return (
-              <li key={ask} className="rule border-t first:border-t-0">
+              <li key={ask} className="border-t rule first:border-t-0">
                 <AskRow ask={ask} Mark={FAQ_MARKS[ask]} />
               </li>
             )

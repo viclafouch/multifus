@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
 
+engineStrict: true
 strictPeerDependencies: true
 
 trustPolicy: no-downgrade
@@ -12,11 +13,11 @@ minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@viclafouch/*'
 
-allowBuilds:
-  lefthook: true
+permissions:
+  unused: prune
+  rules:
+    lefthook:
+      build: true
 
 skills:
   dirs: []
-
-overrides:
-  '@vitejs/plugin-react>oxc-transform-react:peer': '>=0.145'

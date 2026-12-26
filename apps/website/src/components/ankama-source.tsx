@@ -26,7 +26,7 @@ export const AnkamaSource = ({ source }: AnkamaSourceProps) => {
   return (
     <li className="grid gap-5 md:row-span-2 md:grid-rows-subgrid">
       <span className="flex flex-col gap-1.5">
-        <h3 className="nameplate flex items-center gap-2.5">
+        <h3 className="flex items-center gap-2.5 nameplate">
           <SourceIcon
             weight="duotone"
             aria-hidden
@@ -39,7 +39,7 @@ export const AnkamaSource = ({ source }: AnkamaSourceProps) => {
       <OutLink
         href={href}
         isBare
-        className="proof stage sighted group self-start"
+        className="group proof self-start stage sighted"
       >
         <img
           src={shot.src}
@@ -48,7 +48,7 @@ export const AnkamaSource = ({ source }: AnkamaSourceProps) => {
           height={shot.height}
           loading="lazy"
         />
-        <span className="plaque absolute inset-x-0 bottom-0 flex items-center justify-end gap-1.5 px-4 py-2.5 font-carve text-legend tracking-wide uppercase transition-colors group-hover:text-cream">
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-1.5 plaque px-4 py-2.5 font-carve text-legend tracking-wide uppercase transition-colors group-hover:text-cream">
           {i18n._(OPEN_SOURCE)}
           <ArrowUpRightIcon weight="bold" aria-hidden className="size-3.5" />
         </span>

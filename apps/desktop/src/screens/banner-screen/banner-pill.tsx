@@ -18,7 +18,6 @@ export const BannerPill = ({ step }: BannerPillProps) => {
     <div className={cn('flex h-screen w-screen p-2.5', placement.anchor)}>
       <div className="banner-pill flex max-w-full items-center gap-2.5 rounded-full border border-primary/30 bg-background/92 py-1 pr-3.5 pl-2">
         <Footprints
-          aria-hidden
           strokeWidth={1.9}
           className="size-4 shrink-0 text-primary"
         />

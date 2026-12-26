@@ -27,7 +27,7 @@ export const RuleCard = ({ rule }: RuleCardProps) => {
   return (
     <li
       className={cn(
-        'boon torch flex flex-col gap-5 p-6 sm:p-7',
+        'torch boon flex flex-col gap-5 p-6 sm:p-7',
         RULE_TINTS[tone]
       )}
     >
@@ -45,14 +45,14 @@ export const RuleCard = ({ rule }: RuleCardProps) => {
               <MarkIcon
                 weight="bold"
                 aria-hidden
-                className="mt-1.5 size-4 shrink-0 text-[var(--tint)]"
+                className="mt-1.5 size-4 shrink-0 text-(--tint)"
               />
               {i18n._(line)}
             </li>
           )
         })}
       </ul>
-      <p className="rule border-t pt-4 text-tale text-cream">
+      <p className="border-t rule pt-4 text-tale text-cream">
         {i18n._(verdict)}
       </p>
     </li>

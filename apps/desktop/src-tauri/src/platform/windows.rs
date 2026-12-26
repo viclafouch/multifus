@@ -143,13 +143,16 @@ use windows::Win32::UI::WindowsAndMessaging::SPIF_SENDCHANGE;
 use windows::Win32::UI::WindowsAndMessaging::SW_MAXIMIZE;
 use windows::Win32::UI::WindowsAndMessaging::SW_RESTORE;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNOACTIVATE;
+use windows::Win32::UI::WindowsAndMessaging::SWP_FRAMECHANGED;
 use windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE;
 use windows::Win32::UI::WindowsAndMessaging::SWP_NOMOVE;
 use windows::Win32::UI::WindowsAndMessaging::SWP_NOSIZE;
+use windows::Win32::UI::WindowsAndMessaging::SWP_NOZORDER;
 use windows::Win32::UI::WindowsAndMessaging::SYSTEM_PARAMETERS_INFO_ACTION;
 use windows::Win32::UI::WindowsAndMessaging::SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS;
 use windows::Win32::UI::WindowsAndMessaging::SendMessageTimeoutW;
 use windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
+use windows::Win32::UI::WindowsAndMessaging::SetWindowLongW;
 use windows::Win32::UI::WindowsAndMessaging::SetWindowPos;
 use windows::Win32::UI::WindowsAndMessaging::SetWindowsHookExW;
 use windows::Win32::UI::WindowsAndMessaging::ShowWindow;
@@ -169,7 +172,9 @@ use windows::Win32::UI::WindowsAndMessaging::WM_RBUTTONUP;
 use windows::Win32::UI::WindowsAndMessaging::WM_SETICON;
 use windows::Win32::UI::WindowsAndMessaging::WM_SETTEXT;
 use windows::Win32::UI::WindowsAndMessaging::WNDENUMPROC;
+use windows::Win32::UI::WindowsAndMessaging::WS_EX_LAYERED;
 use windows::Win32::UI::WindowsAndMessaging::WS_EX_TOPMOST;
+use windows::Win32::UI::WindowsAndMessaging::WS_EX_TRANSPARENT;
 use windows::Win32::UI::WindowsAndMessaging::WindowFromPoint;
 use windows::core::BOOL;
 use windows::core::HSTRING;
@@ -1134,6 +1139,42 @@ pub fn lay_above(ours: *mut c_void, window: WindowId) -> Result<()> {
         )
     }
     .map_err(|error| PlatformError::system("laying a window over the game", error.to_string()))
+}
+
+pub fn let_clicks_through(ours: *mut c_void) -> Result<()> {
+    set_click_through(HWND(ours), true)
+}
+
+pub fn catch_clicks(ours: *mut c_void) -> Result<()> {
+    set_click_through(HWND(ours), false)
+}
+
+// Written past tao, which hides then shows a visible window whose flags change, until its fix https://github.com/tauri-apps/tao/pull/1341 gets past the ban of deny.toml.
+// tao never hears of the bits: its next `show` or `hide` writes its own style, which catches clicks.
+fn set_click_through(ours: HWND, through: bool) -> Result<()> {
+    let bits = (WS_EX_TRANSPARENT | WS_EX_LAYERED).0;
+
+    // SAFETY: the handle names the window Tauri built, alive on the thread that owns it.
+    unsafe {
+        let styles = GetWindowLongW(ours, GWL_EXSTYLE).cast_unsigned();
+        let wanted = if through {
+            styles | bits
+        } else {
+            styles & !bits
+        };
+
+        SetWindowLongW(ours, GWL_EXSTYLE, wanted.cast_signed());
+        SetWindowPos(
+            ours,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+        )
+    }
+    .map_err(|error| PlatformError::system("letting clicks through the wheel", error.to_string()))
 }
 
 fn is_live_window(window: WindowId) -> bool {

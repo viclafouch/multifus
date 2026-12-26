@@ -20,9 +20,9 @@ export const InstallSteps = ({ system }: InstallStepsProps) => {
           return (
             <li
               key={said}
-              className="stepped flex items-center gap-6 md:flex-col md:gap-5 md:text-center"
+              className="flex stepped items-center gap-6 md:flex-col md:gap-5 md:text-center"
             >
-              <span aria-hidden className="lozenge relative z-10">
+              <span aria-hidden className="relative z-10 lozenge">
                 <span className="font-carve text-action text-cream">
                   {rank + 1}
                 </span>

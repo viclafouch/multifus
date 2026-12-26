@@ -26,7 +26,7 @@ export const StatePanel = ({ walk, accelerator, run }: StatePanelProps) => {
       <div className="flex items-start gap-3 px-3.5 py-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <StateBadge>{lines.badge}</StateBadge>
-          <p className="text-pretty text-aside text-khaki">{lines.body}</p>
+          <p className="text-aside text-pretty text-khaki">{lines.body}</p>
         </div>
         <Tick
           checked={walk.enabled}

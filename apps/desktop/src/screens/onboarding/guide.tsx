@@ -56,7 +56,7 @@ export const OnboardingGuide = ({
         }
         title={pageLabel(page)}
       />
-      <header className="brow lift lift-chrome relative flex shrink-0 items-center px-4 py-3">
+      <header className="relative flex shrink-0 items-center brow px-4 py-3 lift lift-chrome">
         {current === 0 ? null : (
           <Button
             variant="bare"
@@ -103,7 +103,7 @@ export const OnboardingGuide = ({
           }}
         />
       </main>
-      <footer className="lift lift-chrome relative flex shrink-0 flex-col items-center gap-3 px-5 pt-2 pb-4">
+      <footer className="relative flex shrink-0 flex-col items-center gap-3 px-5 pt-2 pb-4 lift lift-chrome">
         <StepFence
           labels={pages.map((candidate) => {
             return pageLabel(candidate)

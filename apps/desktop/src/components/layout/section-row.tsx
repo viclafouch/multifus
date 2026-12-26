@@ -17,7 +17,7 @@ export const SectionRow = ({
         <h2 className="font-carve text-bar tracking-wide text-cream uppercase">
           {title}
         </h2>
-        <p className="max-w-tale text-pretty text-aside text-khaki">
+        <p className="max-w-tale text-aside text-pretty text-khaki">
           {description}
         </p>
       </div>

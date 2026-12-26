@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -45,10 +45,6 @@ const firstHalfCell = () => {
 }
 
 describe('the table of the comparison', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it.each(['dracoon'] as const)(
     'leads to the code of %s, in another tab',
     (rival) => {
@@ -117,6 +113,34 @@ describe('the table of the comparison', () => {
     expect(screen.getByRole('tooltip').textContent).toBe(HALF_NOTE)
 
     await user.unhover(asked)
+
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    })
+  })
+
+  it('keeps the bubble while the cursor reads it', async () => {
+    const user = userEvent.setup()
+
+    pointAt('cursor')
+    show()
+
+    const asked = firstHalfCell()
+
+    await user.hover(asked)
+
+    const bubble = screen.getByRole('tooltip')
+    const isRead = vi.spyOn(bubble, 'matches').mockReturnValue(true)
+
+    await user.unhover(asked)
+
+    await waitFor(() => {
+      expect(isRead).toHaveBeenCalledWith(':hover')
+    })
+
+    expect(screen.getByRole('tooltip')).toBe(bubble)
+
+    isRead.mockReturnValue(false)
 
     await waitFor(() => {
       expect(screen.queryByRole('tooltip')).toBeNull()

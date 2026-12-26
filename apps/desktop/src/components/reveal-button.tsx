@@ -21,7 +21,7 @@ export const RevealButton = ({ label, onReveal }: RevealButtonProps) => {
       aria-label={label}
       className="text-muted-foreground/55 hover:text-foreground"
     >
-      <FolderOpen aria-hidden strokeWidth={2} />
+      <FolderOpen strokeWidth={2} />
     </Button>
   )
 }

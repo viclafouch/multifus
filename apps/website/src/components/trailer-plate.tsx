@@ -19,8 +19,8 @@ export const TrailerPlate = () => {
 
   return (
     <div className="youtube-slot">
-      <div className="stage carried youtube-bleed">
-        <div className="youtube-screen relative">
+      <div className="youtube-bleed stage carried">
+        <div className="relative youtube-screen">
           <img
             src={thumbnailOfYouTube.full.src}
             srcSet={sourcesOf(thumbnailOfYouTube)}
@@ -38,7 +38,7 @@ export const TrailerPlate = () => {
               allow={YOUTUBE_ALLOWED}
               allowFullScreen
               data-ready={isReady ? '' : undefined}
-              className="youtube-film absolute inset-0 size-full"
+              className="absolute inset-0 size-full youtube-film"
               onLoad={handleReady}
             />
           ) : null}

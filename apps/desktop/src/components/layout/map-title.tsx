@@ -15,7 +15,7 @@ export const MapTitle = ({ children, className }: MapTitleProps) => {
       ref={title}
       tabIndex={-1}
       className={cn(
-        'limelight font-carve text-sign tracking-wide text-cream uppercase outline-none',
+        'font-carve text-sign tracking-wide text-cream uppercase outline-none limelight',
         className
       )}
     >

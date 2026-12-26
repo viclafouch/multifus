@@ -56,7 +56,7 @@ export const HelpMenu = ({ page }: HelpMenuProps) => {
             </li>
           )
         })}
-        <li aria-hidden className="rule mx-3 my-1.5 border-t" />
+        <li aria-hidden className="mx-3 my-1.5 border-t rule" />
         {HELP_LINKS.map(({ href, name, Mark }) => {
           return (
             <li key={href}>

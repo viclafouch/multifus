@@ -30,7 +30,7 @@ export const FeatureCard = ({
       page={page}
       isBare
       className={cn(
-        'card torch sighted flex h-full flex-col',
+        'torch card flex h-full flex-col sighted',
         PAGE_TINTS[page]
       )}
     >
@@ -67,10 +67,10 @@ export const FeatureCard = ({
           height={PORTRAIT_SIDE}
           loading="lazy"
           decoding="async"
-          className="signet absolute -bottom-6 left-5 size-14"
+          className="absolute -bottom-6 left-5 size-14 signet"
         />
       </span>
-      <span className="nameplate px-5 pt-9">{i18n._(PAGE_NAMES[page])}</span>
+      <span className="px-5 pt-9 nameplate">{i18n._(PAGE_NAMES[page])}</span>
       <span className="px-5 pt-1.5 pb-5 text-tale text-band">
         {i18n._(PAGE_PROMISES[page])}
       </span>

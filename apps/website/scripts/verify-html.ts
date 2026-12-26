@@ -123,13 +123,15 @@ const checkBody = ({ pathname, body }: DeliveredPage) => {
   }
 }
 
+const FLAG_CLASS = /class="(?:[^"]* )?ensign[ "]/u
+
 const checkFlags = ({ pathname, body }: DeliveredPage) => {
   const flags = [...body.matchAll(/<a\b[^>]*>/gu)]
     .map(([tag]) => {
       return tag
     })
     .filter((tag) => {
-      return tag.includes('class="ensign')
+      return FLAG_CLASS.test(tag)
     })
 
   if (flags.length !== LANGUAGES.length) {

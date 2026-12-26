@@ -35,12 +35,16 @@ const standing = (height: number) => {
     .mockReturnValue(new DOMRect(0, 0, TABLE_DRAWN_WIDTH, height))
 }
 
-const show = () => {
-  render(<RuneTableWindow />)
-}
-
 const table = () => {
   return screen.getByRole('group', { name: 'Tableau des runes' })
+}
+
+const show = async () => {
+  render(<RuneTableWindow />)
+
+  await waitFor(() => {
+    expect(table().style.opacity).toBe(String(LOOK))
+  })
 }
 
 const START = { x: 200, y: 200 }
@@ -48,8 +52,8 @@ const START = { x: 200, y: 200 }
 const AWAY = { x: 260, y: 240 }
 
 describe('the rune table laid on the game', () => {
-  it('carries its title and the five families', () => {
-    show()
+  it('carries its title and the five families', async () => {
+    await show()
 
     expect(screen.getByText('Tableau des runes')).not.toBeNull()
 
@@ -62,8 +66,8 @@ describe('the rune table laid on the game', () => {
     }
   })
 
-  it('writes each stat of the source, and its weight', () => {
-    show()
+  it('writes each stat of the source, and its weight', async () => {
+    await show()
 
     expect(screen.getByRole('rowheader', { name: 'Vitalité' })).not.toBeNull()
     expect(screen.getByRole('rowheader', { name: 'Pods' })).not.toBeNull()
@@ -73,10 +77,10 @@ describe('the rune table laid on the game', () => {
     expect(screen.getAllByText('100')).not.toHaveLength(0)
   })
 
-  it('tells its shape to Rust, which draws the height of the window from it', () => {
+  it('tells its shape to Rust, which draws the height of the window from it', async () => {
     const measured = standing(TABLE_HEIGHT)
 
-    show()
+    await show()
     measured.mockRestore()
 
     expect(bridge.runeTableMeasured).toHaveBeenCalledWith(
@@ -87,7 +91,7 @@ describe('the rune table laid on the game', () => {
   it('is grabbed by a number of the table as by an edge', async () => {
     const user = userEvent.setup()
 
-    show()
+    await show()
 
     const weight = itemAt(screen.getAllByText('100'), 0)
 
@@ -104,7 +108,7 @@ describe('the rune table laid on the game', () => {
   it('records the place once the table is released', async () => {
     const user = userEvent.setup()
 
-    show()
+    await show()
 
     await user.pointer([
       pressAt(table(), START),
@@ -120,7 +124,7 @@ describe('the rune table laid on the game', () => {
   it('closes on the cross, and the cross never moves it', async () => {
     const user = userEvent.setup()
 
-    show()
+    await show()
 
     const cross = screen.getByRole('button', {
       name: 'Fermer le tableau des runes'
@@ -138,15 +142,13 @@ describe('the rune table laid on the game', () => {
   })
 
   it('carries the veil Rust gives it, without changing anything else', async () => {
-    show()
+    await show()
 
-    await waitFor(() => {
-      expect(table().getAttribute('style')).toContain(`opacity: ${LOOK}`)
-    })
+    expect(table().getAttribute('style')).toBe(`opacity: ${LOOK};`)
   })
 
-  it('says an empty cell is a rune that does not exist', () => {
-    show()
+  it('says an empty cell is a rune that does not exist', async () => {
+    await show()
 
     expect(screen.getAllByText('La rune n’existe pas')).not.toHaveLength(0)
   })

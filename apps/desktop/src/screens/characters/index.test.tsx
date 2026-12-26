@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import type { Character } from '@/@types/roster'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { characterOf, displayOf, pending, wheelSizeOf } from '@/test/doubles'
+import {
+  characterOf,
+  displayOf,
+  pending,
+  waitForFrame,
+  wheelSizeOf
+} from '@/test/doubles'
 import { askForLessMotion } from '@/test/media'
 
 const bridge = {
@@ -30,14 +36,16 @@ type ShowParams = {
   readonly isStill?: boolean
 }
 
-const show = ({ characters = [], isStill = false }: ShowParams = {}) => {
+const show = async ({ characters = [], isStill = false }: ShowParams = {}) => {
   if (isStill) {
     askForLessMotion()
   }
 
-  wheelBridge.wheelDisplay.mockResolvedValue(displayOf())
+  const display = displayOf()
 
-  return render(
+  wheelBridge.wheelDisplay.mockResolvedValue(display)
+
+  render(
     <TooltipProvider>
       <CharactersScreen
         characters={characters}
@@ -48,11 +56,13 @@ const show = ({ characters = [], isStill = false }: ShowParams = {}) => {
       />
     </TooltipProvider>
   )
+
+  await waitForFrame('La roue au milieu de votre écran', display)
 }
 
 describe('the characters map', () => {
-  it('unfolds the three moments of the player when the roster is empty', () => {
-    show()
+  it('unfolds the three moments of the player when the roster is empty', async () => {
+    await show()
 
     const titles = screen.getAllByRole('listitem').map((row) => {
       return within(row).getByText(/^(Lancez|Entrez|Il arrive)/u).textContent
@@ -65,8 +75,8 @@ describe('the characters map', () => {
     ])
   })
 
-  it('carries the wheel of the characters under the roster', () => {
-    show({ characters: [characterOf({ nickname: 'Alpha' })] })
+  it('carries the wheel of the characters under the roster', async () => {
+    await show({ characters: [characterOf({ nickname: 'Alpha' })] })
 
     expect(
       screen.getByRole('heading', { name: 'Roue des personnages' })
@@ -74,8 +84,8 @@ describe('the characters map', () => {
     expect(screen.getByRole('button', { name: 'Voir en vrai' })).not.toBeNull()
   })
 
-  it('shows the wheel to whoever does not have a single character yet', () => {
-    show()
+  it('shows the wheel to whoever does not have a single character yet', async () => {
+    await show()
 
     expect(
       screen.getByRole('heading', { name: 'Roue des personnages' })
