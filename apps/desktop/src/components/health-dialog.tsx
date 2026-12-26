@@ -73,7 +73,7 @@ const HealthVerdict = ({
         )}
         <DialogDescription>{report.body}</DialogDescription>
         {read.kind === 'failed' ? (
-          <span className="selectable font-mono text-log wrap-anywhere text-khaki">
+          <span className="font-mono text-log wrap-anywhere text-khaki selectable">
             {read.detail}
           </span>
         ) : null}

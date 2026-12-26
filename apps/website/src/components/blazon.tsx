@@ -28,14 +28,14 @@ export const Blazon = ({ page }: BlazonProps) => {
           width={PORTRAIT_SIDE}
           height={PORTRAIT_SIDE}
           decoding="async"
-          className="cameo surface-1 mb-1.5 size-18 sm:size-22"
+          className="mb-1.5 size-18 surface-1 cameo sm:size-22"
         />
       )}
-      <h1 className="carved limelight surface-2 text-blazon">
+      <h1 className="surface-2 carved text-blazon limelight">
         {i18n._(PAGE_NAMES[page])}
       </h1>
       <Glint className="surface-3" />
-      <p className="engraved surface-4 max-w-lead text-herald text-balance text-cream">
+      <p className="max-w-lead surface-4 text-herald text-balance text-cream engraved">
         {i18n._(PAGE_PROMISES[page])}
       </p>
     </div>

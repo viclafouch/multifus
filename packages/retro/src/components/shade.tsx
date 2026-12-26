@@ -16,7 +16,7 @@ export const Shade = ({ edge }: ShadeProps) => {
     <div
       aria-hidden
       className={cn(
-        'fall pointer-events-none absolute inset-x-0 z-20 h-fall bg-iron/95',
+        'pointer-events-none absolute inset-x-0 z-20 h-fall bg-iron/95 fall',
         SHADE_EDGES[edge]
       )}
     />

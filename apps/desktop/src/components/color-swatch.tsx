@@ -51,7 +51,7 @@ export const ColorSwatch = ({
         data-hovered={isNear ? '' : undefined}
         data-worn={isWorn ? '' : undefined}
         className={cn(
-          'swatch flex size-swatch items-center justify-center rounded-full border text-muted-foreground/60',
+          'flex size-swatch items-center justify-center rounded-full swatch border text-muted-foreground/60',
           tint
         )}
       >

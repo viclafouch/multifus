@@ -8,7 +8,7 @@ export const Band = ({ className, children, ...rest }: BandProps) => {
     <section
       {...rest}
       className={cn(
-        'gutter mx-auto flex w-full max-w-world flex-col gap-6 py-rest',
+        'mx-auto flex w-full max-w-world flex-col gap-6 py-rest gutter',
         className
       )}
     >

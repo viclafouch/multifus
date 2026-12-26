@@ -14,7 +14,7 @@ export const MastLink = ({ page }: MastLinkProps) => {
     <PageLink
       page={page}
       isBare
-      className="tab sighted hidden text-deed lg:block"
+      className="tab hidden text-deed sighted lg:block"
     >
       {i18n._(PAGE_NAMES[page])}
     </PageLink>

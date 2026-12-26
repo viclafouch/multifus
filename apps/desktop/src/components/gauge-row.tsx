@@ -43,7 +43,7 @@ export const GaugeRow = ({
           onCommit(gaugeValue(next, current))
         }}
       />
-      <output className="w-20 shrink-0 text-right font-mono text-aside tabular-nums text-cream/85">
+      <output className="w-20 shrink-0 text-right font-mono text-aside text-cream/85 tabular-nums">
         {reading}
       </output>
     </div>

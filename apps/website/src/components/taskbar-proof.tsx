@@ -61,16 +61,16 @@ export const TaskbarProof = () => {
   const { i18n } = useLingui()
 
   return (
-    <div className="slab flex w-full max-w-[700px] flex-col">
+    <div className="slab flex w-full max-w-175 flex-col">
       {TAKES.map(({ tone, shot, title, line, alt }, rank) => {
         const said = i18n._(title)
 
         return (
           <React.Fragment key={said}>
-            {rank === 0 ? null : <span aria-hidden className="rule border-t" />}
+            {rank === 0 ? null : <span aria-hidden className="border-t rule" />}
             <figure
               data-tone={tone}
-              className="hand flex flex-col gap-3.5 p-5 sm:p-7"
+              className="flex flex-col gap-3.5 p-5 hand sm:p-7"
             >
               <figcaption className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <span className="hand-name rubric">{said}</span>
@@ -91,7 +91,7 @@ export const TaskbarProof = () => {
           </React.Fragment>
         )
       })}
-      <span aria-hidden className="rule border-t" />
+      <span aria-hidden className="border-t rule" />
       <div className="flex flex-col gap-4 p-5 sm:p-7">
         <ul className="flex flex-col gap-3 text-aside">
           {CHANGES.map(({ label, lost, won }) => {

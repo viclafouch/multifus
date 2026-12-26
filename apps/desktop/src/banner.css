@@ -32,7 +32,7 @@
 @utility step {
   --step-from: 10px;
 
-  animation: step 0.2s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  animation: step 0.2s var(--ease-in-out) backwards;
 
   &[data-from='left'] {
     --step-from: -10px;

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '@lingui/react'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { TrailerPlate } from '@/components/trailer-plate'
@@ -33,10 +33,6 @@ const finishLoading = () => {
 describe('the trailer plate', () => {
   beforeEach(() => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
-  })
-
-  afterEach(() => {
-    vi.restoreAllMocks()
   })
 
   it('shows the thumbnail alone while the page loads, without YouTube nor a play button of its own', () => {

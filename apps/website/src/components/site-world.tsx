@@ -29,10 +29,10 @@ export const SiteWorld = ({ decor }: SiteWorldProps) => {
           width={wide.width}
           height={wide.height}
           fetchPriority="high"
-          className="decor size-full object-cover"
+          className="size-full object-cover decor"
         />
       </picture>
-      <div className="gloam absolute inset-0" />
+      <div className="absolute inset-0 gloam" />
     </div>
   )
 }

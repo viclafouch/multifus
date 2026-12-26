@@ -32,7 +32,7 @@ export const PageHead = ({ page, hasTwoLineTitle = false }: PageHeadProps) => {
       <h1 className="surface-1 font-carve text-banner tracking-hero text-cream uppercase">
         {hasTwoLineTitle ? titleOnTwoLines(name) : name}
       </h1>
-      <p className="surface-2 engraved max-w-lead text-herald text-balance text-cream">
+      <p className="max-w-lead surface-2 text-herald text-balance text-cream engraved">
         {i18n._(PAGE_PROMISES[page])}
       </p>
       <Glint className="surface-3" />

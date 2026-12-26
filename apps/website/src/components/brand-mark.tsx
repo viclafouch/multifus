@@ -13,14 +13,14 @@ export const BrandMark = ({ onGo }: BrandMarkProps) => {
       page="home"
       isBare
       onClick={onGo}
-      className="sighted flex items-center gap-2.5 font-carve text-bar tracking-micro text-cream lg:text-action lg:tracking-chapter"
+      className="flex items-center gap-2.5 font-carve text-bar tracking-micro text-cream sighted lg:text-action lg:tracking-chapter"
     >
       <img
         src={logo}
         alt=""
         width={LOGO_SIDE}
         height={LOGO_SIDE}
-        className="emblem size-8 lg:size-9"
+        className="size-8 emblem lg:size-9"
       />
       Multifus
     </PageLink>

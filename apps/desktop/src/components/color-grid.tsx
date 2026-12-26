@@ -94,7 +94,7 @@ export const ColorGrid = ({
             }}
             onNear={nears(NO_COLOR)}
           >
-            <Ban aria-hidden className="size-3.5" strokeWidth={1.75} />
+            <Ban className="size-3.5" strokeWidth={1.75} />
           </ColorSwatch>
         </li>
       </ul>

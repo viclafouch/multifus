@@ -43,7 +43,7 @@ export const ClearingScreen = ({
     <main className="relative flex min-h-0 flex-1 flex-col px-6 pt-3">
       <header className="relative z-30 flex h-crown w-fit shrink-0 items-center gap-3">
         {matchIsGranted(authorization) ? (
-          <p className="limelight flex items-center gap-2 text-mark text-khaki">
+          <p className="flex items-center gap-2 text-mark text-khaki limelight">
             <Lamp state={listeningState(authorization.listening)} />
             {listeningLine(authorization.listening)}
           </p>
@@ -52,10 +52,10 @@ export const ClearingScreen = ({
       <div className="flex min-h-0 flex-1 flex-col items-start overflow-y-auto pb-fall">
         <div className="my-auto flex flex-col items-start gap-3">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="" className="emblem size-banner shrink-0" />
+            <img src={logo} alt="" className="size-banner shrink-0 emblem" />
             <div className="flex flex-col gap-1">
               <MapTitle>{i18n._(MAP_NAMES[CLEARING])}</MapTitle>
-              <p className="limelight text-aside text-khaki-lit">
+              <p className="text-aside text-khaki-lit limelight">
                 {t`Logiciel communautaire pour Dofus Retro`}
               </p>
             </div>

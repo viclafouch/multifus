@@ -24,7 +24,7 @@ export const WheelHead = ({ slice, shape, isHovered }: WheelHeadProps) => {
         data-hovered={isHovered ? '' : undefined}
         data-empty={portrait === null ? '' : undefined}
         style={{ width: shape.head, height: shape.head }}
-        className="wheel-head relative flex shrink-0 rounded-full border-2 bg-card"
+        className="relative flex shrink-0 rounded-full border-2 wheel-head bg-card"
       >
         <span className="flex size-full items-center justify-center overflow-hidden rounded-full">
           {portrait === null ? (
@@ -51,7 +51,7 @@ export const WheelHead = ({ slice, shape, isHovered }: WheelHeadProps) => {
       <span
         data-hovered={isHovered ? '' : undefined}
         style={{ fontSize: shape.label, maxWidth: shape.chord }}
-        className="wheel-name w-full truncate text-center leading-none font-semibold"
+        className="w-full truncate text-center leading-none font-semibold wheel-name"
       >
         {slice.nickname}
       </span>

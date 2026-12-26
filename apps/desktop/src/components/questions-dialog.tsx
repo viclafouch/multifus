@@ -62,7 +62,7 @@ export const QuestionsDialog = ({
             />
           }
         >
-          <X aria-hidden />
+          <X />
         </DialogClose>
       </DialogContent>
     </Dialog>

@@ -13,7 +13,7 @@ const server = await createServer({
   mode: 'production',
   root: path.join(import.meta.dirname, '..'),
   logLevel: 'warn',
-  server: { middlewareMode: true },
+  server: { middlewareMode: true, watch: null },
   resolve: { alias: SOURCE_ALIAS },
   plugins: SOURCE_PLUGINS
 })

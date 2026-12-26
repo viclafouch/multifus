@@ -1,0 +1,22 @@
+{
+  "name": "@multifus/vitest-setup",
+  "version": "0.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "type": "module",
+  "exports": {
+    ".": "./test/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsrs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@viclafouch/tsconfig": "^1.1.0",
+    "tsrs": "^7.1.0",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

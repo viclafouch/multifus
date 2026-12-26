@@ -18,7 +18,7 @@
 
   width: 100%;
   box-shadow: 0 10px 30px -8px oklch(0 0 0 / 0.7);
-  padding-bottom: calc(var(--spacing) * 1.5);
+  padding-bottom: --spacing(1.5);
   cursor: grab;
 }
 
@@ -30,7 +30,7 @@
 }
 
 @utility rune-head {
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  padding: --spacing(1) --spacing(2);
   font-size: var(--size-mark);
   font-weight: 400;
   letter-spacing: var(--tracking-micro);
@@ -43,11 +43,11 @@
   }
 
   &:first-child {
-    padding-left: calc(var(--spacing) * 3.5);
+    padding-left: --spacing(3.5);
   }
 
   &:last-child {
-    padding-right: calc(var(--spacing) * 3);
+    padding-right: --spacing(3);
   }
 }
 
@@ -76,8 +76,7 @@
 }
 
 @utility rune-clan {
-  padding: calc(var(--spacing) * 1.25) calc(var(--spacing) * 3)
-    calc(var(--spacing) * 0.75);
+  padding: --spacing(1.25) --spacing(3) --spacing(0.75);
   border-left: 2px solid var(--tone);
   font-size: var(--size-mark);
   font-weight: 500;
@@ -88,8 +87,7 @@
 }
 
 @utility rune-stat {
-  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2)
-    calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  padding: --spacing(0.5) --spacing(2) --spacing(0.5) --spacing(3);
   border-left: 2px solid color-mix(in oklch, var(--tone), transparent 60%);
   font-weight: 400;
   text-align: left;
@@ -97,7 +95,7 @@
 }
 
 @utility rune-cell {
-  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  padding: --spacing(0.5) --spacing(2);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -109,8 +107,7 @@
 }
 
 @utility rune-unit {
-  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3)
-    calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  padding: --spacing(0.5) --spacing(3) --spacing(0.5) --spacing(2);
   font-family: var(--font-mono);
   font-size: var(--size-mark);
   font-variant-numeric: tabular-nums;

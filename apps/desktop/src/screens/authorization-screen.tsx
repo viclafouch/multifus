@@ -55,7 +55,7 @@ export const AuthorizationScreen = ({ run }: AuthorizationScreenProps) => {
         hint={hintLine()}
         mark={
           <EmptyStateMark tone="primary">
-            <Lock className="size-mark" strokeWidth={1.75} aria-hidden />
+            <Lock className="size-mark" strokeWidth={1.75} />
           </EmptyStateMark>
         }
       >

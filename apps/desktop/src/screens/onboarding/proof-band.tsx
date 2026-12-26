@@ -14,11 +14,11 @@ const ProofNames = ({ online }: ProofNamesProps) => {
         return (
           <li
             key={character.nickname}
-            className="plaque selectable flex items-center gap-2 rounded-sm px-2.5 py-1 text-aside font-medium text-cream"
+            className="flex items-center gap-2 rounded-sm plaque px-2.5 py-1 text-aside font-medium text-cream selectable"
           >
             <span
               aria-hidden
-              className="pip pip-live size-2 shrink-0 rounded-full"
+              className="size-2 shrink-0 rounded-full pip pip-live"
             />
             {character.nickname}
           </li>
@@ -46,12 +46,12 @@ export const ProofBand = ({ characters, check }: ProofBandProps) => {
     <div className="flex flex-col items-center gap-3">
       <p
         data-done={isDone ? '' : undefined}
-        className="limelight flex items-center gap-3 font-carve text-bar tracking-wide text-cream uppercase data-done:font-plain data-done:text-aside data-done:font-medium data-done:tracking-normal data-done:text-khaki data-done:normal-case"
+        className="flex items-center gap-3 font-carve text-bar tracking-wide text-cream uppercase limelight data-done:font-plain data-done:text-aside data-done:font-medium data-done:tracking-normal data-done:text-khaki data-done:normal-case"
       >
         <span
           aria-hidden
           data-done={isDone ? '' : undefined}
-          className="sonar sonar-leaf size-2.5 shrink-0 rounded-full data-done:sonar-still"
+          className="sonar size-2.5 shrink-0 rounded-full sonar-leaf data-done:sonar-still"
         />
         {heading}
       </p>

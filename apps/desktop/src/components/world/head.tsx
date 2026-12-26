@@ -25,12 +25,12 @@ export const Head = ({ character, onOpen, onRemove }: HeadProps) => {
   const line = characterSubLine(character)
 
   return (
-    <div className="perch group/perch relative flex">
+    <div className="group/perch relative flex perch">
       <button
         type="button"
         aria-label={`${nickname} · ${line}`}
         onClick={onOpen}
-        className="sighted relative flex flex-col items-center gap-1 rounded-md"
+        className="relative flex flex-col items-center gap-1 rounded-md sighted"
       >
         {main ? (
           <MainMark
@@ -41,7 +41,7 @@ export const Head = ({ character, onOpen, onRemove }: HeadProps) => {
         <span
           aria-hidden
           data-state={characterState(character)}
-          className="head flex size-head items-center justify-center overflow-hidden rounded-full"
+          className="flex size-head items-center justify-center overflow-hidden rounded-full head"
         >
           {portrait === null ? (
             <span className="font-carve text-bar leading-none text-khaki">
@@ -54,12 +54,12 @@ export const Head = ({ character, onOpen, onRemove }: HeadProps) => {
         {color === null ? null : (
           <span
             aria-hidden
-            className={cn('stripe h-1 w-6 rounded-full', COLOR_TINTS[color])}
+            className={cn('h-1 w-6 rounded-full stripe', COLOR_TINTS[color])}
           />
         )}
         <span
           aria-hidden
-          className="hood pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 flex w-max max-w-48 -translate-x-1/2 flex-col items-center gap-1 rounded-md px-3 py-2 opacity-0 transition-opacity duration-200 group-hover/perch:opacity-100 group-focus-within/perch:opacity-100"
+          className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 flex w-max max-w-48 -translate-x-1/2 flex-col items-center gap-1 rounded-md hood px-3 py-2 opacity-0 transition-opacity duration-200 group-focus-within/perch:opacity-100 group-hover/perch:opacity-100"
         >
           <span className="max-w-full truncate font-carve text-bar tracking-wide text-cream uppercase">
             {nickname}
@@ -72,7 +72,7 @@ export const Head = ({ character, onOpen, onRemove }: HeadProps) => {
         </span>
       </button>
       {online ? null : (
-        <span className="absolute top-nook right-nook z-20 translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-hover/perch:opacity-100 group-focus-within/perch:opacity-100">
+        <span className="absolute top-nook right-nook z-20 translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-200 group-focus-within/perch:opacity-100 group-hover/perch:opacity-100">
           <RemoveButton
             label={characterRemoveLabel(nickname)}
             onRemove={onRemove}

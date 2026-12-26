@@ -53,7 +53,7 @@ export const App = () => {
   })
 
   if (snapshot === null || !snapshot.scanned) {
-    return <div aria-hidden className="grove fixed inset-0 -z-10" />
+    return <div aria-hidden className="fixed inset-0 -z-10 grove" />
   }
 
   if (!snapshot.onboarding.done) {

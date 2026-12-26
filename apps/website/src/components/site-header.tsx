@@ -29,15 +29,15 @@ export const SiteHeader = ({ page }: SiteHeaderProps) => {
 
   return (
     <>
-      <div className="ledge">
-        <p className="gutter mx-auto max-w-world py-2 text-aside text-band">
+      <div className="cornice">
+        <p className="mx-auto max-w-world py-2 gutter text-aside text-band">
           {i18n._(INDEPENDENCE)}
         </p>
       </div>
-      <header className="mast sticky top-0 z-40">
+      <header className="sticky top-0 z-40 mast">
         <nav
           aria-label={i18n._(SITE_NAV)}
-          className="gutter relative mx-auto flex min-h-mast max-w-world items-center gap-x-7 py-2 lg:py-2.5"
+          className="relative mx-auto flex min-h-mast max-w-world items-center gap-x-7 py-2 gutter lg:py-2.5"
         >
           <BrandMark />
           <FeaturesMenu page={page} />

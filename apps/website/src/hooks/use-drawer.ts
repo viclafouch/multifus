@@ -17,6 +17,22 @@ export const useDrawer = () => {
     }
   }, [isWide])
 
+  React.useEffect(() => {
+    const dialog = drawer.current
+
+    const closeOnBackdrop = (event: MouseEvent) => {
+      if (event.target === dialog) {
+        dialog?.close()
+      }
+    }
+
+    dialog?.addEventListener('click', closeOnBackdrop)
+
+    return () => {
+      dialog?.removeEventListener('click', closeOnBackdrop)
+    }
+  }, [])
+
   const open = () => {
     drawer.current?.showModal()
     setIsOpen(true)
@@ -26,11 +42,5 @@ export const useDrawer = () => {
     setIsOpen(false)
   }
 
-  const handleClick = (event: React.MouseEvent<HTMLDialogElement>) => {
-    if (event.target === drawer.current) {
-      close()
-    }
-  }
-
-  return { drawer, isOpen, open, close, handleClosed, handleClick }
+  return { drawer, isOpen, open, close, handleClosed }
 }

@@ -44,7 +44,7 @@ export const EmptyState = ({
   children
 }: EmptyStateProps) => {
   return (
-    <div className="plate flex min-h-empty flex-col">
+    <div className="flex min-h-empty flex-col plate">
       <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-8 py-12 text-center">
         {mark === undefined ? null : mark}
         <h2 className="font-carve text-bar tracking-wide text-cream uppercase">

@@ -28,7 +28,7 @@ export const QuestionRow = ({ question, onLeave, run }: QuestionRowProps) => {
       className="border-b border-band/25 last:border-b-0"
     >
       <Accordion.Header>
-        <Accordion.Trigger className="flex w-full items-center gap-3 py-3.5 text-left text-tale leading-snug text-khaki-lit transition-colors sighted hover:text-cream aria-expanded:text-cream">
+        <Accordion.Trigger className="flex w-full items-center gap-3 py-3.5 text-left text-tale leading-snug text-khaki-lit sighted transition-colors hover:text-cream aria-expanded:text-cream">
           <span aria-hidden className="askmark shrink-0" />
           <span className="flex-1">{lines.asked}</span>
         </Accordion.Trigger>

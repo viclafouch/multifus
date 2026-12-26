@@ -21,7 +21,7 @@ export const CloseButton = ({ label, onClick }: CloseButtonProps) => {
       onPointerDown={handlePointerDown}
       onClick={onClick}
     >
-      <X aria-hidden strokeWidth={2} />
+      <X strokeWidth={2} />
     </Button>
   )
 }

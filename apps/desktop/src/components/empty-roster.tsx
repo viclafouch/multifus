@@ -51,7 +51,7 @@ export const EmptyRoster = () => {
               key={step.title}
               className="flex flex-col gap-1.5 rounded-lg border border-band/30 bg-iron/45 p-3.5 text-left"
             >
-              <span className="font-mono text-log tabular-nums text-khaki/60">
+              <span className="font-mono text-log text-khaki/60 tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span className="text-tale font-medium text-cream">

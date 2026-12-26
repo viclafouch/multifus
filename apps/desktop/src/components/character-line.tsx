@@ -36,7 +36,7 @@ export const CharacterLine = ({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
-          <p className="selectable truncate text-tale font-medium group-data-offline:text-muted-foreground">
+          <p className="truncate text-tale font-medium selectable group-data-offline:text-muted-foreground">
             {character.nickname}
           </p>
           {mark}

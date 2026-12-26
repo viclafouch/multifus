@@ -10,7 +10,7 @@ export const BoonCard = ({ boon }: BoonCardProps) => {
   const { icon: BoonIcon, title, line } = boon
 
   return (
-    <li className="boon torch flex flex-col gap-5 p-6">
+    <li className="torch boon flex flex-col gap-5 p-6">
       <span className="rosette">
         <BoonIcon weight="duotone" aria-hidden />
       </span>

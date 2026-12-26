@@ -15,9 +15,9 @@ export const LoopCurtain = ({ isPlaying, onToggle }: LoopCurtainProps) => {
       onToggle={onToggle}
     >
       {isPlaying ? (
-        <Pause fill="currentColor" strokeWidth={0} aria-hidden />
+        <Pause fill="currentColor" strokeWidth={0} />
       ) : (
-        <Play fill="currentColor" strokeWidth={0} aria-hidden />
+        <Play fill="currentColor" strokeWidth={0} />
       )}
     </Curtain>
   )

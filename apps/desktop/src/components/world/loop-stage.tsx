@@ -24,7 +24,7 @@ export const LoopStage = ({
   })
 
   return (
-    <div className="stage relative aspect-loop w-full">
+    <div className="relative aspect-loop w-full stage">
       {source === null ? (
         <p className="reel-picture absolute inset-0 flex items-center justify-center px-10 text-center text-tale text-balance text-khaki">
           {caption}

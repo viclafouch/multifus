@@ -15,7 +15,7 @@
     --notes-line: 1.5rem;
     --notes-rule: color-mix(in oklch, var(--khaki), transparent 92%);
     --notes-margin: color-mix(in oklch, var(--flame), transparent 58%);
-    --notes-margin-at: calc(var(--spacing) * 7);
+    --notes-margin-at: --spacing(7);
   }
 
   html,
@@ -40,10 +40,10 @@
 @utility notes-crown {
   @apply sheet-crown;
 
-  gap: calc(var(--spacing) * 1.5);
-  height: calc(var(--spacing) * 9);
+  gap: --spacing(1.5);
+  height: --spacing(9);
   padding-block: 0;
-  padding-right: calc(var(--spacing) * 1.5);
+  padding-right: --spacing(1.5);
   background-color: var(--sheet);
 }
 
@@ -51,14 +51,14 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: calc(var(--spacing) * 2);
+  gap: --spacing(2);
   align-self: stretch;
   min-width: 0;
 }
 
 @utility notes-mark {
-  width: calc(var(--spacing) * 4);
-  height: calc(var(--spacing) * 4);
+  width: --spacing(4);
+  height: --spacing(4);
   flex-shrink: 0;
 }
 
@@ -90,9 +90,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
-  height: calc(var(--spacing) * 8);
-  padding-inline: calc(var(--spacing) * 3);
+  gap: --spacing(3);
+  height: --spacing(8);
+  padding-inline: --spacing(3);
   border-top: 1px solid var(--sheet-rule);
   background-color: var(--sheet);
   white-space: nowrap;
@@ -129,7 +129,7 @@
     );
   background-position:
     0 0,
-    0 calc(var(--spacing) * 2);
+    0 --spacing(2);
   background-attachment: local;
   cursor: text;
 
@@ -146,9 +146,8 @@
 
   & .ProseMirror {
     min-height: 100%;
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3)
-      calc(var(--spacing) * 6)
-      calc(var(--notes-margin-at) + calc(var(--spacing) * 3));
+    padding: --spacing(2) --spacing(3) --spacing(6)
+      calc(var(--notes-margin-at) + --spacing(3));
     outline: none;
     font-size: 0.875rem;
     line-height: var(--notes-line);

@@ -15,7 +15,7 @@ export const Step = ({ rank, title, body, link, action }: StepProps) => {
     <li className="flex items-start gap-3.5 px-4 py-2">
       <span
         aria-hidden
-        className="w-5 shrink-0 pt-1 text-right font-mono text-log tabular-nums text-khaki/45"
+        className="w-5 shrink-0 pt-1 text-right font-mono text-log text-khaki/45 tabular-nums"
       >
         {String(rank).padStart(2, '0')}
       </span>

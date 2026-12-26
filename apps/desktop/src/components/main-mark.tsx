@@ -17,7 +17,7 @@ export const MainMark = ({ isMain, className }: MainMarkProps) => {
         viewBox="0 0 24 24"
         data-main={isMain ? '' : undefined}
         className={cn(
-          'star shrink-0 not-data-main:group-hover/button:stroke-khaki/70',
+          'shrink-0 star not-data-main:group-hover/button:stroke-khaki/70',
           className
         )}
       >
