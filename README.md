@@ -2,59 +2,23 @@
 
 # Multifus
 
-A multi-account window manager for Dofus Retro, on macOS and Windows. The window
-of the character whose turn it is comes to the front on its own. Free, no
-account, no ads, and [within Ankama's rules](https://www.multifus.app/en/ankama).
+A multi-account window manager for Dofus Retro: the window of the character
+whose turn it is comes to the front on its own. Free, with no account and no ads.
 
-## Download
+**[Download for Mac or Windows](https://www.multifus.app/en/download)** ·
+[What is new](https://www.multifus.app/en/changelog) ·
+[Within Ankama's rules](https://www.multifus.app/en/ankama) ·
+[Report a bug](https://github.com/viclafouch/multifus/issues)
 
-### macOS
+## Run it
 
-macOS 13.3 or later, on Intel and Apple Silicon. Signed and notarized by Apple.
-
-[Download for Mac](https://www.multifus.app/en/download)
-
-### Windows
-
-Windows 10 or 11. Windows may warn about a new app: click **More info**, then
-**Run anyway**.
-
-[Download for Windows](https://www.multifus.app/en/download)
-
-Multifus tells you when a new version is out. What each version changed is in
-the [changelog](https://www.multifus.app/en/changelog).
-
-## Features
-
-- [AutoFocus](https://www.multifus.app/en/autofocus): the window of the
-  character whose turn it is comes forward as the turn starts, and on a trade,
-  an invitation or a private message.
-- [Character wheel](https://www.multifus.app/en/character-wheel): hold a
-  shortcut, aim at a class head, let go.
-- [Quick move](https://www.multifus.app/en/quick-move): click where you want to
-  go, and the next character lands in front of you.
-- [Rune table](https://www.multifus.app/en/rune-table): the rune weight table
-  lies over the game window.
-- [Private messages](https://www.multifus.app/en/private-messages): your private
-  messages reach your phone through Telegram.
-
-Found a bug? [Open an issue](https://github.com/viclafouch/multifus/issues), in
-French, English or Spanish.
-
-## Requirements
-
-- [Node](https://nodejs.org) 26
-- [pnpm](https://pnpm.io/installation) 12
-- [Rust](https://www.rust-lang.org/tools/install) stable, for `apps/desktop`
-- The [Tauri prerequisites](https://tauri.app/start/prerequisites/) of your system
-
-## Getting started
+You need Rust and the
+[prerequisites of Tauri](https://tauri.app/start/prerequisites/).
 
 ```sh
-pnpm install    # also installs the git hook that replays the CI checks
-pnpm dev:app    # runs the desktop application
-pnpm dev:site   # runs the website
-pnpm check      # formatting, lints, dead code, types and tests, both languages, every workspace
+pnpm install
+pnpm dev:app    # the software
+pnpm dev:site   # the website
 ```
 
 ## Licence
