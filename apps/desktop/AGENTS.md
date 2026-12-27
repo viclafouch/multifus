@@ -1,19 +1,10 @@
-Le logiciel, en Tauri v2 : `https://v2.tauri.app/llms.txt`.
+# The software
 
-On lance Multifus et on l'oublie : une fonctionnalité qui oblige à ouvrir la
-fenêtre a un raccourci clavier, ou elle n'existe pas.
+Tauri v2: read https://v2.tauri.app/llms.txt.
 
-`tauri dev` est le seul endroit où le vrai logiciel se voit. Pour l'œil, un
-navigateur piloté suffit si `window.__TAURI_INTERNALS__` et
-`window.__TAURI_OS_PLUGIN_INTERNALS__` sont bouchonnés avant le chargement de la
-page : `@tauri-apps/api` n'appelle que son `invoke`, et le plugin `os` lit la
-version du système à même la page. L'instantané bouchon doit porter les vraies
-formes, une valeur inventée cassant l'écran sans rien dire.
+You start Multifus and you forget it: a feature that makes the player open its window has a keyboard shortcut, or it does not exist.
 
-La CI audite les dépendances Rust avec `cargo-deny`, qui n'est pas dans le
-dépôt : `cargo install cargo-deny --locked` pour lancer `pnpm --filter
-@multifus/desktop run deny:rust` ici. Le hook de commit ne le lance pas, il
-faudrait le réseau à chaque commit.
-
-Le logiciel active une instance globale de Lingui. Le menu de la barre système a
-sa propre table, en Rust, parce qu'il doit exister sans fenêtre.
+- **The real software shows only in `tauri dev`.** To judge a screen by eye, a driven browser is enough when `window.__TAURI_INTERNALS__` and `window.__TAURI_OS_PLUGIN_INTERNALS__` are stubbed before the page loads. The stub carries the real shapes: an invented value breaks the screen in silence.
+- **The audit of the Rust dependencies runs in CI only**, since it needs the network. To run it here, install it once: `cargo install cargo-deny --locked`.
+- **The menu of the system bar has its own texts, in Rust**, because it exists with no window. A word that changes in the catalogues changes there too.
+- **The client of the statistics is written by hand**: the published plugin would bring a second network stack into the software.

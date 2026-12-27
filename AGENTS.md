@@ -9,13 +9,10 @@ Players have Multifus installed, so a breaking change has to carry their copies.
 In this file, **you** is the agent reading it, **I** is Victor, the only
 developer.
 
-## The repository
-
-A pnpm workspace driven by Turborepo: `apps/desktop` the software, `apps/website`
-the site, `packages/` what they both carry. Each has its own `AGENTS.md` or
-README.
-
-The `/frontend-design` skill before drawing a screen.
+`knowledge/` holds the reasons behind the Notes, the releases and the measuring,
+and the words: open the page your task touches, from
+[its index](knowledge/README.md). Load `frontend-design:frontend-design` before
+you draw a screen.
 
 ## What makes Multifus special
 

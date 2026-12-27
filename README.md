@@ -41,20 +41,6 @@ the [changelog](https://www.multifus.app/en/changelog).
 Found a bug? [Open an issue](https://github.com/viclafouch/multifus/issues), in
 French, English or Spanish.
 
-## Architecture
-
-A pnpm workspace driven by Turborepo.
-
-```
-apps/
-  desktop/    Tauri application, React and TypeScript front end, Rust back end
-  website/    TanStack Start website, prerendered and served by Vercel
-packages/
-  ankama/     Ankama artwork, outside the licence
-  retro/      Shared styles and components
-  runes/      Rune weights from the game
-```
-
 ## Requirements
 
 - [Node](https://nodejs.org) 26
