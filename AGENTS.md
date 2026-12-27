@@ -11,8 +11,7 @@ developer.
 
 `knowledge/` holds the reasons behind the Notes, the releases and the measuring,
 and the words: open the page your task touches, from
-[its index](knowledge/README.md). Load `frontend-design:frontend-design` before
-you draw a screen.
+[its index](knowledge/README.md).
 
 ## What makes Multifus special
 
