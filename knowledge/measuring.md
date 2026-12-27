@@ -2,6 +2,7 @@
 
 Multifus counts how it is used through Aptabase, with no account and no identity. The player turns it off with a box in the Settings.
 
+- **Its client is written by hand**: the published plugin would bring a second network stack into the software.
 - **The key of Aptabase is public.** It can only send events, and any copy of the software shows it.
 - **Development counts too**, apart from the players, unless the box is unticked on that machine.
 - **The names that reach the dashboard never move**, even when the code renames a thing: the history would break.
