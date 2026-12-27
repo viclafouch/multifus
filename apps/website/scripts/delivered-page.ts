@@ -2,6 +2,12 @@ import { join } from 'node:path'
 
 export const CLIENT = join(import.meta.dirname, '..', 'dist', 'client')
 
+export const fileOf = (pathname: string) => {
+  return pathname === '/'
+    ? join(CLIENT, 'index.html')
+    : join(CLIENT, pathname, 'index.html')
+}
+
 export const capturesOf = (text: string, pattern: RegExp) => {
   return [...text.matchAll(pattern)].flatMap(([, captured]) => {
     return captured === undefined ? [] : [captured]

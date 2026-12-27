@@ -19,6 +19,16 @@ export const pathOf = ({ page, language }: PathParams) => {
   return language === SOURCE_LANGUAGE ? `/${slug}` : `/${language}/${slug}`
 }
 
+export const markdownPathOf = (params: PathParams) => {
+  const path = pathOf(params)
+
+  return path === '/' ? '/index.md' : `${path}.md`
+}
+
+export const llmsPathOf = (language: Language) => {
+  return language === SOURCE_LANGUAGE ? '/llms.txt' : `/${language}/llms.txt`
+}
+
 export const ogPathOf = ({ page, language }: PathParams) => {
   const slug = PAGES[page].slugs[language]
 

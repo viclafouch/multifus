@@ -11,7 +11,12 @@ import {
 } from '@/constants/wording'
 import { HOST } from '@/env'
 import { addressOf, ogAddressOf } from '@/helpers/address'
-import { type PathParams, alternateRefsOf } from '@/helpers/page'
+import {
+  type PathParams,
+  alternateRefsOf,
+  llmsPathOf,
+  markdownPathOf
+} from '@/helpers/page'
 import { schemaOf, scriptOf } from '@/helpers/schema'
 import { SPEAKERS } from '@/lib/i18n'
 
@@ -68,7 +73,17 @@ export const headOf = ({ page, language }: PathParams) => {
     links: [
       { rel: 'canonical', href: address },
       { rel: 'expect', href: `#${FOLD_ANCHOR}`, blocking: 'render' },
-      ...alternatesOf(page)
+      ...alternatesOf(page),
+      {
+        rel: 'alternate',
+        type: 'text/markdown',
+        href: `${HOST}${markdownPathOf({ page, language })}`
+      },
+      {
+        rel: 'describedby',
+        type: 'text/plain',
+        href: llmsPathOf(language)
+      }
     ],
     scripts: [
       {
