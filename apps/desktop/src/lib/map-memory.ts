@@ -11,7 +11,7 @@ const memory = () => {
 }
 
 const matchIsMap = (candidate: string | null): candidate is MapName => {
-  return candidate !== null && candidate in MAP_NAMES
+  return candidate !== null && Object.hasOwn(MAP_NAMES, candidate)
 }
 
 export const lastSeenMap = (): MapName => {

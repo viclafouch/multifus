@@ -132,13 +132,13 @@ const matchIsRunEvent = (
 const matchIsDetailed = (
   event: JournalEvent
 ): event is Extract<JournalEvent, { readonly kind: DetailedEventKind }> => {
-  return event.kind in DETAILED_LINES
+  return Object.hasOwn(DETAILED_LINES, event.kind)
 }
 
 const matchIsPlain = (
   event: JournalEvent
 ): event is Extract<JournalEvent, { readonly kind: PlainEventKind }> => {
-  return event.kind in PLAIN_LINES
+  return Object.hasOwn(PLAIN_LINES, event.kind)
 }
 
 const boundCombinations = (snapshot: Snapshot): readonly BoundCombination[] => {
