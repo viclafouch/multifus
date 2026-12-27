@@ -102,7 +102,7 @@
 @utility swatch {
   background-color: var(--tint);
   border-color: color-mix(in oklch, var(--tint), white 30%);
-  transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: box-shadow 0.2s var(--ease-in-out);
 
   &[data-bare] {
     background-color: transparent;
@@ -161,7 +161,7 @@
   --slice-ink: color-mix(in oklch, var(--tint, var(--amber)), black 45%);
 
   fill: var(--slice-ink);
-  transition: fill 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: fill 0.2s var(--ease-in-out);
 
   &[data-here] {
     fill: color-mix(in oklch, var(--slice-ink), white 9%);
@@ -175,7 +175,7 @@
 @utility wheel-name {
   color: color-mix(in oklch, var(--foreground), transparent 12%);
   text-shadow: 0 1px 2px oklch(0 0 0 / 0.75);
-  transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.2s var(--ease-in-out);
 
   &[data-hovered] {
     color: var(--foreground);
@@ -184,8 +184,8 @@
 
 @utility wheel-head {
   transition:
-    box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow 0.2s var(--ease-in-out),
+    border-color 0.2s var(--ease-in-out);
   border-color: color-mix(in oklch, var(--foreground), transparent 76%);
   box-shadow: 0 2px 6px -2px oklch(0 0 0 / 0.8);
 

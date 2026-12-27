@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtempDisposable, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -93,16 +93,14 @@ const drawIcon = async () => {
     readFile(resolve(LOGO_SOURCE), 'utf8')
   ])
 
-  const tempRoot = await mkdtemp(path.join(tmpdir(), 'multifus-icon-'))
-  const stageDir = path.join(tempRoot, 'icon.iconset')
+  await using tempRoot = await mkdtempDisposable(
+    path.join(tmpdir(), 'multifus-icon-')
+  )
+  const stageDir = path.join(tempRoot.path, 'icon.iconset')
 
-  try {
-    await mkdir(stageDir, { recursive: true })
-    await drawSlots({ stageDir, ink, logoUrl: dataUrlOf(logo) })
-    runCommand('iconutil', ['-c', 'icns', stageDir, '-o', ICNS_FILE])
-  } finally {
-    await rm(tempRoot, { recursive: true, force: true })
-  }
+  await mkdir(stageDir, { recursive: true })
+  await drawSlots({ stageDir, ink, logoUrl: dataUrlOf(logo) })
+  runCommand('iconutil', ['-c', 'icns', stageDir, '-o', ICNS_FILE])
 }
 
 if (process.platform !== 'darwin') {

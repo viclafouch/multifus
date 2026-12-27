@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtempDisposable, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { run } from './run-tool.ts'
@@ -66,26 +66,22 @@ const withFrames = async (
   { source, filters, start, kept }: WithFramesParams,
   render: (frames: readonly string[]) => Promise<void>
 ) => {
-  const folder = await mkdtemp(join(tmpdir(), 'make-loop-'))
+  await using folder = await mkdtempDisposable(join(tmpdir(), 'make-loop-'))
 
-  try {
-    await run('ffmpeg', [
-      ...cutFrom({ source, start, kept }),
-      '-vf',
-      filters,
-      join(folder, 'f%06d.png')
-    ])
+  await run('ffmpeg', [
+    ...cutFrom({ source, start, kept }),
+    '-vf',
+    filters,
+    join(folder.path, 'f%06d.png')
+  ])
 
-    const names = await readdir(folder)
+  const names = await readdir(folder.path)
 
-    await render(
-      names.toSorted().map((name) => {
-        return join(folder, name)
-      })
-    )
-  } finally {
-    await rm(folder, { recursive: true, force: true })
-  }
+  await render(
+    names.toSorted().map((name) => {
+      return join(folder.path, name)
+    })
+  )
 }
 
 type RenderWebpParams = WithFramesParams &

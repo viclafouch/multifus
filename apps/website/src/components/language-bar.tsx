@@ -31,7 +31,7 @@ export const LanguageBar = ({ page, className }: LanguageBarProps) => {
               lang={language}
               aria-label={name}
               title={name}
-              className="ensign h-4 w-6 sighted"
+              className="h-4 w-6 ensign sighted"
             >
               <Flag language={language} />
             </PageLink>

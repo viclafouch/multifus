@@ -16,7 +16,7 @@ const Fact = ({ label, value, children }: FactProps) => {
   return (
     <div className="flex items-start gap-6">
       <dt className="w-28 shrink-0 pt-px text-khaki">{label}</dt>
-      <dd className="selectable min-w-0 flex-1 font-mono text-aside wrap-anywhere text-cream/80">
+      <dd className="min-w-0 flex-1 font-mono text-aside wrap-anywhere text-cream/80 selectable">
         {value}
       </dd>
       {children === undefined ? null : (
@@ -41,12 +41,12 @@ export const IdentityPanel = ({
     <Panel>
       <div className="flex flex-col gap-3 px-4 py-4">
         <div className="flex items-center gap-3.5">
-          <img src={logo} alt="" className="emblem size-emblem shrink-0" />
+          <img src={logo} alt="" className="size-emblem shrink-0 emblem" />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="limelight font-carve text-action tracking-wide text-cream uppercase">
+            <p className="font-carve text-action tracking-wide text-cream uppercase limelight">
               Multifus
             </p>
-            <p className="limelight text-aside text-khaki-lit">
+            <p className="text-aside text-khaki-lit limelight">
               {t`Logiciel communautaire pour Dofus Retro`}
             </p>
           </div>

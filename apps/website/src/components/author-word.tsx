@@ -29,14 +29,14 @@ export const AuthorWord = () => {
           height={FACE_SIDE}
           loading="lazy"
           decoding="async"
-          className="cameo size-20 shrink-0 lg:size-28"
+          className="size-20 shrink-0 cameo lg:size-28"
         />
         <span className="flex flex-col gap-1.5">
           <span className="nameplate">{AUTHOR_LOGIN}</span>
           <span className="text-aside text-khaki">{i18n._(AUTHOR_TRADE)}</span>
         </span>
       </div>
-      <div className="lede flex flex-col gap-9 pl-6 lg:pl-12">
+      <div className="flex flex-col gap-9 pl-6 lede lg:pl-12">
         <p className="text-herald leading-snug text-cream sm:text-passage">
           <Trans>
             « Je fais du web depuis 10 ans, et je sais que les joueurs ont peur
@@ -57,7 +57,7 @@ export const AuthorWord = () => {
             <OutLink href={REPOSITORY}>{i18n._(SOURCE)}</OutLink>
           </li>
           <li>
-            <PageLink page="ankama" className="rule border-b text-cream">
+            <PageLink page="ankama" className="border-b rule text-cream">
               {i18n._(PAGE_NAMES.ankama)}
             </PageLink>
           </li>

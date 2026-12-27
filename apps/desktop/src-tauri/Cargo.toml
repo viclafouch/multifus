@@ -25,11 +25,15 @@ lto = true
 opt-level = 3
 strip = true
 
+[lints.cargo]
+unused_dependencies = "deny"
+
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "~2.7.6", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+# 2.13 needs the tao that deny.toml bans.
+tauri = { version = "~2.12.7", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-global-shortcut = "2"
@@ -37,12 +41,14 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 regex = "1"
 tauri-plugin-clipboard-manager = "2"
-tauri-plugin-autostart = "2"
+# 2.7 writes the entry for every account of a Windows PC when Multifus runs as administrator, and the uninstaller only removes the one of the player.
+tauri-plugin-autostart = "~2.6.0"
 tauri-plugin-log = "2"
 tauri-plugin-os = "2"
 log = "0.4"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
-rustls = { version = "0.23", default-features = false, features = ["ring"] }
+# 0.23.48 deprecates ring, and aws-lc-rs in its place adds 1.5 MB to the binary of each architecture.
+rustls = { version = "=0.23.47", default-features = false, features = ["ring"] }
 time = { version = "0.3", features = ["formatting"] }
 semver = "1"
 keyring = "4"

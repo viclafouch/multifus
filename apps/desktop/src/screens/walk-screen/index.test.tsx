@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Display } from '@/@types/display'
 import type { ShortcutBinding } from '@/@types/shortcuts'
@@ -8,10 +8,12 @@ import {
   FULL_SCREEN_SYSTEMS,
   WINDOWS_AGENT,
   displayOf,
+  itemAt,
   keyCapsOf,
   notesSaying,
   pending,
-  speakFrench
+  speakFrench,
+  waitForFrame
 } from '@/test/doubles'
 
 const bridge = {
@@ -51,19 +53,24 @@ const walkShortcut = (accelerator: string | null): ShortcutBinding => {
   }
 }
 
-type RenderParams = {
+const DEFAULT_PLACE = {
+  corner: 'bottomRight',
+  screen: null
+} as const satisfies BannerPlace
+
+type ScreenParams = {
   readonly enabled?: boolean
   readonly banner?: BannerPlace
   readonly shortcuts?: readonly ShortcutBinding[]
   readonly agent?: string
 }
 
-const renderScreen = async ({
+const walkScreen = async ({
   enabled = false,
-  banner = { corner: 'bottomRight', screen: null },
+  banner = DEFAULT_PLACE,
   shortcuts = [],
   agent = WINDOWS_AGENT
-}: RenderParams = {}) => {
+}: ScreenParams = {}) => {
   vi.resetModules()
   vi.stubGlobal('navigator', { userAgent: agent })
 
@@ -71,7 +78,7 @@ const renderScreen = async ({
 
   const { WalkScreen } = await import('@/screens/walk-screen')
 
-  render(
+  return (
     <WalkScreen
       walk={{ enabled, banner }}
       shortcuts={shortcuts}
@@ -80,21 +87,28 @@ const renderScreen = async ({
   )
 }
 
-type ShowParams = RenderParams & {
+type ShowParams = ScreenParams & {
   readonly screens?: readonly Display[]
 }
 
 const FULL_SCREEN_LINE =
   'Sur Mac, Multifus tourne mieux sans plein écran : gardez tous vos clients Dofus Retro sur le même bureau, en fenêtre agrandie.'
 
-const show = async ({ screens = [LAPTOP], ...params }: ShowParams = {}) => {
+const show = async ({
+  screens = [LAPTOP],
+  banner = DEFAULT_PLACE,
+  ...params
+}: ShowParams = {}) => {
+  const carrier =
+    screens.find(({ name }) => {
+      return name === banner.screen
+    }) ?? itemAt(screens, 0)
+
   bridge.bannerScreens.mockResolvedValue([...screens])
 
-  await renderScreen(params)
+  render(await walkScreen({ banner, ...params }))
 
-  await act(async () => {
-    await Promise.resolve()
-  })
+  await waitForFrame('Le coin', carrier)
 }
 
 const cornerNamed = (label: string) => {
@@ -225,7 +239,7 @@ describe('the Quick move screen', () => {
     it('asks nothing while the system has not answered', async () => {
       bridge.bannerScreens.mockImplementation(pending)
 
-      await renderScreen({ banner: { corner: 'topLeft', screen: null } })
+      render(await walkScreen({ banner: { corner: 'topLeft', screen: null } }))
 
       expect(screen.queryByText('L’écran')).toBeNull()
       expect(cornerNamed('En haut à gauche')).not.toBeNull()

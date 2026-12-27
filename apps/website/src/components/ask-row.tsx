@@ -21,7 +21,7 @@ export const AskRow = ({ ask, Mark }: AskRowProps) => {
       id={ask}
       name={ASKS_GROUP}
       data-ask
-      className="asked asking swell scroll-mt-fall"
+      className="asking swell scroll-mt-fall asked"
     >
       <summary className="sighted">
         <span className="rosette">
@@ -34,7 +34,7 @@ export const AskRow = ({ ask, Mark }: AskRowProps) => {
           <CaretDownIcon weight="bold" />
         </span>
       </summary>
-      <div className="answer answered flex flex-col gap-3 text-tale text-band">
+      <div className="flex answer flex-col gap-3 answered text-tale text-band">
         <Answer lines={answer} />
       </div>
     </details>

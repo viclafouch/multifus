@@ -21,7 +21,7 @@ export const ReleaseEntry = ({ release, isLatest }: ReleaseEntryProps) => {
   return (
     <article
       id={anchorOf(version)}
-      className="flex scroll-mt-fall flex-col gap-8 max-lg:slab max-lg:p-6 lg:rule lg:border-t lg:pt-rest-xs"
+      className="flex scroll-mt-fall flex-col gap-8 max-lg:slab max-lg:p-6 lg:border-t lg:rule lg:pt-rest-xs"
     >
       <header className="flex flex-col gap-2">
         {isLatest ? (
@@ -31,7 +31,7 @@ export const ReleaseEntry = ({ release, isLatest }: ReleaseEntryProps) => {
           {i18n._(VERSION_PREFIX)} {version}
         </h2>
         {day === null ? null : (
-          <time dateTime={day} className="engraved text-aside text-khaki">
+          <time dateTime={day} className="text-aside text-khaki engraved">
             {formatDate({ day, locale: language })}
           </time>
         )}

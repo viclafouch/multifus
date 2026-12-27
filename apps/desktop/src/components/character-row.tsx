@@ -61,7 +61,7 @@ export const CharacterRow = ({
       data-dragging={isDragging ? '' : undefined}
       data-offline={online ? undefined : ''}
       data-excluded={excluded ? '' : undefined}
-      className="transition-row group relative flex h-row items-center gap-3 rounded-lg border border-transparent px-2 hover:border-border hover:bg-card/70 data-excluded:border-destructive/25 data-excluded:bg-destructive/8 data-excluded:hover:border-destructive/45 data-excluded:hover:bg-destructive/14 data-dragging:border-primary/35 data-dragging:bg-card data-dragging:shadow-lg data-offline:dimmed"
+      className="group relative flex h-row items-center gap-3 rounded-lg border border-transparent px-2 transition-row hover:border-border hover:bg-card/70 data-dragging:border-primary/35 data-dragging:bg-card data-dragging:shadow-lg data-excluded:border-destructive/25 data-excluded:bg-destructive/8 data-excluded:hover:border-destructive/45 data-excluded:hover:bg-destructive/14 data-offline:dimmed"
     >
       {character.color === null ? null : (
         <ColorStripe
@@ -80,7 +80,7 @@ export const CharacterRow = ({
       </Button>
       <span
         aria-hidden
-        className="w-5 shrink-0 text-right font-mono text-log tabular-nums text-muted-foreground/45"
+        className="w-5 shrink-0 text-right font-mono text-log text-muted-foreground/45 tabular-nums"
       >
         {rank === null ? '·' : String(rank).padStart(2, '0')}
       </span>
@@ -101,7 +101,7 @@ export const CharacterRow = ({
         <TooltipContent>{marksTooltip}</TooltipContent>
       </Tooltip>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="selectable truncate text-tale font-medium group-data-excluded:text-destructive group-data-excluded:line-through group-data-excluded:decoration-destructive/80">
+        <p className="truncate text-tale font-medium selectable group-data-excluded:text-destructive group-data-excluded:line-through group-data-excluded:decoration-destructive/80">
           {nickname}
         </p>
         <p className="text-mark font-medium tracking-micro text-muted-foreground/65 uppercase">

@@ -32,7 +32,7 @@ export const LanguageOffer = ({
       aria-label={speaker._(TONGUE_ASIDE)}
       className="absolute inset-x-0 top-full border-b border-border bg-iron shadow-lg"
     >
-      <div className="gutter mx-auto flex max-w-world items-center gap-3 py-2">
+      <div className="mx-auto flex max-w-world items-center gap-3 py-2 gutter">
         <span aria-hidden className="h-4 w-6 shrink-0">
           <Flag language={offered} />
         </span>
@@ -41,7 +41,7 @@ export const LanguageOffer = ({
           language={offered}
           isBare
           hrefLang={offered}
-          className="flex-1 text-aside text-cream underline-offset-4 transition-colors sighted hover:underline"
+          className="flex-1 text-aside text-cream underline-offset-4 sighted transition-colors hover:underline"
         >
           {speaker._(TONGUE_OFFER)}
         </PageLink>

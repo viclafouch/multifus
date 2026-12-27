@@ -46,7 +46,7 @@ export const DownloadSummons = ({ summons }: DownloadSummonsProps) => {
       />
       <Band className={cn('reveal', look.band)}>
         <div className={cn('flex flex-col gap-5 lg:flex-1', look.text)}>
-          <h2 className="carved max-w-lintel text-balance text-chapter">
+          <h2 className="max-w-lintel carved text-chapter text-balance">
             {i18n._(title)}
           </h2>
           <p className="max-w-blurb text-herald text-khaki">{i18n._(line)}</p>

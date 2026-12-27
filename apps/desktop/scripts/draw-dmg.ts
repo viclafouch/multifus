@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtempDisposable, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -344,22 +344,20 @@ const drawBackground = async () => {
   const { dmg, minimumSystemVersion } = CONFIG.bundle.macOS
   const layout = layoutOf(dmg)
   const background = path.join(TAURI_DIR, dmg.background)
-  const stageDir = await mkdtemp(path.join(tmpdir(), 'multifus-dmg-'))
+  await using stage = await mkdtempDisposable(
+    path.join(tmpdir(), 'multifus-dmg-')
+  )
 
-  try {
-    const plates = await platesOf({
-      stageDir,
-      html: bodyHtml({ ink, demand: demandOf(minimumSystemVersion) }),
-      css: styleSheetOf(ink, layout),
-      layout,
-      fonts
-    })
+  const plates = await platesOf({
+    stageDir: stage.path,
+    html: bodyHtml({ ink, demand: demandOf(minimumSystemVersion) }),
+    css: styleSheetOf(ink, layout),
+    layout,
+    fonts
+  })
 
-    await mkdir(path.dirname(background), { recursive: true })
-    runCommand('tiffutil', ['-cathidpicheck', ...plates, '-out', background])
-  } finally {
-    await rm(stageDir, { recursive: true, force: true })
-  }
+  await mkdir(path.dirname(background), { recursive: true })
+  runCommand('tiffutil', ['-cathidpicheck', ...plates, '-out', background])
 
   return { background, layout }
 }

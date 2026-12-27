@@ -21,7 +21,7 @@ export const GenderSigil = ({ gender, className }: GenderSigilProps) => {
     <span
       aria-hidden
       className={cn(
-        'sigil flex size-sigil items-center justify-center rounded-full border text-bar leading-none transition-row',
+        'flex size-sigil items-center justify-center rounded-full border sigil text-bar leading-none transition-row',
         SIGIL_SIGNS[gender],
         className
       )}

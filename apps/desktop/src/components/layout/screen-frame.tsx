@@ -24,17 +24,17 @@ export const ScreenFrame = ({
       role="group"
       aria-label={label}
       style={{ aspectRatio: ratio }}
-      className={cn('pane relative w-full', className)}
+      className={cn('relative w-full pane', className)}
     >
       <img
         aria-hidden
         alt=""
         src={SCREEN_SCENE}
-        className="pane-scene pointer-events-none absolute inset-0 size-full object-cover"
+        className="pointer-events-none absolute inset-0 size-full object-cover pane-scene"
       />
       <span
         aria-hidden
-        className="pane-shade pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 pane-shade"
       />
       {children}
     </div>

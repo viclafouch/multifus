@@ -55,7 +55,7 @@ export const CharacterKeys = () => {
           <li
             key={nickname}
             className={cn(
-              'boon torch flex flex-col items-center gap-4 p-6 text-center',
+              'torch boon flex flex-col items-center gap-4 p-6 text-center',
               tint
             )}
           >
@@ -66,7 +66,7 @@ export const CharacterKeys = () => {
               height={PORTRAIT_SIDE}
               loading="lazy"
               decoding="async"
-              className="ringed size-16"
+              className="size-16 ringed"
             />
             <span className="flex flex-col gap-0.5">
               <span className="nameplate">{nickname}</span>

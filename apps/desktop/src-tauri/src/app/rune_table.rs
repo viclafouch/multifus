@@ -328,12 +328,26 @@ fn post(app: &AppHandle, here: Option<WindowId>) {
 }
 
 fn open_on(app: &AppHandle, mode: Mode) {
-    let generation = app.state::<RuneTable>().lay(mode);
+    let table = app.state::<RuneTable>();
+    let was_floating = table.mode().matches_previewing();
+    let generation = table.lay(mode);
 
-    set_floating(app, mode.matches_previewing());
+    change_layer(app, was_floating, mode.matches_previewing());
     tell_state(app);
     follow_foreground(app);
     follow_apart(app, generation);
+}
+
+// On Windows, tao hides then shows a visible window whose flags change: the table leaves the screen first, and comes back in its new place.
+fn change_layer(app: &AppHandle, was_floating: bool, should_float: bool) {
+    let table = app.state::<RuneTable>();
+    let _posing = table.posing.lock().unwrap_or_else(PoisonError::into_inner);
+
+    if was_floating != should_float {
+        veil(app);
+    }
+
+    set_floating(app, should_float);
 }
 
 fn set_floating(app: &AppHandle, should_float: bool) {

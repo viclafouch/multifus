@@ -5,7 +5,7 @@ type SceneProps = Readonly<{
 
 export const Scene = ({ scenes, here }: SceneProps) => {
   return (
-    <div aria-hidden className="grove pointer-events-none absolute inset-0">
+    <div aria-hidden className="pointer-events-none absolute inset-0 grove">
       {Object.entries(scenes).map(([name, source]) => {
         return (
           <img
@@ -13,12 +13,12 @@ export const Scene = ({ scenes, here }: SceneProps) => {
             src={source}
             alt=""
             data-here={name === here ? '' : undefined}
-            className="drift absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover drift"
           />
         )
       })}
-      <div className="grove-shade absolute inset-0" />
-      <div className="grain absolute inset-0" />
+      <div className="absolute inset-0 grove-shade" />
+      <div className="absolute inset-0 grain" />
     </div>
   )
 }

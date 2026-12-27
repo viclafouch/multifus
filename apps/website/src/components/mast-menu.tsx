@@ -30,7 +30,7 @@ type MastMenuProps = Readonly<{
 
 export const MastMenu = ({ page }: MastMenuProps) => {
   const { i18n } = useLingui()
-  const { drawer, isOpen, open, close, handleClosed, handleClick } = useDrawer()
+  const { drawer, isOpen, open, close, handleClosed } = useDrawer()
   const isOnDownload = page === 'download'
 
   return (
@@ -58,16 +58,14 @@ export const MastMenu = ({ page }: MastMenuProps) => {
           <ListIcon weight="bold" aria-hidden className="size-5" />
         </Button>
       </div>
-      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the click only serves the backdrop, which no keyboard reaches, and Escape already closes the dialog */}
       <dialog
         id={MENU_ANCHOR}
         ref={drawer}
         aria-label={i18n._(MENU_NAME)}
-        onClick={handleClick}
         onClose={handleClosed}
         className="drawer"
       >
-        <div className="sheet flex flex-col gap-8">
+        <div className="flex sheet flex-col gap-8">
           <div className="flex items-center justify-between gap-4">
             <BrandMark onGo={close} />
             <Button

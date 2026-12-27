@@ -1,3 +1,7 @@
+import { failOnConsole } from '@multifus/vitest-setup'
+
+failOnConsole()
+
 const ignore = () => {}
 
 class StillMediaQueryList extends EventTarget implements MediaQueryList {

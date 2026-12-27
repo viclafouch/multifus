@@ -1,5 +1,5 @@
 import React from 'react'
-import { TriangleAlert } from 'lucide-react'
+import { TriangleExclamationPoint } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { Button } from '@multifus/retro'
 import { EmptyState, EmptyStateMark } from '@/components/layout/empty-state'
@@ -56,15 +56,14 @@ const CrashScreen = ({ message }: CrashScreenProps) => {
         body={t`Multifus, lui, tourne toujours : vos raccourcis répondent, et une notification ramène encore la bonne fenêtre. Il n’y a que cet écran à relancer.`}
         mark={
           <EmptyStateMark tone="destructive">
-            <TriangleAlert
+            <TriangleExclamationPoint
               className="size-mark"
               strokeWidth={1.75}
-              aria-hidden
             />
           </EmptyStateMark>
         }
         footer={
-          <span className="selectable font-mono text-log wrap-anywhere">
+          <span className="font-mono text-log wrap-anywhere selectable">
             {message}
           </span>
         }

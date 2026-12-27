@@ -38,7 +38,7 @@ export const LoopPorthole = ({
   return (
     <div
       data-leaving={isLeaving ? '' : undefined}
-      className="porthole group/porthole relative ml-auto w-porthole"
+      className="group/porthole relative ml-auto w-porthole porthole"
       onAnimationEnd={(event) => {
         if (isLeaving && event.target === event.currentTarget) {
           onDismiss()
@@ -48,7 +48,7 @@ export const LoopPorthole = ({
       <button
         type="button"
         aria-label={t`Voir la vidéo en grand`}
-        className="sighted relative block aspect-loop w-full cursor-pointer"
+        className="relative block aspect-loop w-full cursor-pointer sighted"
         onClick={() => {
           onWatch(film.current?.currentTime ?? 0)
         }}
@@ -71,11 +71,11 @@ export const LoopPorthole = ({
         />
         <span
           aria-hidden
-          className="absolute inset-0 bg-night/20 transition-colors duration-300 group-hover/porthole:bg-night/55"
+          className="bg-night/20 group-hover/porthole:bg-night/55 absolute inset-0 transition-colors duration-300"
         />
         <span
           aria-hidden
-          className="porthole-eye absolute top-1/2 left-1/2 grid size-9 origin-center -translate-x-1/2 -translate-y-1/2 scale-75 place-items-center rounded-full text-cream opacity-0 transition duration-300 group-hover/porthole:scale-100 group-hover/porthole:opacity-100"
+          className="absolute top-1/2 left-1/2 grid size-9 origin-center -translate-x-1/2 -translate-y-1/2 scale-75 place-items-center rounded-full porthole-eye text-cream opacity-0 transition duration-300 group-hover/porthole:scale-100 group-hover/porthole:opacity-100"
         >
           <Eye className="size-4" strokeWidth={2} />
         </span>
@@ -87,13 +87,13 @@ export const LoopPorthole = ({
         className="absolute top-1.5 right-1.5 shadow-xs"
         onClick={handleLeave}
       >
-        <X aria-hidden />
+        <X />
       </Button>
       {hasTide ? (
         <span
           aria-hidden
           style={{ animationDuration: `${duration}s` }}
-          className="porthole-tide absolute inset-x-0 bottom-0 h-0.5"
+          className="absolute inset-x-0 bottom-0 h-0.5 porthole-tide"
         />
       ) : null}
     </div>

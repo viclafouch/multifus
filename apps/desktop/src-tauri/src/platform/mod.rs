@@ -54,7 +54,11 @@ pub use window::WindowId;
 pub use window::WindowManager;
 pub use window::matches_game_in_front;
 #[cfg(target_os = "windows")]
+pub use windows::catch_clicks;
+#[cfg(target_os = "windows")]
 pub use windows::lay_above;
+#[cfg(target_os = "windows")]
+pub use windows::let_clicks_through;
 #[cfg(target_os = "windows")]
 pub use windows::matches_frontmost;
 #[cfg(target_os = "windows")]

@@ -68,13 +68,13 @@
 
 @utility transition-row {
   transition-property: background-color, border-color, opacity, box-shadow;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-timing-function: var(--ease-in-out);
   transition-duration: 0.2s;
 }
 
 @utility transition-suspend {
   transition-property: opacity;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-timing-function: var(--ease-in-out);
   transition-duration: 0.2s;
 }
 

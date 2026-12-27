@@ -1,7 +1,7 @@
 {
-  "$schema": "./node_modules/turbo/schema.json",
-  "ui": "stream",
-  "globalPassThroughEnv": ["CI", "TAURI_DEV_HOST", "TZ"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "cacheMaxAge": "7d",
+  "globalPassThroughEnv": ["AI_AGENT", "CI", "TAURI_DEV_HOST", "TZ"],
   "tasks": {
     "build": {
       "outputs": ["dist/**", ".output/**", ".vercel/**"]
@@ -11,17 +11,35 @@
       "outputs": ["dist/**", ".output/**", ".vercel/**"]
     },
     "transit": {
-      "dependsOn": ["^transit"]
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
     },
     "typecheck": {
-      "dependsOn": ["transit"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
     },
     "test": {
       "dependsOn": ["transit"]
     },
+    "@multifus/website#test": {
+      "dependsOn": ["transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../desktop/CHANGELOG.*.md",
+        "../desktop/src-tauri/src/app/links.rs"
+      ]
+    },
     "i18n:check": {},
     "check:web": {
       "dependsOn": ["transit"]
+    },
+    "@multifus/website#check:web": {
+      "dependsOn": ["transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../desktop/CHANGELOG.*.md",
+        "../desktop/src-tauri/src/app/links.rs"
+      ]
     },
     "check:rust": {
       "dependsOn": ["build"]

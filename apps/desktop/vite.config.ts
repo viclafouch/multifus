@@ -1,8 +1,7 @@
 import path from 'node:path'
 import process from 'node:process'
 import { defineConfig } from 'vitest/config'
-import { lingui, linguiTransformerBabelPreset } from '@lingui/vite-plugin'
-import babel from '@rolldown/plugin-babel'
+import { lingui } from '@lingui/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
@@ -13,9 +12,12 @@ const OLDEST_WEBVIEW = 'safari16.4'
 
 export default defineConfig({
   plugins: [
-    babel({ presets: [linguiTransformerBabelPreset()] }),
-    react({ compiler: true }),
-    lingui({ failOnMissing: true, failOnCompileError: true }),
+    lingui({
+      macroTransform: true,
+      failOnMissing: true,
+      failOnCompileError: true
+    }),
+    react({ compiler: { reportDiagnostics: true } }),
     tailwindcss()
   ],
 
@@ -27,7 +29,6 @@ export default defineConfig({
 
   build: {
     target: OLDEST_WEBVIEW,
-    cssTarget: OLDEST_WEBVIEW,
     rolldownOptions: {
       input: {
         main: path.resolve(import.meta.dirname, './index.html'),
@@ -44,6 +45,7 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     host: isRemoteHost ? host : false,
+    fs: { strict: 'extended' },
     ws: isRemoteHost
       ? {
           protocol: 'ws',
@@ -63,6 +65,12 @@ export default defineConfig({
     pool: 'vmThreads',
     globalSetup: ['./src/test/global-setup.ts'],
     setupFiles: ['./src/test/setup.ts'],
-    mockReset: true
+    mockReset: true,
+    restoreMocks: true,
+    unstubGlobals: true,
+    unstubEnvs: true,
+    silent: false,
+    expect: { requireAssertions: true },
+    sequence: { shuffle: { files: true, tests: true } }
   }
 })

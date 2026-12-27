@@ -14,6 +14,7 @@ use tauri::Monitor;
 use tauri::PhysicalPosition;
 use tauri::PhysicalRect;
 use tauri::PhysicalSize;
+use tauri::WebviewWindow;
 
 use crate::app::banner;
 use crate::app::clicks;
@@ -35,6 +36,8 @@ use crate::config::WHEEL_WIDEST;
 use crate::domain::Class;
 use crate::domain::Color;
 use crate::domain::Gender;
+#[cfg(target_os = "windows")]
+use crate::platform;
 use crate::platform::PlatformError;
 use crate::platform::WindowId;
 use crate::platform::matches_game_in_front;
@@ -556,8 +559,24 @@ fn reveal(app: &AppHandle) {
         return;
     };
 
-    OVERLAY.said(app, window.set_ignore_cursor_events(false));
+    let_clicks_through(app, &window, false);
     OVERLAY.said(app, window.show());
+}
+
+#[cfg(target_os = "macos")]
+fn let_clicks_through(app: &AppHandle, window: &WebviewWindow, through: bool) {
+    OVERLAY.said(app, window.set_ignore_cursor_events(through));
+}
+
+#[cfg(target_os = "windows")]
+fn let_clicks_through(app: &AppHandle, window: &WebviewWindow, through: bool) {
+    let work = if through {
+        platform::let_clicks_through
+    } else {
+        platform::catch_clicks
+    };
+
+    OVERLAY.through_the_handle(app, window, work);
 }
 
 pub fn wiped(app: &AppHandle, generation: u64) {
@@ -569,7 +588,7 @@ fn wipe(app: &AppHandle, generation: u64) {
         return;
     };
 
-    OVERLAY.said(app, window.set_ignore_cursor_events(true));
+    let_clicks_through(app, &window, true);
     OVERLAY.said(app, app.emit_to(OVERLAY.target(), WIPE_EVENT, generation));
 
     let hiding = OVERLAY.apart(app, move |app| {
@@ -757,7 +776,7 @@ pub fn build(app: &AppHandle) {
         return;
     };
 
-    OVERLAY.said(app, window.set_ignore_cursor_events(true));
+    let_clicks_through(app, &window, true);
 }
 
 #[cfg(test)]

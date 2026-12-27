@@ -11,7 +11,7 @@ export const ProseBlock = ({ level, title, children }: ProseBlockProps) => {
   const Heading = HEADING_TAGS[level]
 
   return (
-    <section className="rule flex flex-col gap-3 border-t pt-6">
+    <section className="flex flex-col gap-3 border-t rule pt-6">
       <Heading className="nameplate">{title}</Heading>
       {children}
     </section>

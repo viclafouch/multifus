@@ -6,13 +6,6 @@ all-features = false
 db-urls = ["https://github.com/RustSec/advisory-db"]
 yanked = "deny"
 unmaintained = "all"
-ignore = [
-  { id = "RUSTSEC-2025-0075", reason = "unic-common, pulled by tauri through urlpattern" },
-  { id = "RUSTSEC-2025-0080", reason = "unic-char-range, pulled by tauri through urlpattern" },
-  { id = "RUSTSEC-2025-0081", reason = "unic-ucd-version, pulled by tauri through urlpattern" },
-  { id = "RUSTSEC-2025-0098", reason = "unic-char-property, pulled by tauri through urlpattern" },
-  { id = "RUSTSEC-2025-0100", reason = "unic-ucd-ident, pulled by tauri through urlpattern" },
-]
 
 [sources]
 unknown-registry = "deny"

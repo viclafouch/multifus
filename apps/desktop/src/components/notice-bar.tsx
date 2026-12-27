@@ -1,5 +1,5 @@
 import React from 'react'
-import { type LucideIcon, TriangleAlert } from 'lucide-react'
+import { type LucideIcon, TriangleExclamationPoint } from 'lucide-react'
 import { t } from '@lingui/core/macro'
 import { Button, type ButtonLook, cn } from '@multifus/retro'
 
@@ -70,7 +70,7 @@ export const NoticeBar = ({
   title,
   body,
   level = 'notice',
-  icon: Icon = TriangleAlert,
+  icon: Icon = TriangleExclamationPoint,
   action,
   secondaryAction,
   onDismiss,

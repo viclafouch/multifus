@@ -16,7 +16,7 @@ type MarkTipProps = Readonly<{
 
 export const MarkTip = ({ mark, line, anchor }: MarkTipProps) => {
   const isHovering = useMedia(HOVER)
-  const { spot, show, toggle, hide, hold } = useTip()
+  const { spot, bubble, show, toggle, hide } = useTip()
   const handlers = isHovering
     ? { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide }
     : { onClick: toggle }
@@ -27,7 +27,7 @@ export const MarkTip = ({ mark, line, anchor }: MarkTipProps) => {
         {...handlers}
         type="button"
         aria-describedby={anchor}
-        className="hinted sighted mx-auto block w-marker"
+        className="hinted mx-auto block w-marker sighted"
       >
         <MarkGlyph mark={mark} />
       </button>
@@ -38,6 +38,7 @@ export const MarkTip = ({ mark, line, anchor }: MarkTipProps) => {
         ? null
         : ReactDOM.createPortal(
             <span
+              ref={bubble}
               role="tooltip"
               style={
                 {
@@ -46,8 +47,6 @@ export const MarkTip = ({ mark, line, anchor }: MarkTipProps) => {
                   '--tip-wide': `${spot.wide}px`
                 } satisfies TipGeometry
               }
-              onMouseEnter={hold}
-              onMouseLeave={hide}
               className="tip"
             >
               {line}

@@ -58,8 +58,6 @@ const resize = (observer: ResizeObserver) => {
 describe('the shape the table says of itself', () => {
   afterEach(() => {
     watchers.length = 0
-
-    vi.unstubAllGlobals()
   })
 
   it('keeps quiet about a table nobody has laid yet', () => {

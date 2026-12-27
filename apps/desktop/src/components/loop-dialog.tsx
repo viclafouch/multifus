@@ -53,7 +53,7 @@ export const LoopDialog = ({
         steady
         showCloseButton={false}
         data-ready={isReady ? '' : undefined}
-        className="reel block overflow-clip bg-transparent p-0 ring-0 sm:max-w-loop"
+        className="block reel overflow-clip bg-transparent p-0 ring-0 sm:max-w-loop"
       >
         <LoopStage
           source={source}
@@ -63,7 +63,7 @@ export const LoopDialog = ({
         />
         <div
           aria-hidden
-          className="reel-veil hem-deep pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
+          className="reel-veil pointer-events-none absolute inset-x-0 bottom-0 h-1/2 hem-deep"
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-start gap-1 p-4">
           <DialogTitle className="reel-word font-carve text-deed tracking-wide uppercase">
@@ -83,7 +83,7 @@ export const LoopDialog = ({
             />
           }
         >
-          <X aria-hidden />
+          <X />
         </DialogClose>
       </DialogContent>
     </Dialog>

@@ -1,4 +1,5 @@
-import { afterEach, vi } from 'vitest'
+import { beforeEach } from 'vitest'
+import { failOnConsole } from '@multifus/vitest-setup'
 import { SOURCE_LANGUAGE, speak } from '@/lib/i18n'
 import { ignore } from '@/lib/utils'
 import { mediaOf } from '@/test/media'
@@ -76,9 +77,9 @@ Element.prototype.releasePointerCapture = function releasePointerCapture(
   CAPTURED.get(this)?.delete(pointerId)
 }
 
-afterEach(() => {
-  vi.restoreAllMocks()
+failOnConsole()
+
+beforeEach(() => {
   window.sessionStorage.clear()
-  vi.unstubAllGlobals()
   describeTheSystem()
 })
