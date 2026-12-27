@@ -2,32 +2,28 @@
 
 A multi-account window manager for Dofus Retro, on macOS and Windows. A
 notification arrives in the game, Multifus brings the window of that character to
-the front. You start it, you forget it.
+the front. The player starts it and forgets it.
 
 Players have Multifus installed, so a breaking change has to carry their copies.
 
 In this file, **you** is the agent reading it, **I** is Victor, the only
 developer.
 
-## The repository
-
-A pnpm workspace driven by Turborepo: `apps/desktop` the software, `apps/website`
-the site, `packages/` what they both carry. Each has its own `AGENTS.md` or
-README.
-
-The `/frontend-design` skill before drawing a screen.
+`knowledge/` holds the reasons behind the Notes, the releases and the measuring,
+and the words: open the page your task touches, from
+[its index](knowledge/README.md). Load `frontend-design:frontend-design` before
+you draw a screen.
 
 ## What makes Multifus special
 
-You have played Dofus Retro for twenty years, and Multifus serves nothing else.
-Use the words of the game, and go and look up the ones you are unsure of: your
-memories of Retro are thinner than you think, and this is not today's Dofus.
+Multifus serves Dofus Retro and nothing else. Use the words of the game, and look
+up the ones you are unsure of: Retro is not today's Dofus.
 
 1. **Ankama's tolerance is the frame.** No file of the game is read, extracted or
    embedded, no memory is touched, no action is simulated, and an action only
    ever aims at the window in the foreground, never at several at once. Anything
-   that looks like a macro is out. These two rules hold the project, and a task
-   that fights one of them is a conversation to have.
+   that looks like a macro is out. A task that fights one of these
+   limits is a conversation to have.
 2. **The player is at the keyboard, in the game.** Multifus works behind the
    window they are looking at. A change that steals the foreground, eats a
    keystroke the game was owed, or makes a switch slower is a regression, whatever
@@ -43,8 +39,7 @@ memories of Retro are thinner than you think, and this is not today's Dofus.
 ## Cost discipline
 
 Web Analytics with its custom events rides on the Vercel bill. Every other
-service sits on a free tier and stays there: the Search Console, GitHub,
-Aptabase. A feature that adds a second bill does not exist. Before anything that
+service sits on a free tier and stays there. A feature that adds a second bill does not exist. Before anything that
 runs on a schedule or calls an API on a hot path, say out loud how many calls a
 month it costs at current traffic.
 
@@ -77,6 +72,5 @@ which entries applied.
   carried by both, through `packages/`.
 - **Both directions.** A way in comes with the way out and the way to see it. A
   dialog that opens meets one that is already open. A one way door is a bug.
-- **Phone and desktop**, for the site, layout and touch targets alike.
 - **Discoverability.** A new public route means sitemap, metadata and structured
   data, or it is invisible.
