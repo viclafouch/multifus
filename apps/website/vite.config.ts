@@ -11,13 +11,14 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import type { Language } from './src/@types/language.ts'
 import type { PageId } from './src/@types/page.ts'
+import { LANGUAGES } from './src/constants/languages.ts'
 import {
   LOST_FILE,
   LOST_PATH,
   RELEASES,
   ROBOTS_PATH
 } from './src/constants/site.ts'
-import { alternateRefsOf, everyPage } from './src/helpers/page.ts'
+import { alternateRefsOf, everyPage, llmsPathOf } from './src/helpers/page.ts'
 import { latestRelease } from './src/helpers/release.ts'
 
 type StartPage = NonNullable<
@@ -34,8 +35,15 @@ const ASIDE_PAGES = [
     path: ROBOTS_PATH,
     sitemap: { exclude: true },
     prerender: { enabled: true, outputPath: ROBOTS_PATH }
-  }
-] as const satisfies readonly StartPage[]
+  },
+  ...LANGUAGES.map((language) => {
+    return {
+      path: llmsPathOf(language),
+      sitemap: { exclude: true },
+      prerender: { enabled: true, outputPath: llmsPathOf(language) }
+    }
+  })
+] satisfies readonly StartPage[]
 
 const LOOPBACK_THAT_THE_PRERENDER_REACHES_ON_WINDOWS = '127.0.0.1'
 

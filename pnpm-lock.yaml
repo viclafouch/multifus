@@ -469,6 +469,9 @@ importers:
       '@testing-library/user-event':
         specifier: ^14.6.7
         version: 14.6.7(@testing-library/dom@10.4.2)
+      '@types/jsdom':
+        specifier: ^30.0.0
+        version: 30.0.0
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -487,6 +490,9 @@ importers:
       jsdom:
         specifier: ^30.1.1
         version: 30.1.1
+      mdream:
+        specifier: ^2.3.0
+        version: 2.3.0
       schema-dts:
         specifier: ^2.0.0
         version: 2.0.0(typescript@6.0.3)
@@ -1147,6 +1153,94 @@ packages:
         optional: true
       rolldown:
         optional: true
+
+  '@mdream/rust-android-arm-eabi@2.3.0':
+    resolution: {integrity: sha512-dStgnW/+FqUw9+uVHFOWtXg9mPi1qVFNMFcY7UK1DcVfFrkwWIpfjgj3bAJptkKlFl3Za39mRXNCZfz+e7QZiQ==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm]
+    os: [android]
+
+  '@mdream/rust-android-arm64@2.3.0':
+    resolution: {integrity: sha512-w8SOxIHf4PJRL6jFNN66BLL6fPGE5cyVkN1Goq8Jny4jM9pWd3yMrp2khR5EJo/iWtKm84ez8Mo9YcKVhUNcqg==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [android]
+
+  '@mdream/rust-darwin-arm64@2.3.0':
+    resolution: {integrity: sha512-lPZCeiP2K18j9ONueUnGBq2D2MmoTQfsQXXoD95TSTXzTtfnNCfYKx8foqCpN1GCAnaZAkgtfIsHNo7sdMhbog==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@mdream/rust-darwin-x64@2.3.0':
+    resolution: {integrity: sha512-U2uq1v/6JuTa/C41Y593paIDVPiJq7ZzFMh8ewfjPioTJk6T4qB+iWGRFeE20RHfGZvNbxF+oTGK9NWbwTWjHA==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@mdream/rust-freebsd-x64@2.3.0':
+    resolution: {integrity: sha512-2VTN5zqLiTOJODAKTR+SpQAKywmUtUja858Y/s0VOzDjmzJvBU+AMFeaLmyRqpUaeU3mG0simZxbJMSAR+wM3Q==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@mdream/rust-linux-arm-gnueabihf@2.3.0':
+    resolution: {integrity: sha512-gAO6eDHUTWqgKJsqzLuddsd6Qdcv5RqpWNh+V/fCSJ+DnsSvK46lfUv+1DUh57vzEHiFvlSJkxcH1BK44gWVXw==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm]
+    os: [linux]
+
+  '@mdream/rust-linux-arm64-gnu@2.3.0':
+    resolution: {integrity: sha512-sBRCW/V0HLousXz44CI6OWbeskeXVcCtc73kpHRdGoy50lt6TyxFUNR7YicIk/AJGxcqMVc0Nhb5QeYDdz/eFw==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@mdream/rust-linux-arm64-musl@2.3.0':
+    resolution: {integrity: sha512-mpeuWUUsXQvyEOOxkaQgMJn363mzNPFll8/E/d/7Ht95qhMMMrMFLrknci+38pYNXMS+42+Ar/FEZXWbgme/9w==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@mdream/rust-linux-x64-gnu@2.3.0':
+    resolution: {integrity: sha512-9TN+YTBwr5AwBejOpOaFoaLurjEcRVxe5WiRtarPQklVtzoEJMyOwsPUUZecnorrVVbnP0a0QeHt3RDw+i6M3g==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@mdream/rust-linux-x64-musl@2.3.0':
+    resolution: {integrity: sha512-ueUZEqiSJ2u23nFzPpNpw8ZbqgUs+AFWX6tkm+uLPKYfNugA3jzQnD7h6faVZK2SLEOPJrNXDDKJXuCHyFbETA==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@mdream/rust-wasm32-wasi@2.3.0':
+    resolution: {integrity: sha512-qzyTBo/77cMHAiUA3REe62XNP9RinkPZsOqKxMEGP+G023YrzyrrYEp5ZNoGNVLX2rBYbLJqPX5Nwixj8tn5mA==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [wasm32]
+    bundledDependencies:
+      - '@napi-rs/wasm-runtime'
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+      - '@tybys/wasm-util'
+      - '@emnapi/wasi-threads'
+      - tslib
+
+  '@mdream/rust-win32-arm64-msvc@2.3.0':
+    resolution: {integrity: sha512-p8+g3pLK9WL8ZMroPh3MZ6oTbm8Mn4OL7bJDmyJNUTlNOat6wL28jIHl8UcXHxJ6qKjRTP/ZaD4NnemdF4Meyw==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@mdream/rust-win32-x64-msvc@2.3.0':
+    resolution: {integrity: sha512-PnPlPtFJ9cKAV71TLI78DDYLpadhXsy2jqj3efx09+1IEasTQhNAVR/4yrEdExbdKRaWmx1w1N6d9ixNk26r0w==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [win32]
 
   '@messageformat/date-skeleton@1.1.0':
     resolution: {integrity: sha512-rmGAfB1tIPER+gh3p/RgA+PVeRE/gxuQ2w4snFWPF5xtb5mbWR7Cbw7wCOftcUypbD6HVoxrVdyyghPm3WzP5A==}
@@ -2456,6 +2550,9 @@ packages:
   '@types/istanbul-reports@3.0.4':
     resolution: {integrity: sha512-pk2B1NWalF9toCRu6gjBzR69syFjP4Od8WRAX+0mmf9lAjCRicLOWc+ZrxZHx/0XRjotgkF9t6iaMJ+aXcOdZQ==}
 
+  '@types/jsdom@30.0.0':
+    resolution: {integrity: sha512-uAHGxujGE0cDaKGdK28zgDotFtNA7MKq5DXl8LrfdxdCI8VHcg15oJz+amHTChPNI5JpgEPQWc2xFdrw3em/nQ==}
+
   '@types/jsesc@2.5.1':
     resolution: {integrity: sha512-9VN+6yxLOPLOav+7PwjZbxiID2bVaeq0ED4qSQmdQTdjnXJSaCVKTR58t15oqH1H5t8Ng2ZX1SabJVoN9Q34bw==}
 
@@ -2472,6 +2569,9 @@ packages:
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+
+  '@types/tough-cookie@4.0.5':
+    resolution: {integrity: sha512-/Ad8+nIOV7Rl++6f1BdKxFSMgmoqEoYbHRpPcx3JEfv8VRsQe9Z4mCXeJBzxs7mbHY/XOZZuXlRNfhpVPbs6ZA==}
 
   '@types/use-sync-external-store@0.0.6':
     resolution: {integrity: sha512-zFDAD+tlpf2r4asuHEj0XH6pY6i0g5NeAHPn+15wk3BV6JA69eERFXC1gyGThDkVa1zCyKr5jox1+2LbV/AMLg==}
@@ -3764,6 +3864,10 @@ packages:
 
   mdn-data@2.27.1:
     resolution: {integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==}
+
+  mdream@2.3.0:
+    resolution: {integrity: sha512-KSETuuZH6kPHNtoS+a02ScG0heiKeKKEsOEWc/EaC5XGn6BR0bMhcx9Wc0CFFGywn0oBna1ezMG+SrD6mFT8NQ==}
+    hasBin: true
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -5372,6 +5476,45 @@ snapshots:
       - esbuild
       - supports-color
 
+  '@mdream/rust-android-arm-eabi@2.3.0':
+    optional: true
+
+  '@mdream/rust-android-arm64@2.3.0':
+    optional: true
+
+  '@mdream/rust-darwin-arm64@2.3.0':
+    optional: true
+
+  '@mdream/rust-darwin-x64@2.3.0':
+    optional: true
+
+  '@mdream/rust-freebsd-x64@2.3.0':
+    optional: true
+
+  '@mdream/rust-linux-arm-gnueabihf@2.3.0':
+    optional: true
+
+  '@mdream/rust-linux-arm64-gnu@2.3.0':
+    optional: true
+
+  '@mdream/rust-linux-arm64-musl@2.3.0':
+    optional: true
+
+  '@mdream/rust-linux-x64-gnu@2.3.0':
+    optional: true
+
+  '@mdream/rust-linux-x64-musl@2.3.0':
+    optional: true
+
+  '@mdream/rust-wasm32-wasi@2.3.0':
+    optional: true
+
+  '@mdream/rust-win32-arm64-msvc@2.3.0':
+    optional: true
+
+  '@mdream/rust-win32-x64-msvc@2.3.0':
+    optional: true
+
   '@messageformat/date-skeleton@1.1.0': {}
 
   '@messageformat/parser@5.1.1':
@@ -6350,6 +6493,13 @@ snapshots:
     dependencies:
       '@types/istanbul-lib-report': 3.0.3
 
+  '@types/jsdom@30.0.0':
+    dependencies:
+      '@types/node': 26.6.12
+      '@types/tough-cookie': 4.0.5
+      parse5: 8.1.1
+      undici-types: 8.9.0
+
   '@types/jsesc@2.5.1': {}
 
   '@types/json-schema@7.0.15': {}
@@ -6365,6 +6515,8 @@ snapshots:
   '@types/react@19.3.0':
     dependencies:
       csstype: 3.2.3
+
+  '@types/tough-cookie@4.0.5': {}
 
   '@types/use-sync-external-store@0.0.6': {}
 
@@ -7458,6 +7610,22 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   mdn-data@2.27.1: {}
+
+  mdream@2.3.0:
+    optionalDependencies:
+      '@mdream/rust-android-arm-eabi': 2.3.0
+      '@mdream/rust-android-arm64': 2.3.0
+      '@mdream/rust-darwin-arm64': 2.3.0
+      '@mdream/rust-darwin-x64': 2.3.0
+      '@mdream/rust-freebsd-x64': 2.3.0
+      '@mdream/rust-linux-arm-gnueabihf': 2.3.0
+      '@mdream/rust-linux-arm64-gnu': 2.3.0
+      '@mdream/rust-linux-arm64-musl': 2.3.0
+      '@mdream/rust-linux-x64-gnu': 2.3.0
+      '@mdream/rust-linux-x64-musl': 2.3.0
+      '@mdream/rust-wasm32-wasi': 2.3.0
+      '@mdream/rust-win32-arm64-msvc': 2.3.0
+      '@mdream/rust-win32-x64-msvc': 2.3.0
 
   merge-stream@2.0.0: {}
 

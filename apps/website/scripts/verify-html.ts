@@ -4,7 +4,12 @@ import process from 'node:process'
 import { z } from 'zod'
 import { INK } from '../src/constants/ink.ts'
 import { LANGUAGES } from '../src/constants/languages.ts'
-import { FOLD_ANCHOR, LOST_FILE, ROBOTS_PATH } from '../src/constants/site.ts'
+import {
+  FOLD_ANCHOR,
+  LOST_FILE,
+  PAST_RELEASES,
+  ROBOTS_PATH
+} from '../src/constants/site.ts'
 import { everyPage } from '../src/helpers/page.ts'
 import {
   CLIENT,
@@ -12,6 +17,7 @@ import {
   capturesOf,
   complain,
   complaints,
+  fileOf,
   namedOf
 } from './delivered-page.ts'
 import {
@@ -20,6 +26,7 @@ import {
   checkMetas,
   checkTitle
 } from './verify-head.ts'
+import { checkLlms, checkMarkdown } from './verify-markdown.ts'
 import { checkSchema } from './verify-schema.ts'
 
 const SITEMAP = readFileSync(join(CLIENT, 'sitemap.xml'), 'utf8')
@@ -56,7 +63,7 @@ const LINK_ADDRESS = /<a\b[^>]*href="([^"]*)"/gu
 
 const takesOf = (body: string) => {
   return capturesOf(body, LINK_ADDRESS).filter((href) => {
-    return href.includes('/releases')
+    return href.includes('/releases') && href !== PAST_RELEASES
   })
 }
 
@@ -71,12 +78,6 @@ const entries = capturesOf(SITEMAP, /<url>(.+?)<\/url>/gsu).map((entry) => {
 })
 
 const host = entries.at(0)?.url.origin
-
-const fileOf = (pathname: string) => {
-  return pathname === '/'
-    ? join(CLIENT, 'index.html')
-    : join(CLIENT, pathname, 'index.html')
-}
 
 const checkRendered = (pathname: string, html: string) => {
   const body = html.slice(html.indexOf('<body>'))
@@ -179,6 +180,11 @@ for (const { url } of entries) {
   checkBody(page)
   checkFlags(page)
   checkFooter(page)
+  checkMarkdown({ ...page, origin: url.origin })
+}
+
+if (host !== undefined) {
+  checkLlms(host)
 }
 
 if (entries.length === 0) {

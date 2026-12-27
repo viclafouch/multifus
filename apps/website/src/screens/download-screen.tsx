@@ -22,6 +22,7 @@ import { SystemSwap } from '@/components/system-swap'
 import { PAGES } from '@/constants/pages'
 import { QUESTIONS } from '@/constants/questions'
 import { FOLD_ANCHOR } from '@/constants/site'
+import { SYSTEM_IDS } from '@/constants/systems'
 import { QUESTIONS_TITLE, PAGE_NAMES, PERKS } from '@/constants/wording'
 import { usePickedSystem } from '@/hooks/use-picked-system'
 
@@ -62,7 +63,13 @@ export const DownloadScreen = ({ page }: DownloadScreenProps) => {
       <Band className="reveal py-rest">
         <BandTitle>{i18n._(MOVES_TITLE)}</BandTitle>
         <Prose>{i18n._(MOVES_LEAD)}</Prose>
-        <InstallSteps key={shown} system={shown} />
+        {SYSTEM_IDS.map((system) => {
+          return (
+            <div key={system} hidden={system !== shown}>
+              <InstallSteps system={system} />
+            </div>
+          )
+        })}
       </Band>
       <Band className="reveal py-rest-xs">
         <MarkPlate

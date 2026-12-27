@@ -12,11 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as R404RouteImport } from './routes/404'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnSlugRouteImport } from './routes/en/$slug'
+import { Route as EnLlmsDottxtRouteImport } from './routes/en/llms[.]txt'
 import { Route as EsIndexRouteImport } from './routes/es/index'
 import { Route as EsSlugRouteImport } from './routes/es/$slug'
+import { Route as EsLlmsDottxtRouteImport } from './routes/es/llms[.]txt'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,6 +34,11 @@ const SlugRoute = SlugRouteImport.update({
 const R404Route = R404RouteImport.update({
   id: '/404',
   path: '/404',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -48,6 +56,11 @@ const EnSlugRoute = EnSlugRouteImport.update({
   path: '/en/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnLlmsDottxtRoute = EnLlmsDottxtRouteImport.update({
+  id: '/en/llms.txt',
+  path: '/en/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EsIndexRoute = EsIndexRouteImport.update({
   id: '/es/',
   path: '/es/',
@@ -58,14 +71,22 @@ const EsSlugRoute = EsSlugRouteImport.update({
   path: '/es/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EsLlmsDottxtRoute = EsLlmsDottxtRouteImport.update({
+  id: '/es/llms.txt',
+  path: '/es/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/404': typeof R404Route
+  '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/en/$slug': typeof EnSlugRoute
+  '/en/llms.txt': typeof EnLlmsDottxtRoute
   '/es/$slug': typeof EsSlugRoute
+  '/es/llms.txt': typeof EsLlmsDottxtRoute
   '/en/': typeof EnIndexRoute
   '/es/': typeof EsIndexRoute
 }
@@ -73,9 +94,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/404': typeof R404Route
+  '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/en/$slug': typeof EnSlugRoute
+  '/en/llms.txt': typeof EnLlmsDottxtRoute
   '/es/$slug': typeof EsSlugRoute
+  '/es/llms.txt': typeof EsLlmsDottxtRoute
   '/en': typeof EnIndexRoute
   '/es': typeof EsIndexRoute
 }
@@ -84,9 +108,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/404': typeof R404Route
+  '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/en/$slug': typeof EnSlugRoute
+  '/en/llms.txt': typeof EnLlmsDottxtRoute
   '/es/$slug': typeof EsSlugRoute
+  '/es/llms.txt': typeof EsLlmsDottxtRoute
   '/en/': typeof EnIndexRoute
   '/es/': typeof EsIndexRoute
 }
@@ -96,9 +123,12 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/404'
+    | '/llms.txt'
     | '/robots.txt'
     | '/en/$slug'
+    | '/en/llms.txt'
     | '/es/$slug'
+    | '/es/llms.txt'
     | '/en/'
     | '/es/'
   fileRoutesByTo: FileRoutesByTo
@@ -106,9 +136,12 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/404'
+    | '/llms.txt'
     | '/robots.txt'
     | '/en/$slug'
+    | '/en/llms.txt'
     | '/es/$slug'
+    | '/es/llms.txt'
     | '/en'
     | '/es'
   id:
@@ -116,9 +149,12 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/404'
+    | '/llms.txt'
     | '/robots.txt'
     | '/en/$slug'
+    | '/en/llms.txt'
     | '/es/$slug'
+    | '/es/llms.txt'
     | '/en/'
     | '/es/'
   fileRoutesById: FileRoutesById
@@ -127,9 +163,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
   R404Route: typeof R404Route
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   EnSlugRoute: typeof EnSlugRoute
+  EnLlmsDottxtRoute: typeof EnLlmsDottxtRoute
   EsSlugRoute: typeof EsSlugRoute
+  EsLlmsDottxtRoute: typeof EsLlmsDottxtRoute
   EnIndexRoute: typeof EnIndexRoute
   EsIndexRoute: typeof EsIndexRoute
 }
@@ -157,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
@@ -178,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/llms.txt': {
+      id: '/en/llms.txt'
+      path: '/en/llms.txt'
+      fullPath: '/en/llms.txt'
+      preLoaderRoute: typeof EnLlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/es/': {
       id: '/es/'
       path: '/es'
@@ -192,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/es/llms.txt': {
+      id: '/es/llms.txt'
+      path: '/es/llms.txt'
+      fullPath: '/es/llms.txt'
+      preLoaderRoute: typeof EsLlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -199,9 +259,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
   R404Route: R404Route,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   EnSlugRoute: EnSlugRoute,
+  EnLlmsDottxtRoute: EnLlmsDottxtRoute,
   EsSlugRoute: EsSlugRoute,
+  EsLlmsDottxtRoute: EsLlmsDottxtRoute,
   EnIndexRoute: EnIndexRoute,
   EsIndexRoute: EsIndexRoute,
 }

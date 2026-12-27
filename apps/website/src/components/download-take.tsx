@@ -7,7 +7,7 @@ import type { SystemId } from '@/@types/system'
 import { OutLink } from '@/components/out-link'
 import { SystemPick } from '@/components/system-pick'
 import { PAST_RELEASES, RELEASES } from '@/constants/site'
-import { SYSTEM_FLOORS, SYSTEM_PACKAGES } from '@/constants/systems'
+import { SYSTEM_FLOORS, SYSTEM_IDS, SYSTEM_PACKAGES } from '@/constants/systems'
 
 const PAST_TAKE = msg`Télécharger une version antérieure`
 
@@ -34,22 +34,30 @@ export const DownloadTake = ({ shown, onPick }: DownloadTakeProps) => {
   return (
     <div className="flex flex-col items-start gap-5">
       <SystemPick shown={shown} onPick={onPick} />
-      <div className="flex flex-col items-start gap-3">
-        <a
-          href={takes[shown]}
-          className={cn(
-            buttonVariants({ variant: 'leaf', size: 'lead' }),
-            'h-auto max-w-full py-3 text-center whitespace-normal'
-          )}
-          onClick={handleTake}
-        >
-          <DownloadSimpleIcon weight="bold" aria-hidden />
-          {i18n._(SYSTEM_PACKAGES[shown])}
-        </a>
-        <p className="engraved text-aside text-khaki">
-          {i18n._(SYSTEM_FLOORS[shown])}
-        </p>
-      </div>
+      {SYSTEM_IDS.map((system) => {
+        return (
+          <div
+            key={system}
+            hidden={system !== shown}
+            className="flex flex-col items-start gap-3"
+          >
+            <a
+              href={takes[system]}
+              className={cn(
+                buttonVariants({ variant: 'leaf', size: 'lead' }),
+                'h-auto max-w-full py-3 text-center whitespace-normal'
+              )}
+              onClick={handleTake}
+            >
+              <DownloadSimpleIcon weight="bold" aria-hidden />
+              {i18n._(SYSTEM_PACKAGES[system])}
+            </a>
+            <p className="engraved text-aside text-khaki">
+              {i18n._(SYSTEM_FLOORS[system])}
+            </p>
+          </div>
+        )
+      })}
       <p className="text-aside">
         <OutLink href={PAST_RELEASES}>{i18n._(PAST_TAKE)}</OutLink>
       </p>
